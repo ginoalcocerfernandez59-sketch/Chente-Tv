@@ -40,6 +40,9 @@ public class MainActivity extends Activity {
     private PlayerView playerView;
     private ExoPlayer player;
     private Channel activeChannel;
+    private final List<Channel> activeAlternatives = new ArrayList<>();
+    private final LinkedHashSet<String> failedUrls = new LinkedHashSet<>();
+    private int alternativeIndex = 0;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<Channel> channels = new ArrayList<>();
     private String screen = "PARTIDOS";
@@ -629,12 +632,33 @@ public class MainActivity extends Activity {
         if(count==0) content.addView(label(onlyFavorites?"Todavía no agregaste canales favoritos.":"Todavía no hay canales vistos.",15));
     }
 
+    private String channelIdentity(String name) {
+        return name.toLowerCase(Locale.ROOT)
+            .replaceAll("\\b(hd|fhd|uhd|4k|sd)\\b", "")
+            .replaceAll("[^a-z0-9]+", " ")
+            .trim().replaceAll("\\s+", " ");
+    }
+
     private void play(Channel c) {
         activeChannel=c;
-        status.setOnClickListener(null);
+        activeAlternatives.clear();
+        failedUrls.clear();
+        alternativeIndex=0;
+        String identity=channelIdentity(c.name);
+        for(Channel candidate:channels) {
+            if(channelIdentity(candidate.name).equals(identity)
+                && !candidate.url.equals(c.url)) {
+                activeAlternatives.add(candidate);
+            }
+        }
         if(!recent.contains(c.url)) recent.add(0,c.url); else { recent.remove(c.url); recent.add(0,c.url); }
         while(recent.size()>30) recent.remove(recent.size()-1);
         prefs.edit().putString("recent",android.text.TextUtils.join("\\n",recent)).apply();
+        startPlayback(c);
+    }
+
+    private void startPlayback(Channel c) {
+        activeChannel=c;
         try {
             if(player==null) {
                 DefaultHttpDataSource.Factory http=new DefaultHttpDataSource.Factory()
@@ -655,22 +679,36 @@ public class MainActivity extends Activity {
                         }
                     }
                     @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
-                        Channel failed=activeChannel;
-                        String name=failed==null?"esta señal":failed.name;
-                        String key=name.toLowerCase(Locale.ROOT);
-                        if(key.contains("espn") || key.contains("dsports")) {
-                            status.setText("Señal no disponible. Toca aquí para abrir el servicio oficial de "+name+".");
-                            status.setOnClickListener(v -> openOfficialService(name));
-                        } else {
-                            status.setText("No se pudo reproducir "+name+". No hay una alternativa oficial configurada.");
-                            status.setOnClickListener(null);
-                        }
+                        tryNextServer();
                     }
                 });
             }
             player.setMediaItem(MediaItem.fromUri(Uri.parse(c.url)));
-            player.prepare(); player.play();
-        } catch(Exception e) { status.setText("No se pudo abrir esta señal."); }
+            player.prepare();
+            player.play();
+        } catch(Exception e) {
+            tryNextServer();
+        }
+    }
+
+    private void tryNextServer() {
+        if(activeChannel!=null) failedUrls.add(activeChannel.url);
+        while(alternativeIndex<activeAlternatives.size()) {
+            Channel next=activeAlternatives.get(alternativeIndex++);
+            if(failedUrls.contains(next.url)) continue;
+            status.setText("Esta señal falló. Cambiando automáticamente a otro servidor…");
+            startPlayback(next);
+            return;
+        }
+        String name=activeChannel==null?"el canal":activeChannel.name;
+        String key=name.toLowerCase(Locale.ROOT);
+        if(key.contains("espn") || key.contains("dsports")) {
+            status.setText("No quedan servidores disponibles. Toca aquí para abrir el servicio oficial de "+name+".");
+            status.setOnClickListener(v -> openOfficialService(name));
+        } else {
+            status.setText("No hay más servidores disponibles para "+name+".");
+            status.setOnClickListener(null);
+        }
     }
 
     @Override protected void onStop() { super.onStop(); if(player!=null) player.pause(); }
