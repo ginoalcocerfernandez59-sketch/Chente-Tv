@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
         TextView t = new TextView(this);
         t.setText(value); t.setTextSize(size); t.setTextColor(Color.WHITE);
         t.setPadding(dp(12),dp(9),dp(12),dp(9));
+        t.setLineSpacing(dp(3),1f);
         return t;
     }
 
@@ -69,7 +70,9 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(value); b.setTextColor(Color.WHITE); b.setAllCaps(false);
         b.setTextSize(15); b.setFocusable(true); b.setFocusableInTouchMode(true);
-        b.setBackgroundColor(Color.rgb(18,62,102));
+        b.setBackground(surface(Color.rgb(17,48,77),Color.rgb(42,78,112)));
+        b.setPadding(dp(12),dp(5),dp(12),dp(5));
+        b.setTextColor(Color.WHITE);
         return b;
     }
 
@@ -227,9 +230,10 @@ public class MainActivity extends Activity {
                 status.setText(games.size()+" partidos/eventos encontrados · "+errors+" ligas sin respuesta. Horarios según la fuente.");
                 for(String[] game:games) {
                     TextView item=label(game[0]+"\n"+game[1]+"\n"+game[3]+"\n"+game[2],15);
-                    item.setBackgroundColor(Color.rgb(17,39,62));
+                    item.setBackground(surface(Color.rgb(15,32,52),Color.rgb(32,62,91)));
+                    item.setPadding(dp(16),dp(14),dp(16),dp(14));
                     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
-                    lp.setMargins(0,dp(4),0,dp(4)); content.addView(item,lp);
+                    lp.setMargins(0,dp(5),0,dp(5)); content.addView(item,lp);
                 }
             });
         });
@@ -302,8 +306,11 @@ public class MainActivity extends Activity {
             int count=0; for(Channel c:channels) if(c.country.equals(country)) count++;
             Button folder=button("📁  "+country+"  ·  "+count+" canales");
             folder.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            folder.setTextSize(15);
+            folder.setBackground(surface(Color.rgb(15,35,58),Color.rgb(34,74,110)));
             folder.setOnClickListener(v -> { selectedCountry=country; renderCountryChannels(); });
-            content.addView(folder,new LinearLayout.LayoutParams(-1,dp(58)));
+            LinearLayout.LayoutParams folderLp=new LinearLayout.LayoutParams(-1,dp(60));
+            folderLp.setMargins(0,dp(5),0,dp(5)); content.addView(folder,folderLp);
         }
     }
 
@@ -315,6 +322,8 @@ public class MainActivity extends Activity {
         for(Channel c:channels) if(c.country.equals(selectedCountry)) {
             LinearLayout row=new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(5),dp(3),dp(5),dp(3));
+            row.setBackground(surface(Color.rgb(13,29,47),Color.rgb(30,57,83)));
             ImageView badge=new ImageView(this);
             badge.setScaleType(ImageView.ScaleType.FIT_CENTER);
             badge.setBackgroundColor(Color.WHITE);
@@ -339,7 +348,8 @@ public class MainActivity extends Activity {
             b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
             b.setOnClickListener(v -> play(c));
             row.addView(b,new LinearLayout.LayoutParams(0,dp(54),1));
-            content.addView(row,new LinearLayout.LayoutParams(-1,dp(58)));
+            LinearLayout.LayoutParams rowLp=new LinearLayout.LayoutParams(-1,dp(62));
+            rowLp.setMargins(0,dp(4),0,dp(4)); content.addView(row,rowLp);
         }
     }
 
