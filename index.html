@@ -72,7 +72,7 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>rend
 
 let playlistChannels=[];
 function parseM3U(text,baseUrl=location.href){
- const lines=text.replace(/^\\uFEFF/,"").split(/\r?\n/);const out=[];let meta="";
+ const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);const out=[];let meta="";
  for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith("#EXTINF")){meta=line;continue;}if(line.startsWith("#"))continue;
   try{const u=new URL(line,baseUrl);if(!["http:","https:"].includes(u.protocol))continue;line=u.href;}catch{continue;}
   const name=(meta.split(",").slice(1).join(",").trim()||"Canal "+(out.length+1));
