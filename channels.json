@@ -20,11 +20,12 @@
   ],
   "footballCoverage": {
     "countries": [
-      "Bolivia",
       "Argentina",
-      "Colombia",
+      "Bolivia",
+      "Brasil",
       "Perú",
-      "Brasil"
+      "Colombia",
+      "México"
     ],
     "priorityChannel": "ESPN",
     "priorityNote": "ESPN debe aparecer solo cuando exista una señal oficial autorizada y verificada para el país; su disponibilidad no está confirmada en las listas públicas consultadas."
@@ -33,11 +34,12 @@
     {
       "name": "Listas públicas por país (catálogo ligero)",
       "countries": [
-        "bo",
         "ar",
-        "co",
+        "bo",
+        "br",
         "pe",
-        "br"
+        "co",
+        "mx"
       ],
       "baseUrl": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/countries/",
       "type": "public_playlist",
