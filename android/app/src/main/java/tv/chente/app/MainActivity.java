@@ -21,6 +21,7 @@ import android.widget.HorizontalScrollView;
 import android.widget.TextView;
 import android.content.SharedPreferences;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.view.ViewGroup;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
@@ -104,8 +105,9 @@ public class MainActivity extends Activity {
         Button refresh=button("↻ Actualizar");refresh.setOnClickListener(v->{if(server.isEmpty())loadPublicCatalog();else connectProvider();});
         header.addView(refresh);root.addView(header,new LinearLayout.LayoutParams(-1,-2));
 
-        LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout sidebar=new LinearLayout(this);sidebar.setOrientation(LinearLayout.VERTICAL);
+        boolean compact=getResources().getConfiguration().orientation==Configuration.ORIENTATION_PORTRAIT;
+        LinearLayout body=new LinearLayout(this);body.setOrientation(compact?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
+        LinearLayout sidebar=new LinearLayout(this);sidebar.setOrientation(compact?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
         sidebar.setPadding(dp(5),dp(12),dp(7),dp(8));
         sidebar.setBackground(panel(Color.rgb(8,23,42),Color.rgb(20,53,83),14));
         String[][] nav={{"⌂  Inicio","Todos"},{"▣  TV en Vivo","Todos"},{"⚽  Deportes","Deportes"},{"♫  Música","Música en vivo"},{"▤  Entretenimiento","Entretenimiento"},{"🔒  Adultos 18+","Adultos 18+"}};
@@ -118,17 +120,22 @@ public class MainActivity extends Activity {
                     activeSection="Adultos 18+";showAdultAccessNotice();
                 }else selectSection(item[1]);
             });
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(46));lp.setMargins(0,dp(3),0,dp(3));sidebar.addView(b,lp);
+            LinearLayout.LayoutParams lp=compact?new LinearLayout.LayoutParams(dp(145),dp(46)):new LinearLayout.LayoutParams(-1,dp(46));lp.setMargins(dp(2),dp(3),dp(2),dp(3));sidebar.addView(b,lp);
         }
         Button importList=menuButton("＋  Agregar lista M3U",false);
         importList.setOnClickListener(v->{Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.setType("*/*");pick.addCategory(Intent.CATEGORY_OPENABLE);pick.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"audio/x-mpegurl","application/vnd.apple.mpegurl","text/plain"});startActivityForResult(pick,4102);});
-        sidebar.addView(importList,new LinearLayout.LayoutParams(-1,dp(48)));
+        sidebar.addView(importList,compact?new LinearLayout.LayoutParams(dp(175),dp(48)):new LinearLayout.LayoutParams(-1,dp(48)));
         Button connect=menuButton("⚙  Proveedor",false);connect.setOnClickListener(v->providerDialog());
-        sidebar.addView(connect,new LinearLayout.LayoutParams(-1,dp(48)));
-        body.addView(sidebar,new LinearLayout.LayoutParams(dp(190),-1));
+        sidebar.addView(connect,compact?new LinearLayout.LayoutParams(dp(145),dp(48)):new LinearLayout.LayoutParams(-1,dp(48)));
+        if(compact){
+            HorizontalScrollView navScroll=new HorizontalScrollView(this);navScroll.setHorizontalScrollBarEnabled(false);navScroll.addView(sidebar);
+            body.addView(navScroll,new LinearLayout.LayoutParams(-1,dp(58)));
+        }else{
+            body.addView(sidebar,new LinearLayout.LayoutParams(dp(190),-1));
+        }
 
         LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(10),0,0,0);
+        content.setPadding(compact?0:dp(10),compact?dp(8):0,0,0);
         status=text("Cargando señales disponibles…",13);status.setTextColor(Color.rgb(177,202,226));
         status.setBackground(panel(Color.rgb(11,29,49),Color.rgb(22,57,89),10));
         content.addView(status,new LinearLayout.LayoutParams(-1,-2));
@@ -141,7 +148,7 @@ public class MainActivity extends Activity {
 
         playerView=new PlayerView(this);playerView.setUseController(true);
         playerView.setBackgroundColor(Color.BLACK);
-        content.addView(playerView,new LinearLayout.LayoutParams(-1,dp(205)));
+        content.addView(playerView,new LinearLayout.LayoutParams(-1,dp(compact?160:205)));
 
         TextView catTitle=text("EXPLORAR CATEGORÍAS",16);catTitle.setTypeface(null,1);
         catTitle.setTextColor(Color.rgb(118,196,255));content.addView(catTitle);
@@ -154,7 +161,7 @@ public class MainActivity extends Activity {
         ScrollView chScroll=new ScrollView(this);channels=new LinearLayout(this);channels.setOrientation(LinearLayout.VERTICAL);
         chScroll.addView(channels);content.addView(chScroll,new LinearLayout.LayoutParams(-1,0,1));
 
-        body.addView(content,new LinearLayout.LayoutParams(0,-1,1));
+        body.addView(content,compact?new LinearLayout.LayoutParams(-1,0,1):new LinearLayout.LayoutParams(0,-1,1));
         root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
     }
@@ -516,10 +523,25 @@ public class MainActivity extends Activity {
             Button b=menuButton(name,false);b.setOnClickListener(v->renderChannels(name));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(46));cp.setMargins(dp(3),dp(2),dp(7),dp(2));categories.addView(b,cp);
         }
         if(names.isEmpty()){
-            channels.addView(text("Todavía no hay canales gratuitos y autorizados disponibles en esta sección. El catálogo se ampliará cuando se verifiquen fuentes oficiales.",15));
+            channels.addView(text("Todavía no hay canales disponibles en esta sección. Comprueba tu conexión, actualiza el catálogo o agrega una lista M3U autorizada.",15));
             return;
         }
-        renderChannels(names.iterator().next());
+        if("Todos".equals(activeSection)){
+            renderAllChannels();
+        }else{
+            renderChannels(names.iterator().next());
+        }
+    }
+    private void renderAllChannels(){
+        channels.removeAllViews();
+        for(Channel c:allChannels){
+            Button b=menuButton("▶  "+c.name+"  ·  "+c.category,false);
+            b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            b.setOnClickListener(v->play(c));
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(52));
+            lp.setMargins(dp(2),dp(3),dp(2),dp(3));
+            channels.addView(b,lp);
+        }
     }
     private void renderChannels(String category){
         channels.removeAllViews();
