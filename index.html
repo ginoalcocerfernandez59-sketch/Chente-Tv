@@ -67,11 +67,12 @@ function render(key){activeSection=key;document.getElementById("catalogTitle").t
  if(/^TNT Sports [1-4]$/.test(name)){showProviderChoices(name,providerLinks.tnt,"No se ha confirmado que TNT Sports 1–4 esté incluido en las grillas bolivianas consultadas. Estos enlaces permiten verificar la grilla; no garantizan que el canal esté contratado.");return;}
  if(/^(TyC Sports|Fútbol argentino)$/.test(name)){showProviderChoices(name,providerLinks.dsports,"Consulta la grilla de tu operador para confirmar si esta señal está incluida en tu paquete.");return;}
  showProviderChoices(name,[],"Esta señal todavía no tiene una fuente pública o autorizada conectada.");
- });grid.append(b)});document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.section===key)))}\ndocument.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>render(t.dataset.section)));
+ });grid.append(b)});document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.section===key)))}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>render(t.dataset.section)));
 
 let playlistChannels=[];
 function parseM3U(text,baseUrl=location.href){
- const lines=text.replace(/^\\uFEFF/,"").split(/\\r?\\n/);const out=[];let meta="";
+ const lines=text.replace(/^\\uFEFF/,"").split(/\r?\n/);const out=[];let meta="";
  for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith("#EXTINF")){meta=line;continue;}if(line.startsWith("#"))continue;
   try{const u=new URL(line,baseUrl);if(!["http:","https:"].includes(u.protocol))continue;line=u.href;}catch{continue;}
   const name=(meta.split(",").slice(1).join(",").trim()||"Canal "+(out.length+1));
