@@ -1,6 +1,6 @@
 {
   "app": "Chente IPTV",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "access": {
     "registration": false,
     "password": false,
@@ -10,7 +10,7 @@
     "mode": "remote-json",
     "path": "channels.json"
   },
-  "note": "Solo se activarán fuentes públicas o autorizadas. Un canal sin sources permanece pendiente; no se inventan enlaces de reproducción.",
+  "note": "Señales públicas enlazadas a sus transmisiones oficiales. Los enlaces externos no son streams M3U directos; el canal puede no estar emitiendo en vivo en todo momento. Solo se activarán fuentes públicas o autorizadas.",
   "channels": [
     {
       "name": "Entel Gol",
@@ -158,6 +158,30 @@
       "enabled": false,
       "sources": [],
       "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "DeporTV Argentina",
+      "category": "Argentina",
+      "enabled": true,
+      "sources": [
+        {
+          "type": "official_external_link",
+          "url": "https://www.youtube.com/channel/UCSmh3DFxBwFurMttT60PQ1g/live"
+        }
+      ],
+      "status": "official_public_live_link"
+    },
+    {
+      "name": "TV Pública Argentina",
+      "category": "Argentina",
+      "enabled": true,
+      "sources": [
+        {
+          "type": "official_external_link",
+          "url": "https://www.youtube.com/tvpublicaargentina/live"
+        }
+      ],
+      "status": "official_public_live_link"
     }
   ]
 }
