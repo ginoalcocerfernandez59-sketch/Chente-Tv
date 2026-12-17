@@ -254,7 +254,10 @@ public class MainActivity extends Activity {
 
     private boolean footballChannel(String name, String category) {
         String s=(name+" "+category).toLowerCase(Locale.ROOT);
-        return s.matches(".*(sport|futbol|fútbol|football|soccer|espn|dsport|dsports|tnt|tyc|liga|champions|premier|libertadores|sudamericana|laliga|serie a|fifa|gol tv|goltv|deportv|tudn|fox sports|copa).*");
+        // Priorizar señales deportivas en español solicitadas para Latinoamérica.
+        // Solo se muestran si la lista pública contiene una URL real; no se crean
+        // ni se sustituyen enlaces de señales premium.
+        return s.matches(".*(sport|deportes|futbol|fútbol|football|soccer|espn|dsport|dsports|tnt|tyc|liga|champions|premier|libertadores|sudamericana|laliga|serie a|fifa|gol tv|goltv|deportv|tudn|telemundo|fox sports|fox argentina|copa).*");
     }
 
     private void loadChannels() {
