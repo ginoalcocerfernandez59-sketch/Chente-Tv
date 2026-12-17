@@ -1,73 +1,159 @@
 package tv.chente.app;
 
 import android.app.Activity;
-import android.content.Intent;
+import android.app.AlertDialog;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.InputType;
+import android.view.Gravity;
 import android.view.KeyEvent;
-import android.webkit.WebChromeClient;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.content.SharedPreferences;
+import android.content.Context;
+import android.view.ViewGroup;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.ui.PlayerView;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
-    private WebView web;
-    private static final String HOME = "https://ginoalcocerfernandez59-sketch.github.io/Chente-Tv/";
+    private LinearLayout root, categories, channels;
+    private TextView status;
+    private PlayerView playerView;
+    private ExoPlayer player;
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final List<Channel> allChannels = new ArrayList<>();
+    private SharedPreferences prefs;
+    private String server="", username="", password="";
+    private static class Channel {
+        String name, category, url;
+        Channel(String n,String c,String u){name=n;category=c;url=u;}
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        web = new WebView(this);
-        WebSettings settings = web.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setLoadWithOverviewMode(true);
-        settings.setUseWideViewPort(true);
-        settings.setSupportMultipleWindows(false);
-        settings.setJavaScriptCanOpenWindowsAutomatically(false);
-        web.setWebViewClient(new WebViewClient() {
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return openExternal(request.getUrl().toString());
-            }
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return openExternal(url);
-            }
+        prefs=getSharedPreferences("provider",MODE_PRIVATE);
+        server=prefs.getString("server",""); username=prefs.getString("user",""); password=prefs.getString("pass","");
+        buildUi();
+        if(server.isEmpty() || username.isEmpty() || password.isEmpty()) providerDialog();
+        else connectProvider();
+    }
+
+    private int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+0.5f);}
+    private TextView text(String value,int size){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(Color.WHITE);t.setPadding(dp(12),dp(8),dp(12),dp(8));return t;}
+    private Button button(String value){Button b=new Button(this);b.setText(value);b.setTextSize(15);b.setAllCaps(false);b.setFocusable(true);b.setFocusableInTouchMode(true);return b;}
+
+    private void buildUi(){
+        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(Color.rgb(12,18,30));
+        TextView title=text("CHENTE IPTV",22);title.setGravity(Gravity.CENTER);title.setTypeface(null,1);root.addView(title);
+        LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.HORIZONTAL);
+        Button connect=button("Conectar proveedor");connect.setOnClickListener(v->providerDialog());bar.addView(connect);
+        Button reload=button("Actualizar");reload.setOnClickListener(v->connectProvider());bar.addView(reload);root.addView(bar);
+        status=text("Conecta tu proveedor IPTV autorizado para cargar los canales.",14);root.addView(status);
+        playerView=new PlayerView(this);playerView.setUseController(true);
+        root.addView(playerView,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(230)));
+        TextView catTitle=text("CATEGORÍAS",16);catTitle.setTypeface(null,1);root.addView(catTitle);
+        ScrollView catScroll=new ScrollView(this);categories=new LinearLayout(this);categories.setOrientation(LinearLayout.VERTICAL);catScroll.addView(categories);root.addView(catScroll,new LinearLayout.LayoutParams(-1,dp(130)));
+        TextView chTitle=text("CANALES",16);chTitle.setTypeface(null,1);root.addView(chTitle);
+        ScrollView chScroll=new ScrollView(this);channels=new LinearLayout(this);channels.setOrientation(LinearLayout.VERTICAL);chScroll.addView(channels);root.addView(chScroll,new LinearLayout.LayoutParams(-1,0,1));
+        setContentView(root);
+    }
+
+    private void providerDialog(){
+        LinearLayout form=new LinearLayout(this);form.setPadding(dp(18),dp(8),dp(18),dp(8));form.setOrientation(LinearLayout.VERTICAL);
+        EditText s=new EditText(this);s.setSingleLine(true);s.setHint("Servidor HTTPS (ej. https://proveedor.com:8080)");s.setText(server);form.addView(s);
+        EditText u=new EditText(this);u.setSingleLine(true);u.setHint("Usuario");u.setText(username);form.addView(u);
+        EditText p=new EditText(this);p.setSingleLine(true);p.setHint("Contraseña");p.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);p.setText(password);form.addView(p);
+        new AlertDialog.Builder(this).setTitle("Conectar proveedor Xtream").setMessage("Usa los datos de prueba de un proveedor autorizado. Se guardan solo en este dispositivo y exige HTTPS.")
+          .setView(form).setNegativeButton("Cancelar",null).setPositiveButton("Guardar y conectar",(d,w)->{
+              String ns=s.getText().toString().trim().replaceAll("/+$","");
+              String nu=u.getText().toString().trim(), np=p.getText().toString();
+              if(!ns.startsWith("https://")||nu.isEmpty()||np.isEmpty()){status.setText("Se requiere servidor HTTPS, usuario y contraseña.");return;}
+              server=ns;username=nu;password=np;
+              prefs.edit().putString("server",server).putString("user",username).putString("pass",password).apply();
+              connectProvider();
+          }).show();
+    }
+
+    private String enc(String v)throws Exception{return URLEncoder.encode(v,"UTF-8");}
+    private String get(String address)throws Exception{
+        HttpURLConnection c=(HttpURLConnection)new URL(address).openConnection();
+        c.setConnectTimeout(12000);c.setReadTimeout(20000);c.setRequestProperty("User-Agent","ChenteIPTV/1.1 Android");
+        try(InputStream in=c.getInputStream();BufferedReader r=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){
+            StringBuilder out=new StringBuilder();String line;while((line=r.readLine())!=null)out.append(line);return out.toString();
+        }finally{c.disconnect();}
+    }
+
+    private void connectProvider(){
+        if(server.isEmpty()){providerDialog();return;}
+        status.setText("Conectando con el proveedor…");
+        io.execute(()->{
+            try{
+                String base=server+"/player_api.php?username="+enc(username)+"&password="+enc(password);
+                String response=get(base+"&action=get_live_streams");
+                JSONArray arr=new JSONArray(response);List<Channel> loaded=new ArrayList<>();
+                for(int i=0;i<arr.length();i++){
+                    JSONObject o=arr.getJSONObject(i);
+                    String name=o.optString("name","Canal");String cat=o.optString("category_name","Otros");
+                    String id=o.optString("stream_id","");
+                    String ext=o.optString("container_extension","m3u8");
+                    if(id.isEmpty())continue;
+                    String stream=server+"/live/"+enc(username)+"/"+enc(password)+"/"+enc(id)+"."+ext;
+                    loaded.add(new Channel(name,cat,stream));
+                }
+                runOnUiThread(()->{allChannels.clear();allChannels.addAll(loaded);renderCategories();status.setText(loaded.size()+" canales cargados desde tu proveedor.");});
+            }catch(Exception e){runOnUiThread(()->status.setText("No se pudo conectar. Revisa servidor, usuario, contraseña y que el proveedor permita conexiones HTTPS."));}
         });
-        web.setWebChromeClient(new WebChromeClient());
-        web.setFocusable(true);
-        web.setFocusableInTouchMode(true);
-        setContentView(web);
-        if (state == null) web.loadUrl(HOME);
-        else if (web.restoreState(state) == null) web.loadUrl(HOME);
     }
 
-    private boolean openExternal(String value) {
-        Uri uri = Uri.parse(value);
-        String host = uri.getHost();
-        if (host != null && (host.equals("ginoalcocerfernandez59-sketch.github.io") || host.endsWith(".ginoalcocerfernandez59-sketch.github.io"))) return false;
-        if ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme())) {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, uri));
-            } catch (Exception ignored) { }
-            return true;
+    private void renderCategories(){
+        categories.removeAllViews();channels.removeAllViews();
+        java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
+        for(Channel c:allChannels)names.add(c.category);
+        for(String name:names){Button b=button(name);b.setOnClickListener(v->renderChannels(name));categories.addView(b);}
+        if(!names.isEmpty())renderChannels(names.iterator().next());
+    }
+    private void renderChannels(String category){
+        channels.removeAllViews();
+        for(Channel c:allChannels)if(c.category.equals(category)){
+            Button b=button("▶  "+c.name);b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);b.setOnClickListener(v->play(c));channels.addView(b);
         }
-        return true;
     }
-
-    @Override protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        if (web != null) web.saveState(out);
+    private void play(Channel c){
+        if(player==null){player=new ExoPlayer.Builder(this).build();playerView.setPlayer(player);}
+        status.setText("Abriendo: "+c.name);
+        player.setMediaItem(MediaItem.fromUri(Uri.parse(c.url)));player.prepare();player.play();
+        player.addListener(new Player.Listener(){
+            @Override public void onPlaybackStateChanged(int state){
+                if(state==Player.STATE_READY)status.setText("Reproduciendo: "+c.name);
+                else if(state==Player.STATE_BUFFERING)status.setText("Conectando señal: "+c.name);
+            }
+            @Override public void onPlayerError(androidx.media3.common.PlaybackException error){status.setText("No se pudo reproducir esta señal. Puede estar fuera de servicio o no incluida en tu plan.");}
+        });
     }
-
-    @Override public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+    @Override public boolean onKeyDown(int keyCode,KeyEvent event){
+        if(keyCode==KeyEvent.KEYCODE_BACK && playerView!=null && playerView.getVisibility()==View.VISIBLE && player!=null && player.isPlaying()){player.pause();return true;}
+        return super.onKeyDown(keyCode,event);
     }
-
-    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
-        return super.onKeyDown(keyCode, event);
-    }
+    @Override protected void onStop(){super.onStop();if(player!=null)player.pause();}
+    @Override protected void onDestroy(){if(player!=null){player.release();player=null;}io.shutdown();super.onDestroy();}
 }
