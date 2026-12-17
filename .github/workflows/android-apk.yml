@@ -1,5 +1,5 @@
 name: Build and test Chente TV Android
-# Build on Android source changes, including channel tile routing fixes.
+# Build on Android source changes, including channel tile routing fixes. Rebuild requested for final APK verification.
 on:
   workflow_dispatch:
   push:
