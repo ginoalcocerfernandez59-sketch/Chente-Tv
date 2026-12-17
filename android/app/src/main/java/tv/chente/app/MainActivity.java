@@ -471,7 +471,7 @@ public class MainActivity extends Activity {
         String value=(c.name+" "+c.category).toLowerCase(java.util.Locale.ROOT);
         if("Todos".equals(section))return true;
         if("Favoritos".equals(section))return favoriteUrls.contains(c.url);
-        if("Fútbol".equals(section))return value.matches(".*(sport|deport|futbol|fútbol|football|espn|dsport|tnt|tyc|liga|champions|premier|brasil|argentina|libertadores|sudamericana|bein|fox).*");
+        if("Fútbol".equals(section))return value.matches(".*(futbol|fútbol|football|soccer|espn|dsport|tnt|tyc|liga|champions|premier|brasil|argentina|libertadores|sudamericana|laliga|bundesliga|serie a|ligue 1|copa).*");
         if("Música".equals(section))return value.matches(".*(music|música|musica|concert|concierto|festival|radio|mtv|vevo).*");
         
         return false;
