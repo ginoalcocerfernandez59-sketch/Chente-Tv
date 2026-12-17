@@ -19,57 +19,33 @@
     }
   ],
   "footballCoverage": {
-    "americas": [
+    "countries": [
       "Bolivia",
       "Argentina",
-      "Brasil",
-      "Chile",
       "Colombia",
-      "Ecuador",
-      "Paraguay",
-      "Perú",
-      "Uruguay",
-      "Norteamérica",
-      "Centroamérica",
-      "Caribe"
+      "Perú"
     ],
-    "europe": [
-      "España - LaLiga",
-      "Italia - Serie A",
-      "Inglaterra - Premier League",
-      "UEFA Champions League",
-      "UEFA Europa League"
-    ],
-    "southAmericanCompetitions": [
-      "Copa Libertadores",
-      "Copa Sudamericana",
-      "Ligas nacionales",
-      "Eliminatorias y torneos de selecciones"
-    ]
+    "priorityChannel": "ESPN",
+    "priorityNote": "ESPN debe aparecer solo cuando exista una señal oficial autorizada y verificada para el país; no se encontraron entradas ESPN en las cuatro listas públicas consultadas."
   },
   "channelSources": [
     {
-      "name": "Listas públicas deportivas por país",
+      "name": "Listas públicas por país (catálogo ligero)",
       "countries": [
         "bo",
         "ar",
-        "br",
-        "cl",
         "co",
-        "pe",
-        "ec",
-        "py",
-        "uy"
+        "pe"
       ],
       "baseUrl": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/countries/",
       "type": "public_playlist",
-      "filter": "La app filtra nombres deportivos para la sección Fútbol en vivo; revisar disponibilidad y derechos de cada emisora."
+      "filter": "Cargar solo el país seleccionado y filtrar grupos deportivos."
     },
     {
-      "name": "Catálogo público de música",
+      "name": "Música",
       "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/categories/music.m3u",
       "type": "public_playlist",
-      "authorization": "La disponibilidad y los derechos dependen de cada emisora."
+      "filter": "Para evitar peso adicional, cargar únicamente al abrir Música."
     }
   ],
   "premiumChannels": {
@@ -79,7 +55,7 @@
       "TNT Sports",
       "TyC Sports"
     ],
-    "policy": "No se habilitan enlaces premium sin acceso o autorización del titular de derechos."
+    "policy": "No mostrar como disponibles ni reproducir señales premium sin acceso o autorización del titular de derechos."
   },
-  "note": "Las listas M3U son públicas y pueden cambiar o quedar fuera de línea. La presencia de una señal no confirma derechos de retransmisión. No se habilitan canales premium sin autorización."
+  "note": "Carga una sola lista de país a la vez para mantener la app ligera. La disponibilidad de señales públicas cambia y no confirma derechos de retransmisión."
 }
