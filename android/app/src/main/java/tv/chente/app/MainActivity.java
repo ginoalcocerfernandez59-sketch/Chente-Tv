@@ -79,7 +79,8 @@ public class MainActivity extends Activity {
         Button connect=button("Conectar proveedor");connect.setOnClickListener(v->providerDialog());bar.addView(connect);
         Button reload=button("Actualizar");reload.setOnClickListener(v->{if(server.isEmpty())loadPublicCatalog();else connectProvider();});bar.addView(reload);
         Button matches=button("Partidos");matches.setOnClickListener(v->loadFootballFixtures());bar.addView(matches);
-        Button espn=button("ESPN");espn.setOnClickListener(v->showEspnAccess());bar.addView(espn);root.addView(bar);
+        Button espn=button("ESPN");espn.setOnClickListener(v->showEspnAccess());bar.addView(espn);
+        Button disney=button("Disney+");disney.setOnClickListener(v->openExternal("https://www.disneyplus.com/"));bar.addView(disney);root.addView(bar);
         status=text("Conecta tu proveedor IPTV autorizado para cargar los canales.",14);root.addView(status);
         playerView=new PlayerView(this);playerView.setUseController(true);
         root.addView(playerView,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(230)));
@@ -269,8 +270,11 @@ public class MainActivity extends Activity {
             }
             status.setText(espnChannels.size()+" señales con nombre ESPN encontradas. La reproducción depende de que la fuente esté activa y autorizada.");
         }else{
-            status.setText("No hay una señal ESPN en las fuentes gratuitas cargadas. Accesos oficiales disponibles:");
-            channels.addView(text("ESPN no publica sus canales premium 1–7 como streams abiertos gratuitos. Estos accesos oficiales abren contenido público; no garantizan partidos en vivo.",15));
+            status.setText("No se encontró una señal ESPN reproducible en tus listas. Para eventos en vivo, usa el acceso oficial de ESPN/Disney+ con una cuenta habilitada.");
+            channels.addView(text("ESPN premium no está disponible como señal abierta gratuita. No instales APKs o listas que prometan ESPN gratis: pueden ser enlaces falsos o malware. El acceso oficial puede requerir una suscripción o un proveedor participante.",15));
+            Button disneyLive=button("Abrir Disney+ – eventos ESPN en vivo");
+            disneyLive.setOnClickListener(v->openExternal("https://www.disneyplus.com/"));
+            channels.addView(disneyLive);
         }
         Button official=button("Abrir ESPN oficial");
         official.setOnClickListener(v->openExternal("https://www.espn.com/watch/"));
