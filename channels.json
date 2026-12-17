@@ -23,10 +23,11 @@
       "Bolivia",
       "Argentina",
       "Colombia",
-      "Perú"
+      "Perú",
+      "Brasil"
     ],
     "priorityChannel": "ESPN",
-    "priorityNote": "ESPN debe aparecer solo cuando exista una señal oficial autorizada y verificada para el país; no se encontraron entradas ESPN en las cuatro listas públicas consultadas."
+    "priorityNote": "ESPN debe aparecer solo cuando exista una señal oficial autorizada y verificada para el país; su disponibilidad no está confirmada en las listas públicas consultadas."
   },
   "channelSources": [
     {
@@ -35,7 +36,8 @@
         "bo",
         "ar",
         "co",
-        "pe"
+        "pe",
+        "br"
       ],
       "baseUrl": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/countries/",
       "type": "public_playlist",
