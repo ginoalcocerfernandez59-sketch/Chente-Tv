@@ -1,6 +1,12 @@
 package tv.chente.app;
 
 import android.app.Activity;
+import android.app.Dialog;
+import android.content.pm.ActivityInfo;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
+import androidx.media3.ui.AspectRatioFrameLayout;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -40,6 +46,10 @@ public class MainActivity extends Activity {
     private LinearLayout root, content, agendaContent;
     private TextView status;
     private PlayerView playerView;
+    private LinearLayout playerParent;
+    private ViewGroup.LayoutParams playerOriginalParams;
+    private Dialog playerDialog;
+    private int previousOrientation;
     private ExoPlayer player;
     private Channel activeChannel;
     private final List<Channel> activeAlternatives = new ArrayList<>();
@@ -159,7 +169,23 @@ public class MainActivity extends Activity {
         status=label("Preparando eventos de fútbol…",12); status.setTextColor(Color.LTGRAY);
         center.addView(status,new LinearLayout.LayoutParams(-1,dp(34)));
         playerView=new PlayerView(this); playerView.setUseController(true); playerView.setBackgroundColor(Color.BLACK);
-        center.addView(playerView,new LinearLayout.LayoutParams(-1,dp(wide?150:125)));
+        playerParent=center;
+        playerOriginalParams=new LinearLayout.LayoutParams(-1,dp(wide?190:170));
+        center.addView(playerView,playerOriginalParams);
+        LinearLayout videoActions=new LinearLayout(this);
+        videoActions.setGravity(Gravity.CENTER);
+        Button expandPlayer=button("⛶  AMPLIAR IMAGEN");
+        Button fitPlayer=button("▣  AJUSTAR");
+        Button fillPlayer=button("↔  LLENAR PANTALLA");
+        LinearLayout.LayoutParams videoActionLp=new LinearLayout.LayoutParams(0,dp(46),1);
+        videoActionLp.setMargins(dp(3),dp(3),dp(3),dp(5));
+        videoActions.addView(expandPlayer,videoActionLp);
+        videoActions.addView(fitPlayer,videoActionLp);
+        videoActions.addView(fillPlayer,videoActionLp);
+        center.addView(videoActions,new LinearLayout.LayoutParams(-1,dp(52)));
+        expandPlayer.setOnClickListener(v -> openPlayerFullscreen());
+        fitPlayer.setOnClickListener(v -> { if(playerView!=null) playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT); });
+        fillPlayer.setOnClickListener(v -> { if(playerView!=null) playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM); });
         TextView listTitle=label("FÚTBOL · EVENTOS Y CANALES",17); listTitle.setTypeface(null,1);
         listTitle.setTextColor(brightRed); center.addView(listTitle);
         Button channelsButton=button("VER CANALES DE FÚTBOL");
@@ -200,6 +226,45 @@ public class MainActivity extends Activity {
         foot.setTypeface(null,1); foot.setTextColor(Color.WHITE); footer.addView(foot);
         root.addView(footer,new LinearLayout.LayoutParams(-1,dp(46)));
         setContentView(root);
+    }
+
+    private void openPlayerFullscreen() {
+        if(playerView==null || playerParent==null || playerDialog!=null) return;
+        previousOrientation=getRequestedOrientation();
+        playerDialog=new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        FrameLayout stage=new FrameLayout(this);
+        stage.setBackgroundColor(Color.BLACK);
+        LinearLayout controls=new LinearLayout(this);
+        controls.setGravity(Gravity.CENTER);
+        controls.setPadding(dp(8),dp(6),dp(8),dp(6));
+        controls.setBackgroundColor(Color.rgb(6,17,31));
+        Button fit=button("▣  AJUSTAR");
+        Button fill=button("↔  LLENAR");
+        Button close=button("✕  CERRAR");
+        LinearLayout.LayoutParams action=new LinearLayout.LayoutParams(0,dp(48),1);
+        action.setMargins(dp(4),0,dp(4),0);
+        controls.addView(fit,action); controls.addView(fill,action); controls.addView(close,action);
+        fit.setOnClickListener(v -> playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT));
+        fill.setOnClickListener(v -> playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM));
+        FrameLayout.LayoutParams videoLp=new FrameLayout.LayoutParams(-1,-1);
+        videoLp.bottomMargin=dp(60);
+        stage.addView(playerView,videoLp);
+        FrameLayout.LayoutParams controlsLp=new FrameLayout.LayoutParams(-1,dp(60),Gravity.BOTTOM);
+        stage.addView(controls,controlsLp);
+        close.setOnClickListener(v -> playerDialog.dismiss());
+        playerParent.removeView(playerView);
+        playerDialog.setContentView(stage);
+        playerDialog.setOnDismissListener(d -> {
+            if(playerView.getParent() instanceof ViewGroup) ((ViewGroup)playerView.getParent()).removeView(playerView);
+            playerParent.addView(playerView,playerOriginalParams);
+            playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+            playerDialog=null;
+            setRequestedOrientation(previousOrientation);
+        });
+        playerDialog.show();
+        playerDialog.getWindow().setLayout(-1,-1);
+        playerDialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
     }
 
     private String get(String address) throws Exception {
