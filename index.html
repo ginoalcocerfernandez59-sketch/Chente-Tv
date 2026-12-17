@@ -5,64 +5,60 @@
 <meta name="theme-color" content="#071426"><link rel="manifest" href="manifest.webmanifest">
 <title>Chente IPTV</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#071426;color:#fff;font:16px Arial,sans-serif}header{padding:18px;text-align:center;background:#10294a;font-size:25px;font-weight:bold}main{max-width:1000px;margin:auto;padding:16px}.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cat,button,label{cursor:pointer}.cat{padding:16px 8px;background:#17385f;color:white;border:2px solid #31577f;border-radius:12px;font-size:17px;font-weight:bold}.cat:focus,button:focus,a:focus,input:focus{outline:3px solid #ffd34d;outline-offset:2px}.cat.active{background:#0878d1;border-color:#60baff}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tools button,.tools label{background:#1769aa;color:white;padding:12px;border:0;border-radius:9px;font-weight:bold}.tools input[type=file]{max-width:100%;color:#fff}.tools input[type=url]{flex:1;min-width:220px;padding:12px;border-radius:8px;border:1px solid #58718b;background:#10243b;color:#fff}.tools .wide{flex:1 1 100%}#status{color:#c2d5e9;line-height:1.5;min-height:24px}.channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin:12px 0 22px}.channel{background:#12243b;border:1px solid #36516f;color:white;border-radius:10px;padding:14px;text-align:left;min-height:58px;font-size:15px}.player{background:#000;border:1px solid #36516f;border-radius:12px;overflow:hidden}video{display:block;width:100%;max-height:55vh;aspect-ratio:16/9;background:#000}h2{font-size:20px;margin:20px 0 10px}.note{color:#9fb5cc;font-size:13px;line-height:1.5}a{color:#80caff}@media(min-width:700px){.cats{grid-template-columns:repeat(4,1fr)}}
+*{box-sizing:border-box}body{margin:0;background:#071426;color:#fff;font:16px Arial,sans-serif}header{padding:20px max(18px,calc((100% - 1000px)/2));background:linear-gradient(120deg,#071426,#123d69 65%,#0878d1);font-size:25px;font-weight:bold}header small{display:block;font-size:12px;font-weight:normal;opacity:.85;margin-top:5px}main{max-width:1000px;margin:auto;padding:16px}h2{font-size:20px;margin:20px 0 10px}.sections,.filters,.tools{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.section,.filter,.tools button{cursor:pointer;border:1px solid #365a7e;border-radius:10px;padding:12px 15px;background:#17385f;color:white;font-weight:bold}.section{flex:1;min-width:140px;font-size:18px}.section.active,.filter.active{background:#0878d1;border-color:#60baff}.filter{font-size:14px;padding:9px 12px}.tools input{flex:1;min-width:180px;padding:12px;border-radius:9px;border:1px solid #58718b;background:#10243b;color:#fff}.tools button{background:#1769aa}#status{color:#c2d5e9;line-height:1.5;min-height:24px}.channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;margin:12px 0 22px}.channel{display:flex;align-items:center;gap:8px;background:linear-gradient(145deg,#142b46,#0d1d31);border:1px solid #36516f;color:white;border-radius:10px;padding:12px;text-align:left;min-height:64px}.channel .play{flex:1;background:transparent;border:0;color:white;text-align:left;font-size:15px;cursor:pointer;padding:5px}.fav{border:0;background:#244766;color:#ffd34d;border-radius:8px;padding:8px;font-size:18px;cursor:pointer}.player{background:#000;border:1px solid #36516f;border-radius:12px;overflow:hidden}video{display:block;width:100%;max-height:55vh;aspect-ratio:16/9;background:#000}.note{color:#9fb5cc;font-size:13px;line-height:1.5}a{color:#80caff}@media(min-width:700px){.sections{max-width:520px}}
 </style>
 </head>
 <body>
-<header>▶ CHENTE IPTV <small style="display:block;font-size:12px;font-weight:normal;opacity:.8">Deportes y canales de Latinoamérica</small></header>
+<header>▶ CHENTE IPTV<small>DEPORTES · MÚSICA EN VIVO</small></header>
 <main>
-<h2>Explorar canales</h2>
-<div class="tools"><input id="channelSearch" type="search" placeholder="Buscar canal…" aria-label="Buscar canal"><button id="showFavorites">★ Favoritos</button><button id="showAll">Todos</button></div>
-<div class="cats">
-<button class="cat active" data-cat="sports">⚽ Deportes</button>
-<button class="cat" data-cat="bo">🇧🇴 Bolivia</button>
-<button class="cat" data-cat="ar">🇦🇷 Argentina</button>
-<button class="cat" data-cat="br">🇧🇷 Brasil</button>
-<button class="cat" data-cat="pe">🇵🇪 Perú</button>
-<button class="cat" data-cat="co">🇨🇴 Colombia</button>
-<button class="cat" data-cat="mx">🇲🇽 México</button>
-<button class="cat" data-cat="music">🎵 Música</button>
+<h2>Elige una sección</h2>
+<nav class="sections" aria-label="Secciones principales">
+<button class="section active" data-section="sports">🏆 Deportes</button>
+<button class="section" data-section="music">🎵 Música</button>
+</nav>
+<div id="sportsFilters" class="filters" aria-label="Disciplinas deportivas">
+<button class="filter active" data-filter="all">Todos</button>
+<button class="filter" data-filter="football">⚽ Fútbol</button>
+<button class="filter" data-filter="basketball">🏀 Básquetbol</button>
+<button class="filter" data-filter="baseball">⚾ Béisbol</button>
+<button class="filter" data-filter="american">🏈 Fútbol americano</button>
+<button class="filter" data-filter="hockey">🏒 Hockey</button>
+<button class="filter" data-filter="motorsport">🏎️ Motor</button>
+<button class="filter" data-filter="tennis">🎾 Tenis</button>
+<button class="filter" data-filter="combat">🥊 Boxeo y MMA</button>
+<button class="filter" data-filter="volleyball">🏐 Vóley</button>
+<button class="filter" data-filter="other">Otros deportes</button>
 </div>
 <div class="tools">
-<button id="reload">Actualizar catálogo</button>
-<button id="espnOfficial">ESPN / Disney+ oficial</button>
-<input id="listUrl" type="url" placeholder="Pega URL HTTPS de tu lista M3U autorizada" aria-label="URL de lista M3U">
-<button id="loadUrl">Cargar URL</button>
-<label class="wide">Abrir archivo M3U/M3U8 <input id="file" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl"></label>
+<input id="search" type="search" placeholder="Buscar canal…" aria-label="Buscar canal">
+<button id="favorites">★ Favoritos</button>
+<button id="allChannels">Ver todos</button>
+<button id="reload">↻ Actualizar</button>
 </div>
-<p id="status" role="status" aria-live="polite">Cargando el catálogo público… Puedes añadir una lista propia autorizada por URL o archivo.</p>
+<p id="status" role="status" aria-live="polite">Cargando catálogo deportivo…</p>
 <div id="channels" class="channels"></div>
 <h2 id="now">Reproductor</h2>
 <div class="player"><video id="video" controls playsinline></video></div>
-<p class="note">Chente IPTV reproduce emisiones públicas y listas que tengas autorización para usar. La disponibilidad depende del país, del emisor y de la conexión. ESPN, DSports, TNT Sports y otros canales premium requieren acceso oficial; no se incluyen señales de pago gratuitas no autorizadas.</p>
+<p class="note">Solo deportes y música. Se muestran las señales disponibles en las fuentes configuradas; las competiciones y disciplinas sin emisión disponible no se inventan. ESPN, DSports, TNT Sports y otros canales premium requieren acceso oficial. La disponibilidad depende del país, del emisor y de la conexión.</p>
+<p class="note">Acceso oficial a eventos ESPN: <a href="https://www.disneyplus.com/" target="_blank" rel="noopener">Disney+</a>.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
 <script>
-const urls={sports:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u",bo:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bo.m3u",ar:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ar.m3u",br:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/br.m3u",pe:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/pe.m3u",co:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/co.m3u",mx:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/mx.m3u",music:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/music.m3u"};
-let category="sports",items=[],hls=null,loadToken=0,playbackChoices=[],playbackIndex=0,playbackTimer=null,playbackId=0;
-const $=id=>document.getElementById(id);
-function channelKey(name){return name.toLocaleLowerCase().replace(/\\b(hd|sd|fhd|uhd|4k|720p|1080p|live|en vivo)\\b/g,"").replace(/[^a-z0-9]/g,"")}
-function parse(text){const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);let meta="",out=[];for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith("#EXTINF")){meta=line;continue}if(line.startsWith("#"))continue;try{const u=new URL(line);if(!["http:","https:"].includes(u.protocol))continue;const name=meta.split(",").slice(1).join(",").trim()||"Canal "+(out.length+1);out.push({name,url:u.href});meta=""}catch{}}return out}
-function show(list,label){items=list;$("channels").replaceChildren();if(!list.length){$("status").textContent="No se encontraron canales válidos en "+label+".";return}list.forEach(ch=>{const b=document.createElement("button");b.className="channel";b.textContent=ch.name;b.addEventListener("click",()=>play(ch));$("channels").append(b)});$("status").textContent=list.length+" canales cargados desde "+label+". Selecciona uno para reproducir."}
-async function loadUrl(url,label){const token=++loadToken;$("status").textContent="Buscando canales disponibles…";$("channels").replaceChildren();try{const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const t=await r.text();if(!t.trim().startsWith("#EXTM3U"))throw Error("La respuesta no es una lista M3U");if(token===loadToken)show(parse(t),label)}catch(e){if(token===loadToken)$("status").textContent="No se pudo cargar "+label+": "+e.message+". El servidor puede estar fuera de línea o bloquear solicitudes desde el navegador (CORS). Prueba abrir una lista M3U local o un proveedor autorizado."}}
-function stopPlaybackTimer(){if(playbackTimer){clearTimeout(playbackTimer);playbackTimer=null}}
-function tryNextSource(reason,id){if(id!==playbackId)return;stopPlaybackTimer();if(playbackIndex+1<playbackChoices.length){playbackIndex++;$("status").textContent=reason+" Probando respaldo "+(playbackIndex+1)+" de "+playbackChoices.length+"…";startSource(playbackChoices[playbackIndex],id)}else{$("status").textContent="No hay otra fuente disponible para "+(playbackChoices[0]?.name||"este canal")+". Importa otra lista autorizada o inténtalo más tarde."}}
-function armPlaybackTimeout(id){stopPlaybackTimer();playbackTimer=setTimeout(()=>tryNextSource("La señal tardó demasiado en iniciar.",id),20000)}
-function startSource(ch,id){if(id!==playbackId)return;if(hls){hls.destroy();hls=null}const v=$("video");v.pause();v.removeAttribute("src");v.load();$("now").textContent=ch.name;$("status").textContent="Conectando fuente "+(playbackIndex+1)+" de "+playbackChoices.length+": "+ch.name;armPlaybackTimeout(id);const isHls=/\.m3u8($|\?)/i.test(ch.url);if(isHls&&v.canPlayType("application/vnd.apple.mpegurl"))v.src=ch.url;else if(isHls&&window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true});hls.loadSource(ch.url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)tryNextSource("La fuente HLS falló.",id)})}else v.src=ch.url;v.play().catch(()=>tryNextSource("El navegador rechazó la reproducción.",id))}
-function play(ch){stopPlaybackTimer();playbackId++;const id=playbackId;const key=channelKey(ch.name);playbackChoices=[ch,...items.filter(x=>x.url!==ch.url&&key&&channelKey(x.name)===key)];playbackIndex=0;startSource(ch,id)}
-$("video").addEventListener("playing",()=>{stopPlaybackTimer();$("status").textContent="EN VIVO · "+$("now").textContent});
-$("video").addEventListener("waiting",()=>armPlaybackTimeout(playbackId));
-$("video").addEventListener("error",()=>tryNextSource("La fuente dejó de responder.",playbackId));
-document.querySelectorAll(".cat").forEach(b=>b.addEventListener("click",()=>{category=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));loadUrl(urls[category],b.textContent.trim())}));
-$("reload").addEventListener("click",()=>loadUrl(urls[category],"catálogo público"));
-$("espnOfficial").addEventListener("click",()=>{ $("status").textContent="Abriendo Disney+ oficial. Los eventos ESPN en vivo requieren acceso habilitado en Bolivia."; window.open("https://www.disneyplus.com/","_blank","noopener"); });
-$("loadUrl").addEventListener("click",()=>{const u=$("listUrl").value.trim();if(!/^https?:\/\//i.test(u)){$("status").textContent="Introduce una URL HTTP o HTTPS válida.";return}loadUrl(u,"tu lista autorizada")});
-$("file").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const t=await f.text();if(!t.trim().startsWith("#EXTM3U"))throw Error("Formato M3U no válido");show(parse(t),f.name)}catch(err){$("status").textContent="No se pudo leer el archivo: "+err.message}});
-loadUrl(urls.sports,"deportes abiertos");
+const urls={sports:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u",music:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/music.m3u"};
+const keywords={football:["football","soccer","futbol","fútbol","liga","libertadores","sudamericana","champions","premier","laliga","serie a","bundesliga","ligue 1","tyc","tnt sports","dsports"],basketball:["basket","basquet","básquet","nba","ncaa"],baseball:["baseball","beisbol","béisbol","mlb"],american:["nfl","ncaaf","american football"],hockey:["hockey","nhl"],motorsport:["formula 1","fórmula 1","f1","motogp","moto gp","rally","nascar","motorsport"],tennis:["tennis","tenis","tenis","atp","wta","grand slam"],combat:["boxing","boxeo","mma","ufc"],volleyball:["volleyball","voley","vóley"],other:["cycling","ciclismo","athletics","atletismo","rugby","olympic","olimp"]}
+const $=id=>document.getElementById(id);let section="sports",filter="all",items=[],hls=null,loadToken=0,playbackTimer=null,playbackId=0,view="all";
+const favorites=new Set(JSON.parse(localStorage.getItem("chente-favorites")||"[]"));
+function parse(text){const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);let meta="",out=[];for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith("#EXTINF")){meta=line;continue}if(line.startsWith("#"))continue;try{const u=new URL(line);if(!["http:","https:"].includes(u.protocol))continue;const name=meta.split(",").slice(1).join(",").trim()||"Canal "+(out.length+1);out.push({name,url:u.href})}catch{}meta=""}return out}
+function visibleItems(){const q=$("search").value.trim().toLocaleLowerCase();return items.filter(ch=>{const n=ch.name.toLocaleLowerCase();const matchFilter=section!=="sports"||filter==="all"||keywords[filter]?.some(k=>n.includes(k));return matchFilter&&(view!=="favorites"||favorites.has(ch.url))&&(!q||n.includes(q))})}
+function render(){const list=visibleItems();$("channels").replaceChildren();if(!list.length){$("status").textContent=items.length?"No hay señales disponibles para este filtro en la lista actual. No se muestran canales inventados.":"No se encontraron canales en la fuente actual.";return}for(const ch of list){const card=document.createElement("div");card.className="channel";const play=document.createElement("button");play.className="play";play.textContent="▶ "+ch.name;play.onclick=()=>startPlayback(ch);const fav=document.createElement("button");fav.className="fav";fav.textContent=favorites.has(ch.url)?"★":"☆";fav.setAttribute("aria-label","Marcar favorito");fav.onclick=()=>{favorites.has(ch.url)?favorites.delete(ch.url):favorites.add(ch.url);localStorage.setItem("chente-favorites",JSON.stringify([...favorites]));render()};card.append(play,fav);$("channels").append(card)}$("status").textContent=list.length+" señales visibles · "+(section==="sports"?"Deportes":"Música")}
+async function loadSection(){const token=++loadToken;items=[];$("channels").replaceChildren();$("status").textContent="Cargando catálogo de "+(section==="sports"?"deportes":"música")+"…";try{const r=await fetch(urls[section],{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const t=await r.text();if(!t.trim().startsWith("#EXTM3U"))throw Error("Respuesta M3U no válida");if(token===loadToken){items=parse(t);render()}}catch(e){if(token===loadToken)$("status").textContent="No se pudo cargar el catálogo: "+e.message+". Puede ser una interrupción de la fuente o una restricción del navegador."}}
+function stopTimer(){if(playbackTimer){clearTimeout(playbackTimer);playbackTimer=null}}
+function startPlayback(ch){playbackId++;const id=playbackId;stopTimer();if(hls){hls.destroy();hls=null}const v=$("video");v.pause();v.removeAttribute("src");v.load();$("now").textContent=ch.name;$("status").textContent="Conectando: "+ch.name;playbackTimer=setTimeout(()=>{if(id===playbackId)$("status").textContent="La señal no inició a tiempo. Prueba más tarde."},20000);if(/\.m3u8($|\?)/i.test(ch.url)&&!v.canPlayType("application/vnd.apple.mpegurl")&&window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true});hls.loadSource(ch.url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal&&id===playbackId){stopTimer();$("status").textContent="La fuente de esta señal no respondió."}})}else v.src=ch.url;v.play().catch(()=>{if(id===playbackId){stopTimer();$("status").textContent="El navegador o la fuente no permitió iniciar la reproducción."}})}
+$("video").addEventListener("playing",()=>{stopTimer();$("status").textContent="EN VIVO · "+$("now").textContent});
+$("video").addEventListener("error",()=>{stopTimer();$("status").textContent="No se pudo reproducir esta señal. Puede estar fuera de línea o restringida."});
+document.querySelectorAll(".section").forEach(b=>b.onclick=()=>{section=b.dataset.section;document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x===b));$("sportsFilters").hidden=section!=="sports";filter="all";document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter==="all"));view="all";loadSection()});
+document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));view="all";render()});
+$("search").oninput=()=>render();$("favorites").onclick=()=>{view="favorites";render()};$("allChannels").onclick=()=>{view="all";render()};$("reload").onclick=loadSection;
+loadSection();
 </script>
-<style>header{background:linear-gradient(120deg,#071426,#123d69 65%,#0878d1);text-align:left;padding:20px max(18px,calc((100% - 1000px)/2))}.tools input[type=search]{flex:1;min-width:180px;padding:12px;border-radius:9px;border:1px solid #58718b;background:#10243b;color:#fff}.channel{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:72px;background:linear-gradient(145deg,#142b46,#0d1d31)}.channel .fav{border:0;background:#244766;color:#ffd34d;border-radius:8px;padding:8px;font-size:18px}.cat.active{background:linear-gradient(145deg,#0878d1,#07569a)}@media(min-width:700px){.channels{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}</style><script>
-const favorites=new Set(JSON.parse(localStorage.getItem("chente-favorites")||"[]"));let viewMode="all";
-const originalShow=show;
-show=function(list,label){items=list;const q=($("channelSearch").value||"").trim().toLocaleLowerCase();const visible=list.filter(ch=>(viewMode!=="favorites"||favorites.has(ch.url))&&(!q||ch.name.toLocaleLowerCase().includes(q)));$("channels").replaceChildren();if(!visible.length){$("status").textContent=viewMode==="favorites"?"Todavía no tienes favoritos.":"No hay coincidencias.";return}visible.forEach(ch=>{const card=document.createElement("div");card.className="channel";const name=document.createElement("button");name.textContent=ch.name;name.style.cssText="flex:1;text-align:left;background:transparent;border:0;color:white;padding:8px;font-size:15px";name.onclick=()=>play(ch);const fav=document.createElement("button");fav.className="fav";fav.textContent=favorites.has(ch.url)?"★":"☆";fav.onclick=()=>{favorites.has(ch.url)?favorites.delete(ch.url):favorites.add(ch.url);localStorage.setItem("chente-favorites",JSON.stringify([...favorites]));show(items,label)};card.append(name,fav);$("channels").append(card)});$("status").textContent=visible.length+" canales · "+label};
-$("channelSearch").addEventListener("input",()=>show(items,"búsqueda"));$("showFavorites").onclick=()=>{viewMode="favorites";show(items,"favoritos")};$("showAll").onclick=()=>{viewMode="all";show(items,"catálogo")};
-</script></body></html>
+</body></html>
