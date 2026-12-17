@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.LinkedHashSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -100,9 +101,18 @@ public class MainActivity extends Activity {
     private String enc(String v)throws Exception{return URLEncoder.encode(v,"UTF-8");}
     private String get(String address)throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(address).openConnection();
-        c.setConnectTimeout(12000);c.setReadTimeout(20000);c.setRequestProperty("User-Agent","ChenteIPTV/1.1 Android");
-        try(InputStream in=c.getInputStream();BufferedReader r=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){
-            StringBuilder out=new StringBuilder();String line;while((line=r.readLine())!=null)out.append(line);return out.toString();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(8000);c.setReadTimeout(12000);
+        c.setRequestProperty("User-Agent","ChenteIPTV/1.2 Android");
+        c.setRequestProperty("Accept","application/x-mpegURL, audio/x-mpegurl, text/plain, */*");
+        try{
+            int code=c.getResponseCode();
+            if(code<200 || code>=300)throw new java.io.IOException("HTTP "+code);
+            try(InputStream in=c.getInputStream();BufferedReader r=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){
+                StringBuilder out=new StringBuilder();String line;
+                while((line=r.readLine())!=null){out.append(line).append('\n');}
+                return out.toString();
+            }
         }finally{c.disconnect();}
     }
 
@@ -116,8 +126,7 @@ public class MainActivity extends Activity {
             String[][] sources={
                 {"Bolivia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bo.m3u"},
                 {"Argentina","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ar.m3u"},
-                {"Deportes abiertos","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u"},
-                {"Música","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/music.m3u"}
+                {"Deportes abiertos","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u"}
             };
             int failed=0;
             for(String[] source:sources){
@@ -128,11 +137,15 @@ public class MainActivity extends Activity {
                     if(loaded.size()==before)failed++;
                 }catch(Exception e){failed++;}
             }
+            // Deduplicar URLs repetidas entre las listas por país y categoría.
+            List<Channel> unique=new ArrayList<>();
+            LinkedHashSet<String> seen=new LinkedHashSet<>();
+            for(Channel channel:loaded)if(seen.add(channel.url))unique.add(channel);
             final int errors=failed;
             runOnUiThread(()->{
-                allChannels.clear();allChannels.addAll(loaded);renderCategories();
-                if(loaded.isEmpty())status.setText("No se pudo cargar el catálogo público. Comprueba tu conexión e inténtalo de nuevo.");
-                else status.setText(loaded.size()+" canales públicos cargados. "+errors+" de 4 listas no respondieron; algunas señales pueden tener bloqueo regional o dejar de emitir.");
+                allChannels.clear();allChannels.addAll(unique);renderCategories();
+                if(unique.isEmpty())status.setText("No se pudo cargar ninguna lista. Comprueba Internet e inténtalo de nuevo.");
+                else status.setText(unique.size()+" canales públicos encontrados. "+errors+" de 3 listas no respondieron. La disponibilidad depende de cada emisora y región.");
             });
         });
     }
