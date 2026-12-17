@@ -240,7 +240,7 @@ public class MainActivity extends Activity {
                 status.setText(games.size()+" partidos/eventos encontrados · "+errors+" ligas sin respuesta. Horarios según la fuente.");
                 for(String[] game:games) {
                     TextView item=label(game[0]+"\n"+game[1]+"\n"+game[3]+"\n"+game[2],15);
-                    item.setBackground(surface(Color.rgb(15,32,52),Color.rgb(32,62,91)));
+                    item.setBackground(surface(Color.rgb(18,10,12),Color.rgb(180,0,0)));
                     item.setPadding(dp(16),dp(14),dp(16),dp(14));
                     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
                     lp.setMargins(0,dp(5),0,dp(5)); content.addView(item,lp);
@@ -332,7 +332,7 @@ public class MainActivity extends Activity {
             Button folder=button("📁  "+country+"  ·  "+count+" canales");
             folder.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
             folder.setTextSize(15);
-            folder.setBackground(surface(Color.rgb(15,35,58),Color.rgb(34,74,110)));
+            folder.setBackground(surface(Color.rgb(24,5,7),Color.rgb(220,0,0)));
             folder.setOnClickListener(v -> { selectedCountry=country; renderCountryChannels(); });
             LinearLayout.LayoutParams folderLp=new LinearLayout.LayoutParams(-1,dp(60));
             folderLp.setMargins(0,dp(5),0,dp(5)); content.addView(folder,folderLp);
@@ -348,7 +348,7 @@ public class MainActivity extends Activity {
             LinearLayout row=new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(5),dp(3),dp(5),dp(3));
-            row.setBackground(surface(Color.rgb(13,29,47),Color.rgb(30,57,83)));
+            row.setBackground(surface(Color.rgb(12,12,14),Color.rgb(170,0,0)));
             ImageView badge=new ImageView(this);
             badge.setScaleType(ImageView.ScaleType.FIT_CENTER);
             badge.setBackgroundColor(Color.WHITE);
