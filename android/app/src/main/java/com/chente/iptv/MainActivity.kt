@@ -20,23 +20,25 @@ class MainActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private lateinit var channelList: ListView
     private lateinit var emptyState: TextView
-    private var currentSection = "Deportes"
+    private lateinit var footballButton: Button
+    private lateinit var musicButton: Button
+    private var currentSection = "Fútbol en vivo"
 
-    // Catálogo inicial limitado a una emisión pública oficial. No se incluyen listas
-    // de terceros ni señales de pago sin autorización verificable.
+    // Solo se muestran emisores y páginas oficiales. Los enlaces web no se anuncian
+    // como streams directos; los canales premium requieren un proveedor autorizado.
     private val sports = listOf(
-        Channel("DeporTV Argentina", "Señal oficial · emisión en directo", "https://www.youtube.com/channel/UCSmh3DFxBwFurMttT60PQ1g/live"),
+        Channel("DeporTV Argentina", "Emisión oficial · abrir señal del canal", "https://www.youtube.com/channel/UCSmh3DFxBwFurMttT60PQ1g/live"),
         Channel("TV Pública Argentina", "Canal público · emisión oficial", "https://www.youtube.com/tvpublicaargentina/live")
     )
     private val music = listOf(
-        Channel("esLatino Radio · Bolivia", "Radio musical oficial · La Paz y Cochabamba", "https://eslatinoradio.com/")
+        Channel("esLatino Radio", "Radio musical oficial · sitio de la emisora", "https://eslatinoradio.com/")
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         buildInterface()
         initializePlayer()
-        showSection("Deportes")
+        showSection("Fútbol en vivo")
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -44,44 +46,45 @@ class MainActivity : AppCompatActivity() {
     private fun buildInterface() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
             setBackgroundColor(0xFF101820.toInt())
+            isFocusableInTouchMode = true
         }
         root.addView(TextView(this).apply {
             text = "CHENTE IPTV"
-            textSize = 25f
+            textSize = 26f
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(0xFFFFFFFF.toInt())
             gravity = Gravity.CENTER_VERTICAL
-        }, LinearLayout.LayoutParams(-1, dp(52)))
+            contentDescription = "Chente IPTV"
+        }, LinearLayout.LayoutParams(-1, dp(54)))
 
-        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        tabs.addView(Button(this).apply {
-            text = "DEPORTES"
-            contentDescription = "Deportes"
-            setOnClickListener { showSection("Deportes") }
-        }, LinearLayout.LayoutParams(0, dp(52), 1f))
-        tabs.addView(Button(this).apply {
-            text = "MÚSICA"
-            contentDescription = "Música"
-            setOnClickListener { showSection("Música") }
-        }, LinearLayout.LayoutParams(0, dp(52), 1f))
+        val tabs = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        footballButton = makeTabButton("⚽  FÚTBOL EN VIVO") { showSection("Fútbol en vivo") }
+        musicButton = makeTabButton("♫  MÚSICA") { showSection("Música") }
+        tabs.addView(footballButton, LinearLayout.LayoutParams(0, dp(56), 1f).apply { marginEnd = dp(6) })
+        tabs.addView(musicButton, LinearLayout.LayoutParams(0, dp(56), 1f).apply { marginStart = dp(6) })
         root.addView(tabs)
 
         playerView = PlayerView(this).apply {
             useController = true
             setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
             setBackgroundColor(0xFF000000.toInt())
+            contentDescription = "Reproductor de video"
         }
-        root.addView(playerView, LinearLayout.LayoutParams(-1, dp(210)))
+        root.addView(playerView, LinearLayout.LayoutParams(-1, dp(220)))
 
         status = TextView(this).apply {
-            text = "Selecciona una emisión del catálogo."
+            text = "Selecciona una emisión oficial del catálogo."
             textSize = 14f
             setTextColor(0xFFB9D2E8.toInt())
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), 0, dp(4), 0)
         }
-        root.addView(status, LinearLayout.LayoutParams(-1, dp(42)))
+        root.addView(status, LinearLayout.LayoutParams(-1, dp(44)))
 
         emptyState = TextView(this).apply {
             textSize = 16f
@@ -89,31 +92,51 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             visibility = View.GONE
         }
-        root.addView(emptyState, LinearLayout.LayoutParams(-1, dp(90)))
+        root.addView(emptyState, LinearLayout.LayoutParams(-1, dp(100)))
 
         channelList = ListView(this).apply {
             setBackgroundColor(0xFF172431.toInt())
             divider = android.graphics.drawable.ColorDrawable(0xFF34495A.toInt())
             dividerHeight = dp(1)
+            isFocusable = true
+            isFocusableInTouchMode = true
         }
         root.addView(channelList, LinearLayout.LayoutParams(-1, 0, 1f))
         channelList.setOnItemClickListener { _, _, position, _ ->
-            val items = if (currentSection == "Deportes") sports else music
+            val items = if (currentSection == "Fútbol en vivo") sports else music
             if (position in items.indices) openChannel(items[position])
         }
         setContentView(root)
     }
 
+    private fun makeTabButton(label: String, action: () -> Unit): Button =
+        Button(this).apply {
+            text = label
+            textSize = 13f
+            isAllCaps = false
+            setTextColor(0xFFFFFFFF.toInt())
+            setBackgroundColor(0xFF1769AA.toInt())
+            isFocusable = true
+            isFocusableInTouchMode = true
+            setOnClickListener { action() }
+        }
+
     private fun showSection(section: String) {
         currentSection = section
-        val items = if (section == "Deportes") sports else music
-        channelList.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, items.map { "▶  ${it.name}\n     ${it.detail}" })
+        val items = if (section == "Fútbol en vivo") sports else music
+        footballButton.alpha = if (section == "Fútbol en vivo") 1f else 0.68f
+        musicButton.alpha = if (section == "Música") 1f else 0.68f
+        channelList.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_list_item_1,
+            items.map { "▶  ${it.name}\n     ${it.detail}" }
+        )
         emptyState.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         emptyState.text = if (section == "Música")
-            "Abre la radio oficial para escuchar su emisión en vivo. Pronto se añadirán más radios y conciertos autorizados."
+            "No hay una señal de audio directa verificada en este momento. Puedes visitar la web oficial de la emisora."
         else "No hay emisiones disponibles en este momento."
         channelList.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
-        status.text = if (items.isEmpty()) "Catálogo de $section" else "${items.size} emisión disponible · $section"
+        status.text = if (items.isEmpty()) "Catálogo de $section" else "${items.size} fuente(s) oficial(es) · $section"
     }
 
     private fun initializePlayer() {
@@ -125,7 +148,7 @@ class MainActivity : AppCompatActivity() {
                         Player.STATE_BUFFERING -> "Conectando y cargando señal…"
                         Player.STATE_READY -> "Señal reproduciéndose"
                         Player.STATE_ENDED -> "La reproducción terminó"
-                        else -> "Selecciona una emisión del catálogo."
+                        else -> "Selecciona una emisión oficial del catálogo."
                     }
                 }
                 override fun onPlayerError(error: PlaybackException) {
@@ -145,13 +168,13 @@ class MainActivity : AppCompatActivity() {
             }
             return
         }
-        // Los enlaces oficiales de plataformas se abren en su aplicación/web:
-        // no se presentan como streams directos reproducibles por ExoPlayer.
+        // Los enlaces oficiales de YouTube/web se abren en la aplicación o navegador
+        // correspondiente; no se hacen pasar por streams HLS reproducibles internamente.
         runCatching {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(channel.url)))
-            status.text = "Abriendo emisión oficial: ${channel.name}"
+            status.text = "Abriendo fuente oficial: ${channel.name}"
         }.onFailure {
-            status.text = "No se pudo abrir la emisión. Comprueba tu conexión."
+            status.text = "No se pudo abrir la fuente. Comprueba tu conexión."
         }
     }
 
