@@ -1,4 +1,5 @@
 name: Build Chente IPTV Android APK
+# Rebuild on Android source and workflow changes.
 on:
   workflow_dispatch:
   push:
