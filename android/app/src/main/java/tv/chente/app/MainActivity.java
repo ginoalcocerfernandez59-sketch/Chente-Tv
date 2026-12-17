@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     private final List<Channel> channels = new ArrayList<>();
     private String screen = "PARTIDOS";
     private String selectedCountry = null;
+    private String featuredTarget = null;
 
     private static class Channel {
         final String name, category, url, country, logo;
@@ -189,6 +190,7 @@ public class MainActivity extends Activity {
         screen="PARTIDOS"; content.removeAllViews();
         status.setText("Consultando partidos y calendarios de América y Europa…");
         content.addView(label("PARTIDOS · EN VIVO Y PRÓXIMOS",19));
+        addFeaturedTiles();
         io.execute(() -> {
             String[][] leagues = {
                 {"Inglaterra · Premier League","eng.1"},
@@ -238,6 +240,8 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if(!"PARTIDOS".equals(screen)) return;
                 content.removeAllViews();
+                content.addView(label("PARTIDOS · EN VIVO Y PRÓXIMOS",19));
+                addFeaturedTiles();
                 if(games.isEmpty()) {
                     status.setText("El calendario no respondió. Vuelve a intentar más tarde.");
                     content.addView(label("No hay datos de partidos disponibles en este momento. No se inventan encuentros.",16));
@@ -253,6 +257,43 @@ public class MainActivity extends Activity {
                 }
             });
         });
+    }
+
+
+    // Mosaicos de acceso rápido. Solo reproducen fuentes presentes en las listas.
+    private void addFeaturedTiles() {
+        content.addView(label("CANALES DEPORTIVOS",18));
+        String[][] items = {
+            {"ESPN","ESPN"}, {"ESPN Argentina","ESPN Argentina"},
+            {"ESPN Colombia","ESPN Colombia"}, {"ESPN Bolivia","ESPN Bolivia"},
+            {"ESPN Perú","ESPN Perú"}, {"Telemundo Deportes","Telemundo"},
+            {"TUDN","TUDN"}, {"FOX Sports","FOX Sports"},
+            {"DSports","DSports"}, {"TNT Sports","TNT Sports"}
+        };
+        LinearLayout row = null;
+        for (int i=0;i<items.length;i++) {
+            if(i%2==0) {
+                row=new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(58));
+                rp.setMargins(0,dp(3),0,dp(3)); content.addView(row,rp);
+            }
+            final String title=items[i][0], query=items[i][1];
+            Button tile=button(title);
+            tile.setTextSize(13);
+            tile.setGravity(Gravity.CENTER);
+            tile.setBackground(surface(Color.rgb(25,5,8),Color.rgb(235,0,0)));
+            LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,-1,1);
+            tp.setMargins(dp(3),0,dp(3),0);
+            row.addView(tile,tp);
+            tile.setOnClickListener(v -> openFeaturedChannel(query));
+        }
+    }
+
+    private void openFeaturedChannel(String query) {
+        featuredTarget=query;
+        selectedCountry=null;
+        loadChannels();
     }
 
     private boolean spanishOrLatinChannel(String name, String category, String country) {
@@ -321,8 +362,27 @@ public class MainActivity extends Activity {
                 if(!"CANALES".equals(screen)) return;
                 channels.clear(); channels.addAll(unique); content.removeAllViews();
                 status.setText(unique.size()+" señales de fútbol en español · "+errors+" listas sin respuesta.");
-                if(unique.isEmpty()) content.addView(label("No hay señales deportivas disponibles ahora. Las señales de pago requieren acceso autorizado.",16));
-                else if(selectedCountry==null) renderCountryFolders(); else renderCountryChannels();
+                if(unique.isEmpty()) {
+                    content.addView(label("No hay señales deportivas disponibles ahora. Las señales de pago requieren acceso autorizado.",16));
+                    if(featuredTarget!=null) content.addView(label(featuredTarget+" no tiene una fuente reproducible configurada.",15));
+                    featuredTarget=null;
+                } else if(featuredTarget!=null) {
+                    String wanted=featuredTarget.toLowerCase(Locale.ROOT);
+                    Channel match=null;
+                    for(Channel c:unique) {
+                        String n=c.name.toLowerCase(Locale.ROOT);
+                        if(n.contains(wanted) || (wanted.equals("espn") && n.matches(".*espn([ ._-].*)?"))) { match=c; break; }
+                    }
+                    featuredTarget=null;
+                    if(match!=null) {
+                        content.addView(label("Abriendo "+match.name+" · "+match.country,16));
+                        play(match);
+                        renderCountryChannelsFor(match.country);
+                    } else {
+                        content.addView(label("No encontramos una fuente disponible para "+wanted.toUpperCase(Locale.ROOT)+". No se simula la reproducción.",15));
+                        renderCountryFolders();
+                    }
+                } else if(selectedCountry==null) renderCountryFolders(); else renderCountryChannels();
             });
         });
     }
@@ -343,6 +403,11 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams folderLp=new LinearLayout.LayoutParams(-1,dp(60));
             folderLp.setMargins(0,dp(5),0,dp(5)); content.addView(folder,folderLp);
         }
+    }
+
+    private void renderCountryChannelsFor(String country) {
+        selectedCountry=country;
+        renderCountryChannels();
     }
 
     private void renderCountryChannels() {
