@@ -6,6 +6,8 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -463,6 +465,8 @@ public class MainActivity extends Activity {
     // normalizado; nunca cambia silenciosamente a un canal distinto.
     private final List<Channel> playbackAlternatives = new ArrayList<>();
     private int playbackAttempt = 0;
+    private final Handler playbackHandler = new Handler(Looper.getMainLooper());
+    private Runnable bufferingTimeout;
 
     private String channelKey(String value){
         return value.toLowerCase(java.util.Locale.ROOT)
@@ -470,7 +474,19 @@ public class MainActivity extends Activity {
           .replaceAll("[^a-z0-9]","");
     }
 
+    private void tryNextPlaybackSource(String reason){
+        if(bufferingTimeout!=null)playbackHandler.removeCallbacks(bufferingTimeout);
+        playbackAttempt++;
+        if(playbackAttempt<playbackAlternatives.size()){
+            status.setText(reason+" Probando respaldo "+(playbackAttempt+1)+" de "+playbackAlternatives.size()+"…");
+            startPlaybackAttempt(playbackAlternatives.get(playbackAttempt));
+        }else{
+            status.setText("No hay otra fuente disponible para "+(playbackAlternatives.isEmpty()?"este canal":playbackAlternatives.get(0).name)+". Prueba más tarde o importa otra lista autorizada.");
+        }
+    }
+
     private void startPlaybackAttempt(Channel candidate){
+        if(bufferingTimeout!=null)playbackHandler.removeCallbacks(bufferingTimeout);
         currentChannelName=candidate.name;
         status.setText("Probando fuente "+(playbackAttempt+1)+" de "+playbackAlternatives.size()+": "+candidate.name);
         player.setMediaItem(MediaItem.fromUri(Uri.parse(candidate.url)));
@@ -493,17 +509,18 @@ public class MainActivity extends Activity {
         if(playbackListener!=null)player.removeListener(playbackListener);
         playbackListener=new Player.Listener(){
             @Override public void onPlaybackStateChanged(int state){
-                if(state==Player.STATE_READY)status.setText("EN VIVO · "+currentChannelName);
-                else if(state==Player.STATE_BUFFERING)status.setText("Conectando: "+currentChannelName);
+                if(state==Player.STATE_READY){
+                    if(bufferingTimeout!=null)playbackHandler.removeCallbacks(bufferingTimeout);
+                    status.setText("EN VIVO · "+currentChannelName);
+                }else if(state==Player.STATE_BUFFERING){
+                    status.setText("Conectando: "+currentChannelName);
+                    if(bufferingTimeout!=null)playbackHandler.removeCallbacks(bufferingTimeout);
+                    bufferingTimeout=()->tryNextPlaybackSource("La señal tardó demasiado en cargar.");
+                    playbackHandler.postDelayed(bufferingTimeout,20000);
+                }
             }
             @Override public void onPlayerError(androidx.media3.common.PlaybackException error){
-                playbackAttempt++;
-                if(playbackAttempt<playbackAlternatives.size()){
-                    status.setText("Fuente sin respuesta. Cambiando automáticamente a respaldo…");
-                    startPlaybackAttempt(playbackAlternatives.get(playbackAttempt));
-                }else{
-                    status.setText("No hay otra fuente disponible para "+c.name+". Prueba más tarde o importa otra lista autorizada.");
-                }
+                tryNextPlaybackSource("La fuente falló.");
             }
         };
         player.addListener(playbackListener);
@@ -514,5 +531,5 @@ public class MainActivity extends Activity {
         return super.onKeyDown(keyCode,event);
     }
     @Override protected void onStop(){super.onStop();if(player!=null)player.pause();}
-    @Override protected void onDestroy(){if(player!=null){player.release();player=null;}io.shutdown();super.onDestroy();}
+    @Override protected void onDestroy(){if(bufferingTimeout!=null)playbackHandler.removeCallbacks(bufferingTimeout);if(player!=null){player.release();player=null;}io.shutdown();super.onDestroy();}
 }
