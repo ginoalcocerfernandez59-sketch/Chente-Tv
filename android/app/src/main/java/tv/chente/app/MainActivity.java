@@ -268,6 +268,7 @@ public class MainActivity extends Activity {
             }
             final int errors=failed;
             runOnUiThread(() -> {
+                if(isFinishing() || isDestroyed()) return;
                 if(!"PARTIDOS".equals(screen)) return;
                 content.removeAllViews();
                 content.addView(label("PARTIDOS · EN VIVO Y PRÓXIMOS",19));
@@ -464,6 +465,7 @@ public class MainActivity extends Activity {
             }
             final int errors=failed;
             runOnUiThread(() -> {
+                if(isFinishing() || isDestroyed()) return;
                 if(render && !"CANALES".equals(screen)) return;
                 channels.clear(); channels.addAll(unique);
                 if(render) content.removeAllViews();
@@ -755,5 +757,5 @@ public class MainActivity extends Activity {
         if(player!=null) player.pause();
         super.onStop();
     }
-    @Override protected void onDestroy() { cancelBufferingTimeout(); if(player!=null) { player.release(); player=null; } io.shutdown(); super.onDestroy(); }
+    @Override protected void onDestroy() { cancelBufferingTimeout(); if(player!=null) { player.release(); player=null; } io.shutdownNow(); super.onDestroy(); }
 }
