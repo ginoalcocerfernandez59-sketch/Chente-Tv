@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(value); b.setTextColor(Color.WHITE); b.setAllCaps(false);
         b.setTextSize(15); b.setFocusable(true); b.setFocusableInTouchMode(true);
-        b.setBackground(surface(Color.rgb(17,48,77),Color.rgb(42,78,112)));
+        b.setBackground(surface(Color.rgb(28,4,7),Color.rgb(220,0,0)));
         b.setPadding(dp(12),dp(5),dp(12),dp(5));
         b.setTextColor(Color.WHITE);
         return b;
@@ -78,78 +78,88 @@ public class MainActivity extends Activity {
 
     private android.graphics.drawable.GradientDrawable surface(int color, int stroke) {
         android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
-        d.setColor(color); d.setCornerRadius(dp(16));
+        d.setColor(color); d.setCornerRadius(dp(9));
         d.setStroke(dp(1), stroke); return d;
     }
 
     private void buildUi() {
-        getWindow().getDecorView().setBackgroundColor(Color.rgb(5,10,20));
-        root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(14),dp(10),dp(14),dp(10));
-        root.setBackgroundColor(Color.rgb(5,10,20));
+        final int red=Color.rgb(235,0,0), brightRed=Color.rgb(255,35,35);
+        final int black=Color.rgb(5,5,7), panel=Color.rgb(14,14,17);
+        getWindow().getDecorView().setBackgroundColor(black);
+        root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(10),dp(8),dp(10),dp(6)); root.setBackgroundColor(black);
 
-        LinearLayout brandBar = new LinearLayout(this);
-        brandBar.setGravity(Gravity.CENTER_VERTICAL);
-        brandBar.setPadding(dp(6),dp(5),dp(6),dp(8));
-        TextView mark = label("▶",25);
-        mark.setTextColor(Color.rgb(33,166,255)); mark.setTypeface(null,1);
-        brandBar.addView(mark,new LinearLayout.LayoutParams(dp(38),dp(48)));
-        LinearLayout brandCopy = new LinearLayout(this); brandCopy.setOrientation(LinearLayout.VERTICAL);
-        TextView brand = label("CHENTE IPTV",21); brand.setTypeface(null,1);
-        brand.setTextColor(Color.WHITE); brand.setPadding(0,0,0,0);
-        TextView sub = label("FÚTBOL EN VIVO  ·  TU CANAL DE PARTIDOS",10);
-        sub.setTextColor(Color.rgb(139,169,202)); sub.setPadding(0,0,0,0);
-        brandCopy.addView(brand); brandCopy.addView(sub);
-        brandBar.addView(brandCopy,new LinearLayout.LayoutParams(0,-2,1));
-        TextView live = label("● EN VIVO",10); live.setTextColor(Color.rgb(91,220,160));
-        brandBar.addView(live);
-        root.addView(brandBar,new LinearLayout.LayoutParams(-1,dp(58)));
+        // Encabezado rojo/negro de la maqueta aprobada.
+        LinearLayout header=new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(dp(10),dp(2),dp(10),dp(4));
+        TextView mark=label("▷",34); mark.setTextColor(brightRed); mark.setTypeface(null,1);
+        header.addView(mark,new LinearLayout.LayoutParams(dp(48),dp(58)));
+        TextView brand=label("Chente ",29); brand.setTypeface(null,1); brand.setPadding(0,0,0,0);
+        brand.setTextColor(Color.WHITE);
+        TextView iptv=label("IPTV",29); iptv.setTypeface(null,1); iptv.setTextColor(brightRed); iptv.setPadding(0,0,0,0);
+        LinearLayout brandLine=new LinearLayout(this); brandLine.setGravity(Gravity.CENTER_VERTICAL);
+        brandLine.addView(brand); brandLine.addView(iptv);
+        header.addView(brandLine,new LinearLayout.LayoutParams(0,-2,1));
+        TextView date=label("CHENTE IPTV  ·  FÚTBOL Y MÚSICA",11);
+        date.setTextColor(Color.LTGRAY); header.addView(date);
+        root.addView(header,new LinearLayout.LayoutParams(-1,dp(62)));
+        View topLine=new View(this); topLine.setBackgroundColor(red);
+        root.addView(topLine,new LinearLayout.LayoutParams(-1,dp(2)));
 
-        LinearLayout nav = new LinearLayout(this);
-        nav.setPadding(dp(4),dp(4),dp(4),dp(4));
-        nav.setBackground(surface(Color.rgb(13,27,45),Color.rgb(29,55,82)));
-        Button matches = button("⚽  PARTIDOS");
-        Button tv = button("▦  CANALES");
-        matches.setBackground(surface(Color.rgb(0,119,210),Color.rgb(62,174,255)));
-        tv.setBackground(surface(Color.rgb(20,43,68),Color.rgb(29,55,82)));
-        nav.addView(matches,new LinearLayout.LayoutParams(0,dp(48),1));
-        nav.addView(tv,new LinearLayout.LayoutParams(0,dp(48),1));
-        matches.setOnClickListener(v -> { matches.setBackground(surface(Color.rgb(0,119,210),Color.rgb(62,174,255))); tv.setBackground(surface(Color.rgb(20,43,68),Color.rgb(29,55,82))); showMatches(); });
-        tv.setOnClickListener(v -> { tv.setBackground(surface(Color.rgb(0,119,210),Color.rgb(62,174,255))); matches.setBackground(surface(Color.rgb(20,43,68),Color.rgb(29,55,82))); showChannels(); });
-        root.addView(nav,new LinearLayout.LayoutParams(-1,dp(58)));
+        boolean wide=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            && getResources().getDisplayMetrics().widthPixels/getResources().getDisplayMetrics().density>700;
+        LinearLayout body=new LinearLayout(this); body.setOrientation(LinearLayout.HORIZONTAL);
+        body.setPadding(0,dp(8),0,dp(6));
+        root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
 
-        Button refresh = button("↻  ACTUALIZAR");
-        refresh.setTextSize(12); refresh.setBackground(surface(Color.rgb(15,34,55),Color.rgb(35,67,99)));
-        refresh.setOnClickListener(v -> { if ("PARTIDOS".equals(screen)) showMatches(); else loadChannels(); });
-        LinearLayout.LayoutParams refreshLp=new LinearLayout.LayoutParams(-1,dp(40));
-        refreshLp.topMargin=dp(8); root.addView(refresh,refreshLp);
+        LinearLayout nav=new LinearLayout(this); nav.setOrientation(wide?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
+        nav.setPadding(dp(3),dp(4),dp(3),dp(4));
+        if(wide) body.addView(nav,new LinearLayout.LayoutParams(dp(174),-1));
+        else root.addView(nav,new LinearLayout.LayoutParams(-1,dp(58)));
+        Button home=button("⌂  Inicio"), football=button("⚽  Fútbol en vivo"), music=button("♫  Música");
+        Button[] navButtons={home,football,music};
+        for(Button b:navButtons) {
+            b.setTextSize(15); b.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
+            b.setBackground(surface(Color.rgb(20,5,7),red));
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(wide?-1:0,dp(54),wide?0:1);
+            p.setMargins(dp(3),dp(4),dp(3),dp(4)); nav.addView(b,p);
+        }
+        home.setOnClickListener(v -> showMatches());
+        football.setOnClickListener(v -> showMatches());
+        music.setOnClickListener(v -> { screen="MUSICA"; content.removeAllViews(); status.setText("Música en vivo"); content.addView(label("MÚSICA EN VIVO",24)); content.addView(label("Radios  ·  Conciertos  ·  Música para todos",17)); });
+        
+        LinearLayout center=new LinearLayout(this); center.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams centerLp=new LinearLayout.LayoutParams(0,-1,1);
+        centerLp.setMargins(dp(5),0,dp(5),0); body.addView(center,centerLp);
+        TextView hero=label("⚽   FÚTBOL\n       EN VIVO",25); hero.setTypeface(null,1);
+        hero.setGravity(Gravity.CENTER); hero.setTextColor(Color.WHITE);
+        hero.setBackground(surface(Color.rgb(18,8,10),brightRed));
+        center.addView(hero,new LinearLayout.LayoutParams(-1,dp(wide?142:92)));
+        status=label("Preparando fútbol…",12); status.setTextColor(Color.LTGRAY);
+        center.addView(status,new LinearLayout.LayoutParams(-1,dp(34)));
+        playerView=new PlayerView(this); playerView.setUseController(true); playerView.setBackgroundColor(Color.BLACK);
+        center.addView(playerView,new LinearLayout.LayoutParams(-1,dp(wide?150:125)));
+        TextView listTitle=label("CANALES Y PARTIDOS",17); listTitle.setTypeface(null,1);
+        listTitle.setTextColor(brightRed); center.addView(listTitle);
+        ScrollView scroll=new ScrollView(this);
+        content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(2),dp(2),dp(2),dp(14)); scroll.addView(content);
+        center.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
 
-        status = label("Preparando fútbol…",12);
-        status.setTextColor(Color.rgb(174,198,222));
-        root.addView(status,new LinearLayout.LayoutParams(-1,dp(42)));
-
-        LinearLayout playerPanel=new LinearLayout(this);
-        playerPanel.setOrientation(LinearLayout.VERTICAL);
-        playerPanel.setPadding(dp(7),dp(7),dp(7),dp(7));
-        playerPanel.setBackground(surface(Color.rgb(11,20,33),Color.rgb(35,61,88)));
-        TextView playerTitle=label("REPRODUCTOR  ·  SEÑAL SELECCIONADA",10);
-        playerTitle.setTextColor(Color.rgb(127,163,198));
-        playerPanel.addView(playerTitle);
-        playerView = new PlayerView(this);
-        playerView.setUseController(true);
-        playerView.setBackgroundColor(Color.BLACK);
-        playerPanel.addView(playerView,new LinearLayout.LayoutParams(-1,dp(178)));
-        LinearLayout.LayoutParams playerLp=new LinearLayout.LayoutParams(-1,-2);
-        playerLp.bottomMargin=dp(10); root.addView(playerPanel,playerLp);
-
-        TextView listTitle=label("EXPLORAR FÚTBOL",16);
-        listTitle.setTypeface(null,1); listTitle.setTextColor(Color.WHITE);
-        root.addView(listTitle,new LinearLayout.LayoutParams(-1,dp(38)));
-        ScrollView scroll = new ScrollView(this);
-        content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(0,dp(2),0,dp(18));
-        scroll.addView(content);
-        root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        if(wide) {
+            LinearLayout agenda=new LinearLayout(this); agenda.setOrientation(LinearLayout.VERTICAL);
+            agenda.setPadding(dp(8),dp(8),dp(8),dp(8));
+            agenda.setBackground(surface(panel,red));
+            TextView agendaTitle=label("⚽  Agenda de Partidos",18); agendaTitle.setTypeface(null,1);
+            agendaTitle.setBackgroundColor(Color.rgb(175,0,0)); agenda.addView(agendaTitle);
+            agenda.addView(label("Los partidos y horarios se muestran según el calendario disponible.",13));
+            body.addView(agenda,new LinearLayout.LayoutParams(dp(270),-1));
+        }
+        LinearLayout footer=new LinearLayout(this); footer.setGravity(Gravity.CENTER_VERTICAL);
+        footer.setPadding(dp(12),dp(7),dp(12),dp(7)); footer.setBackground(surface(Color.rgb(24,0,0),red));
+        TextView foot=label("♫  MÚSICA EN VIVO   |   Radios  ·  Conciertos  ·  Música para todos",14);
+        foot.setTypeface(null,1); foot.setTextColor(Color.WHITE); footer.addView(foot);
+        root.addView(footer,new LinearLayout.LayoutParams(-1,dp(46)));
         setContentView(root);
     }
 
