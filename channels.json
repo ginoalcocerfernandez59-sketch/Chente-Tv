@@ -9,13 +9,13 @@
   "sections": [
     {
       "id": "matches",
-      "name": "PARTIDOS",
-      "description": "Partidos en vivo y próximos encuentros de América del Norte, Centroamérica, Sudamérica y Europa."
+      "name": "FÚTBOL EN VIVO",
+      "description": "Canales deportivos por país y agenda de competiciones sudamericanas."
     },
     {
-      "id": "channels",
-      "name": "CANALES",
-      "description": "Canales deportivos y de fútbol latinoamericanos, sudamericanos y europeos, únicamente con señales activas y autorizadas."
+      "id": "music",
+      "name": "MÚSICA",
+      "description": "Señales públicas de música y conciertos."
     }
   ],
   "footballCoverage": {
@@ -49,27 +49,27 @@
   },
   "channelSources": [
     {
-      "name": "Catálogo público de deportes",
-      "url": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u",
-      "type": "public_playlist",
-      "authorization": "La disponibilidad y los derechos dependen de cada emisora."
-    },
-    {
-      "name": "Listas públicas por país",
+      "name": "Listas públicas deportivas por país",
       "countries": [
         "bo",
         "ar",
         "br",
         "cl",
         "co",
+        "pe",
         "ec",
         "py",
-        "pe",
         "uy"
       ],
-      "baseUrl": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/",
+      "baseUrl": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/countries/",
       "type": "public_playlist",
-      "authorization": "Solo se muestran canales deportivos detectados en la lista."
+      "filter": "La app filtra nombres deportivos para la sección Fútbol en vivo; revisar disponibilidad y derechos de cada emisora."
+    },
+    {
+      "name": "Catálogo público de música",
+      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/categories/music.m3u",
+      "type": "public_playlist",
+      "authorization": "La disponibilidad y los derechos dependen de cada emisora."
     }
   ],
   "premiumChannels": {
@@ -81,5 +81,5 @@
     ],
     "policy": "No se habilitan enlaces premium sin acceso o autorización del titular de derechos."
   },
-  "note": "Los torneos y países indican cobertura deseada, no garantizan que exista una señal disponible. La agenda y los canales dependen de las fuentes externas y de la región."
+  "note": "Las listas M3U son públicas y pueden cambiar o quedar fuera de línea. La presencia de una señal no confirma derechos de retransmisión. No se habilitan canales premium sin autorización."
 }
