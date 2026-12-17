@@ -1,5 +1,6 @@
 name: Build and test Chente TV Android
 # Build debug on every source change; build a signed release only when signing secrets exist.
+# Trigger a fresh APK build for the current project revision.
 on:
   workflow_dispatch:
   push:
