@@ -239,21 +239,33 @@ public class MainActivity extends Activity {
         });
     }
 
+    private boolean spanishOrLatinChannel(String name, String category, String country) {
+        String s=(name+" "+category).toLowerCase(Locale.ROOT);
+        String[] foreignLanguageMarkers = {
+            "english", "deutsch", "german", "français", "francais", "french",
+            "italiano", "italian", "português", "portugues", "portuguese",
+            "arabic", "turkish", "türkçe", "russian", "polski", "polish",
+            "nederland", "dutch", "日本", "中文", "한국", "uk sports", "sky uk"
+        };
+        for(String marker:foreignLanguageMarkers) if(s.contains(marker)) return false;
+        if("Brasil".equals(country)) return false;
+        return footballChannel(name, category);
+    }
+
     private boolean footballChannel(String name, String category) {
         String s=(name+" "+category).toLowerCase(Locale.ROOT);
-        return s.matches(".*(sport|futbol|fútbol|football|soccer|espn|dsport|tnt|tyc|liga|champions|premier|libertadores|sudamericana|laliga|serie a|bundesliga|ligue 1|fifa|gol tv|goltv|deportv|tudn|fox sports|copa).*");
+        return s.matches(".*(sport|futbol|fútbol|football|soccer|espn|dsport|dsports|tnt|tyc|liga|champions|premier|libertadores|sudamericana|laliga|serie a|fifa|gol tv|goltv|deportv|tudn|fox sports|copa).*");
     }
 
     private void loadChannels() {
         screen="CANALES"; content.removeAllViews();
-        status.setText("Cargando señales deportivas de América y listas de deportes…");
+        status.setText("Buscando fútbol y señales en español de Latinoamérica…");
         io.execute(() -> {
             List<Channel> loaded=new ArrayList<>();
             String[][] sources={
-                {"Deportes","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u"},
+                
                 {"Bolivia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bo.m3u"},
                 {"Argentina","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ar.m3u"},
-                {"Brasil","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/br.m3u"},
                 {"Chile","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/cl.m3u"},
                 {"Colombia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/co.m3u"},
                 {"Ecuador","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ec.m3u"},
@@ -276,7 +288,7 @@ public class MainActivity extends Activity {
                             java.util.regex.Matcher m=java.util.regex.Pattern.compile("group-title=\"([^\"]*)\"").matcher(line);
                             if(m.find()) category=m.group(1);
                         } else if(!line.startsWith("#") && line.startsWith("http")) {
-                            if(footballChannel(name,category)) loaded.add(new Channel(name,category,line,source[0],logo));
+                            if(spanishOrLatinChannel(name,category,source[0])) loaded.add(new Channel(name,category,line,source[0],logo));
                             name="Canal"; category=source[0]; logo="";
                         }
                     }
@@ -289,7 +301,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if(!"CANALES".equals(screen)) return;
                 channels.clear(); channels.addAll(unique); content.removeAllViews();
-                status.setText(unique.size()+" canales de fútbol · "+errors+" listas sin respuesta.");
+                status.setText(unique.size()+" señales de fútbol en español · "+errors+" listas sin respuesta.");
                 if(unique.isEmpty()) content.addView(label("No hay señales deportivas disponibles ahora. Las señales de pago requieren acceso autorizado.",16));
                 else if(selectedCountry==null) renderCountryFolders(); else renderCountryChannels();
             });
