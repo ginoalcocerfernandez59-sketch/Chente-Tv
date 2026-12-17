@@ -1,6 +1,6 @@
 {
   "app": "Chente IPTV",
-  "version": "1.2.0",
+  "version": "1.3.3",
   "access": {
     "registration": false,
     "password": false,
@@ -51,20 +51,20 @@
   ],
   "sections": [
     {
-      "id": "sports",
-      "name": "Deportes en vivo",
-      "description": "Deportes de Latinoamérica y del mundo: fútbol, básquetbol, béisbol, fútbol americano, hockey, automovilismo, motociclismo, tenis, boxeo, MMA, vóley, rugby, ciclismo y atletismo. Solo señales abiertas oficiales o proveedores autorizados.",
+      "id": "football-live",
+      "name": "Fútbol en vivo",
+      "description": "Canales de fútbol y agenda de partidos de Bolivia, Argentina, Brasil y competiciones internacionales. Solo emisiones abiertas oficiales o proveedores autorizados.",
       "sourcePolicy": "official_free_or_authorized_provider"
     },
     {
       "id": "music-live",
-      "name": "Música en vivo",
-      "description": "Radios musicales, conciertos y festivales en directo. Los enlaces a sitios oficiales se abren en su plataforma; solo fuentes oficiales y autorizadas.",
+      "name": "Música",
+      "description": "Radios musicales, conciertos y festivales en directo. Solo fuentes oficiales y autorizadas.",
       "sourcePolicy": "official_free_or_authorized_provider"
     }
   ],
   "sportsCoverage": {
-    "priority": "Latin America and South America",
+    "priority": "Football in Bolivia, Argentina, Brazil and international competitions",
     "disciplines": [
       {
         "id": "football",
@@ -73,7 +73,6 @@
           "Copa Libertadores",
           "Copa Sudamericana",
           "Ligas sudamericanas",
-          "Ligas de México y MLS",
           "LaLiga",
           "Premier League",
           "Serie A",
@@ -83,71 +82,8 @@
           "UEFA Europa League",
           "Copa América y eliminatorias"
         ]
-      },
-      {
-        "id": "basketball",
-        "name": "Básquetbol",
-        "events": [
-          "NBA",
-          "NBA Summer League",
-          "NCAA"
-        ]
-      },
-      {
-        "id": "baseball",
-        "name": "Béisbol",
-        "events": [
-          "MLB",
-          "MLB Teams"
-        ]
-      },
-      {
-        "id": "american-football",
-        "name": "Fútbol americano",
-        "events": [
-          "NFL",
-          "NCAAF"
-        ]
-      },
-      {
-        "id": "hockey",
-        "name": "Hockey",
-        "events": [
-          "NHL",
-          "NHL Teams"
-        ]
-      },
-      {
-        "id": "motorsport",
-        "name": "Automovilismo y motociclismo",
-        "events": [
-          "Fórmula 1",
-          "MotoGP",
-          "Rally"
-        ]
-      },
-      {
-        "id": "tennis-combat",
-        "name": "Tenis, boxeo y MMA",
-        "events": [
-          "ATP y WTA",
-          "Grand Slams",
-          "Boxeo",
-          "MMA"
-        ]
-      },
-      {
-        "id": "other",
-        "name": "Otros deportes",
-        "events": [
-          "Vóley",
-          "Rugby",
-          "Ciclismo",
-          "Atletismo",
-          "Deportes olímpicos"
-        ]
       }
     ],
-    "note": "Las disciplinas y competiciones son categorías objetivo, no una afirmación de que existan señales disponibles. Cada emisión debe contar con fuente oficial o proveedor con derechos."
+    "note": "Las competiciones son categorías objetivo, no una afirmación de que existan señales disponibles. Cada emisión debe contar con fuente oficial o proveedor con derechos."
   }
 }
