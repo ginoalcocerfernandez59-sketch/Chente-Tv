@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
         prefs=getSharedPreferences("provider",MODE_PRIVATE);
         server=prefs.getString("server",""); username=prefs.getString("user",""); password=prefs.getString("pass","");
         buildUi();
-        if(server.isEmpty() || username.isEmpty() || password.isEmpty()) providerDialog();
+        if(server.isEmpty() || username.isEmpty() || password.isEmpty()) loadPublicCatalog();
         else connectProvider();
     }
 
@@ -68,8 +68,9 @@ public class MainActivity extends Activity {
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(Color.rgb(12,18,30));
         TextView title=text("CHENTE IPTV",22);title.setGravity(Gravity.CENTER);title.setTypeface(null,1);root.addView(title);
         LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.HORIZONTAL);
+        Button free=button("Canales gratuitos");free.setOnClickListener(v->loadPublicCatalog());bar.addView(free);
         Button connect=button("Conectar proveedor");connect.setOnClickListener(v->providerDialog());bar.addView(connect);
-        Button reload=button("Actualizar");reload.setOnClickListener(v->connectProvider());bar.addView(reload);root.addView(bar);
+        Button reload=button("Actualizar");reload.setOnClickListener(v->{if(server.isEmpty())loadPublicCatalog();else connectProvider();});bar.addView(reload);root.addView(bar);
         status=text("Conecta tu proveedor IPTV autorizado para cargar los canales.",14);root.addView(status);
         playerView=new PlayerView(this);playerView.setUseController(true);
         root.addView(playerView,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(230)));
@@ -103,6 +104,56 @@ public class MainActivity extends Activity {
         try(InputStream in=c.getInputStream();BufferedReader r=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){
             StringBuilder out=new StringBuilder();String line;while((line=r.readLine())!=null)out.append(line);return out.toString();
         }finally{c.disconnect();}
+    }
+
+    // Catálogos públicos de señales gratuitas. El agregador documenta que recoge
+    // emisiones que los propios broadcasters ofrecen gratuitamente; la disponibilidad
+    // geográfica y los derechos de cada señal siguen dependiendo del emisor.
+    private void loadPublicCatalog(){
+        status.setText("Cargando canales públicos de Bolivia, Argentina, deportes y música…");
+        io.execute(()->{
+            List<Channel> loaded=new ArrayList<>();
+            String[][] sources={
+                {"Bolivia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bo.m3u"},
+                {"Argentina","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ar.m3u"},
+                {"Deportes abiertos","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u"},
+                {"Música","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/music.m3u"}
+            };
+            int failed=0;
+            for(String[] source:sources){
+                try{
+                    String playlist=get(source[1]);
+                    int before=loaded.size();
+                    parseM3u(playlist,source[0],loaded);
+                    if(loaded.size()==before)failed++;
+                }catch(Exception e){failed++;}
+            }
+            final int errors=failed;
+            runOnUiThread(()->{
+                allChannels.clear();allChannels.addAll(loaded);renderCategories();
+                if(loaded.isEmpty())status.setText("No se pudo cargar el catálogo público. Comprueba tu conexión e inténtalo de nuevo.");
+                else status.setText(loaded.size()+" canales públicos cargados. "+errors+" de 4 listas no respondieron; algunas señales pueden tener bloqueo regional o dejar de emitir.");
+            });
+        });
+    }
+
+    private void parseM3u(String playlist,String category,List<Channel> target){
+        String[] lines=playlist.replace("\uFEFF","").split("\\r?\\n");
+        String name=null;
+        for(String raw:lines){
+            String line=raw.trim();
+            if(line.isEmpty())continue;
+            if(line.startsWith("#EXTINF")){
+                int comma=line.indexOf(',');
+                name=comma>=0?line.substring(comma+1).trim():"Canal";
+                if(name.isEmpty())name="Canal";
+            }else if(!line.startsWith("#") && name!=null){
+                if(line.startsWith("https://") || line.startsWith("http://")){
+                    target.add(new Channel(name,category,line));
+                }
+                name=null;
+            }
+        }
     }
 
     private void connectProvider(){
