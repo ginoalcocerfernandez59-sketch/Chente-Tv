@@ -237,10 +237,11 @@ public class MainActivity extends Activity {
             LinkedHashSet<String> seen=new LinkedHashSet<>();
             List<Channel> unique=new ArrayList<>();
             for(Channel c:loaded) if(seen.add(c.url)) unique.add(c);
+            final int errors=failed;
             runOnUiThread(() -> {
                 if(!"CANALES".equals(screen)) return;
                 channels.clear(); channels.addAll(unique); content.removeAllViews();
-                status.setText(unique.size()+" canales deportivos encontrados · "+failed+" listas no respondieron. La disponibilidad depende de cada emisora y país.");
+                status.setText(unique.size()+" canales deportivos encontrados · "+errors+" listas no respondieron. La disponibilidad depende de cada emisora y país.");
                 if(unique.isEmpty()) content.addView(label("No hay señales deportivas disponibles ahora. ESPN, DSports, TNT Sports y TyC Sports solo se reproducen si la lista contiene una fuente activa y autorizada.",16));
                 for(Channel c:unique) {
                     Button b=button("▶  "+c.name+"  ·  "+c.category);
