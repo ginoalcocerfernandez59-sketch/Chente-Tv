@@ -3,6 +3,7 @@ package tv.chente.app;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.content.Intent;
 import android.os.Bundle;
@@ -16,6 +17,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.HorizontalScrollView;
 import android.widget.TextView;
 import android.content.SharedPreferences;
 import android.content.Context;
@@ -72,24 +74,88 @@ public class MainActivity extends Activity {
     private TextView text(String value,int size){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(Color.WHITE);t.setPadding(dp(12),dp(8),dp(12),dp(8));return t;}
     private Button button(String value){Button b=new Button(this);b.setText(value);b.setTextSize(15);b.setAllCaps(false);b.setFocusable(true);b.setFocusableInTouchMode(true);return b;}
 
+    private GradientDrawable panel(int color,int stroke,int radius){
+        GradientDrawable d=new GradientDrawable();
+        d.setColor(color);d.setCornerRadius(dp(radius));
+        if(stroke!=0)d.setStroke(dp(1),stroke);
+        return d;
+    }
+    private Button menuButton(String label,boolean selected){
+        Button b=button(label);b.setTextColor(Color.WHITE);b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+        b.setBackground(panel(selected?Color.rgb(9,105,190):Color.rgb(15,35,59),selected?Color.rgb(55,160,245):Color.rgb(31,65,98),12));
+        b.setPadding(dp(12),dp(8),dp(8),dp(8));return b;
+    }
+    private void selectSection(String section){
+        activeSection=section;
+        renderCategories();
+    }
     private void buildUi(){
-        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(Color.rgb(12,18,30));
-        TextView title=text("CHENTE IPTV",22);title.setGravity(Gravity.CENTER);title.setTypeface(null,1);root.addView(title);
-        LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.HORIZONTAL);
-        Button free=button("Canales gratuitos");free.setOnClickListener(v->loadPublicCatalog());bar.addView(free);
-        Button importList=button("Abrir lista M3U");importList.setOnClickListener(v->{Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.setType("*/*");pick.addCategory(Intent.CATEGORY_OPENABLE);pick.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"audio/x-mpegurl","application/vnd.apple.mpegurl","text/plain"});startActivityForResult(pick,4102);});bar.addView(importList);
-        Button connect=button("Conectar proveedor");connect.setOnClickListener(v->providerDialog());bar.addView(connect);
-        Button reload=button("Actualizar");reload.setOnClickListener(v->{if(server.isEmpty())loadPublicCatalog();else connectProvider();});bar.addView(reload);
-        Button matches=button("Partidos");matches.setOnClickListener(v->loadFootballFixtures());bar.addView(matches);
-        Button espn=button("ESPN");espn.setOnClickListener(v->showEspnAccess());bar.addView(espn);
-        Button disney=button("Disney+");disney.setOnClickListener(v->openExternal("https://www.disneyplus.com/"));bar.addView(disney);root.addView(bar);
-        status=text("Conecta tu proveedor IPTV autorizado para cargar los canales.",14);root.addView(status);
+        getWindow().getDecorView().setBackgroundColor(Color.rgb(5,13,27));
+        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.rgb(5,13,27));root.setPadding(dp(10),dp(8),dp(10),dp(8));
+
+        LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(14),dp(6),dp(14),dp(6));
+        header.setBackground(panel(Color.rgb(10,30,54),Color.rgb(24,68,108),14));
+        TextView brand=text("▶  CHENTE TV",24);brand.setTypeface(null,1);
+        brand.setTextColor(Color.rgb(77,183,255));header.addView(brand,new LinearLayout.LayoutParams(0,dp(52),1));
+        TextView live=text("●  TV EN VIVO",13);live.setTextColor(Color.rgb(104,220,165));live.setGravity(Gravity.CENTER);
+        header.addView(live,new LinearLayout.LayoutParams(-2,dp(48)));
+        Button refresh=button("↻ Actualizar");refresh.setOnClickListener(v->{if(server.isEmpty())loadPublicCatalog();else connectProvider();});
+        header.addView(refresh);root.addView(header,new LinearLayout.LayoutParams(-1,-2));
+
+        LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout sidebar=new LinearLayout(this);sidebar.setOrientation(LinearLayout.VERTICAL);
+        sidebar.setPadding(dp(5),dp(12),dp(7),dp(8));
+        sidebar.setBackground(panel(Color.rgb(8,23,42),Color.rgb(20,53,83),14));
+        String[][] nav={{"⌂  Inicio","Todos"},{"▣  TV en Vivo","Todos"},{"⚽  Deportes","Deportes"},{"♫  Música","Música en vivo"},{"▤  Entretenimiento","Entretenimiento"},{"★  Favoritos","Favoritos"},{"◷  Últimos canales","Todos"},{"🔒  Adultos 18+","Adultos 18+"}};
+        for(String[] item:nav){
+            Button b=menuButton(item[0],item[1].equals(activeSection));
+            b.setOnClickListener(v->{
+                if("Favoritos".equals(item[1])){
+                    activeSection="Favoritos";renderCategories();
+                }else if("Adultos 18+".equals(item[1])){
+                    activeSection="Adultos 18+";showAdultAccessNotice();
+                }else selectSection(item[1]);
+            });
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(46));lp.setMargins(0,dp(3),0,dp(3));sidebar.addView(b,lp);
+        }
+        Button importList=menuButton("＋  Agregar lista M3U",false);
+        importList.setOnClickListener(v->{Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.setType("*/*");pick.addCategory(Intent.CATEGORY_OPENABLE);pick.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"audio/x-mpegurl","application/vnd.apple.mpegurl","text/plain"});startActivityForResult(pick,4102);});
+        sidebar.addView(importList,new LinearLayout.LayoutParams(-1,dp(48)));
+        Button connect=menuButton("⚙  Proveedor",false);connect.setOnClickListener(v->providerDialog());
+        sidebar.addView(connect,new LinearLayout.LayoutParams(-1,dp(48)));
+        body.addView(sidebar,new LinearLayout.LayoutParams(dp(190),-1));
+
+        LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(10),0,0,0);
+        status=text("Cargando señales disponibles…",13);status.setTextColor(Color.rgb(177,202,226));
+        status.setBackground(panel(Color.rgb(11,29,49),Color.rgb(22,57,89),10));
+        content.addView(status,new LinearLayout.LayoutParams(-1,-2));
+
+        TextView featured=text("FÚTBOL EN VIVO\nTus canales deportivos en un solo lugar",20);
+        featured.setTypeface(null,1);featured.setTextColor(Color.WHITE);
+        featured.setBackground(panel(Color.rgb(13,57,99),Color.rgb(37,130,205),14));
+        featured.setPadding(dp(18),dp(14),dp(18),dp(14));
+        content.addView(featured,new LinearLayout.LayoutParams(-1,dp(82)));
+
         playerView=new PlayerView(this);playerView.setUseController(true);
-        root.addView(playerView,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(230)));
-        TextView catTitle=text("CATEGORÍAS",16);catTitle.setTypeface(null,1);root.addView(catTitle);
-        ScrollView catScroll=new ScrollView(this);categories=new LinearLayout(this);categories.setOrientation(LinearLayout.VERTICAL);catScroll.addView(categories);root.addView(catScroll,new LinearLayout.LayoutParams(-1,dp(130)));
-        TextView chTitle=text("CANALES",16);chTitle.setTypeface(null,1);root.addView(chTitle);
-        ScrollView chScroll=new ScrollView(this);channels=new LinearLayout(this);channels.setOrientation(LinearLayout.VERTICAL);chScroll.addView(channels);root.addView(chScroll,new LinearLayout.LayoutParams(-1,0,1));
+        playerView.setBackgroundColor(Color.BLACK);
+        content.addView(playerView,new LinearLayout.LayoutParams(-1,dp(205)));
+
+        TextView catTitle=text("EXPLORAR CATEGORÍAS",16);catTitle.setTypeface(null,1);
+        catTitle.setTextColor(Color.rgb(118,196,255));content.addView(catTitle);
+        HorizontalScrollView catScroll=new HorizontalScrollView(this);catScroll.setHorizontalScrollBarEnabled(false);
+        categories=new LinearLayout(this);categories.setOrientation(LinearLayout.HORIZONTAL);
+        catScroll.addView(categories);content.addView(catScroll,new LinearLayout.LayoutParams(-1,dp(58)));
+
+        TextView chTitle=text("CANALES DISPONIBLES",16);chTitle.setTypeface(null,1);
+        chTitle.setTextColor(Color.rgb(118,196,255));content.addView(chTitle);
+        ScrollView chScroll=new ScrollView(this);channels=new LinearLayout(this);channels.setOrientation(LinearLayout.VERTICAL);
+        chScroll.addView(channels);content.addView(chScroll,new LinearLayout.LayoutParams(-1,0,1));
+
+        body.addView(content,new LinearLayout.LayoutParams(0,-1,1));
+        root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
     }
 
