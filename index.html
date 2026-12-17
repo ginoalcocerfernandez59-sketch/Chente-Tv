@@ -18,10 +18,6 @@
 <button class="cat" data-cat="ar">🇦🇷 Argentina</button>
 <button class="cat" data-cat="music">🎵 Música</button>
 </div>
-<div class="tools">
-<button id="load">Cargar canales</button>
-<label>📂 Abrir lista M3U <input id="file" type="file" accept=".m3u,.m3u8,.txt" hidden></label>
-</div>
 <p id="status" role="status" aria-live="polite">Pulsa una categoría y luego «Cargar canales». También puedes abrir una lista M3U de tu proveedor.</p>
 <div id="channels" class="channels"></div>
 <h2 id="now">Reproductor</h2>
@@ -31,15 +27,13 @@
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
 <script>
 const urls={sports:"https://iptv-org.github.io/iptv/categories/sports.m3u",bo:"https://iptv-org.github.io/iptv/countries/bo.m3u",ar:"https://iptv-org.github.io/iptv/countries/ar.m3u",music:"https://iptv-org.github.io/iptv/categories/music.m3u"};
-let category="sports",items=[],hls=null;
+let category="sports",items=[],hls=null,loadToken=0;
 const $=id=>document.getElementById(id);
-document.querySelectorAll(".cat").forEach(b=>b.addEventListener("click",()=>{category=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));$("status").textContent="Categoría seleccionada. Pulsa Cargar canales.";$("channels").replaceChildren();}));
+document.querySelectorAll(".cat").forEach(b=>b.addEventListener("click",()=>{category=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));loadUrl(urls[category]);}));
 function parse(text){const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);let meta="",out=[];for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith("#EXTINF")){meta=line;continue}if(line.startsWith("#"))continue;try{const u=new URL(line);if(!["http:","https:"].includes(u.protocol))continue;const name=meta.split(",").slice(1).join(",").trim()||"Canal "+(out.length+1);out.push({name,url:u.href});meta=""}catch{}}return out}
 function show(list){items=list;$("channels").replaceChildren();if(!list.length){$("status").textContent="La lista no contiene canales reproducibles.";return}list.forEach((ch,i)=>{const b=document.createElement("button");b.className="channel";b.textContent=ch.name;b.addEventListener("click",()=>play(ch));$("channels").append(b)});$("status").textContent=list.length+" canales cargados. Selecciona uno para reproducir."}
-async function loadUrl(url){$("status").textContent="Cargando lista…";try{const r=await fetch(url);if(!r.ok)throw Error("HTTP "+r.status);const t=await r.text();if(!t.trim().startsWith("#EXTM3U"))throw Error("La respuesta no es M3U");show(parse(t))}catch(e){$("status").textContent="No se pudo descargar la lista ("+e.message+"). Puede ser un bloqueo CORS o una lista temporalmente fuera de servicio. Prueba abrir el archivo M3U descargado."}}
-$("load").addEventListener("click",()=>loadUrl(urls[category]));
-document.querySelectorAll(".cat").forEach(b=>b.addEventListener("dblclick",()=>loadUrl(urls[category])));
-$("file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const t=await f.text();if(!t.trim().startsWith("#EXTM3U"))throw Error("Archivo M3U no válido");show(parse(t))}catch(err){$("status").textContent=err.message}});
+async function loadUrl(url){const token=++loadToken;$("status").textContent="Buscando canales disponibles…";$("channels").replaceChildren();try{const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const t=await r.text();if(!t.trim().startsWith("#EXTM3U"))throw Error("Respuesta no válida");if(token===loadToken)show(parse(t))}catch(e){if(token===loadToken)$("status").textContent="No se pudo obtener el catálogo automáticamente: "+e.message+". El servidor público puede estar temporalmente inaccesible o bloquear la conexión desde este dispositivo.";}}
 function play(ch){if(hls){hls.destroy();hls=null}const v=$("video");v.pause();v.removeAttribute("src");v.load();$("now").textContent=ch.name;const isHls=/\.m3u8($|\?)/i.test(ch.url);if(isHls&&v.canPlayType("application/vnd.apple.mpegurl"))v.src=ch.url;else if(isHls&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(ch.url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)$("status").textContent="Esta señal no pudo reproducirse. Prueba otro canal o una fuente autorizada."})}else v.src=ch.url;v.play().catch(()=>$("status").textContent="Pulsa ▶ en el reproductor para iniciar. Si no funciona, la señal puede estar fuera de línea o bloquear la reproducción.");}
+loadUrl(urls.sports);
 </script>
 </body></html>
