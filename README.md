@@ -2,15 +2,18 @@
 
 Aplicación gratuita en desarrollo para TV Box, Smart TV y celulares.
 
-## Alcance aprobado: fútbol y música
-- Solo dos secciones visibles: Fútbol en vivo y Música (radios/conciertos).
+## Alcance aprobado: fútbol internacional y música
+- Solo dos secciones principales: Fútbol en vivo y Música (radios/conciertos).
+- Prioridad latinoamericana: Copa Libertadores, Copa Sudamericana, ligas de Argentina, Brasil, Bolivia, Perú, Colombia, México, Uruguay, Chile y torneos de selecciones como Copa América y eliminatorias.
+- Cobertura europea complementaria: LaLiga (España), Serie A (Italia), Premier League (Inglaterra), Bundesliga (Alemania), Ligue 1 (Francia), Champions League y Europa League.
+- En fútbol, organizar el catálogo por competición y país; no confundir el nombre de una competición con una señal que tenga derechos para transmitirla.
 - Catálogo integrado automáticamente; el usuario no necesita importar listas M3U.
 - Reproductor integrado para Android TV Box, Smart TV y celulares.
 - ESPN y otros canales premium solo mediante acceso autorizado; no se promete acceso gratuito.
 
 ## Lo que incluye el código actual
 - Interfaz adaptable y navegación por control remoto o pantalla táctil.
-- Catálogo visual de deportes: ESPN 1–7, DSports 1–4, TNT Sports 1–4, TyC Sports y fútbol argentino.
+- Catálogo y navegación deportiva orientados a competiciones sudamericanas y ligas europeas. Los canales ESPN, DSports, TNT Sports, TyC Sports y equivalentes solo se habilitan con fuente oficial o proveedor autorizado; no se simulan como señales disponibles.
 - Accesos oficiales disponibles en el código: Bolivia TV 7.1/7.2 (reproductores web), Entel TV (requiere cuenta/paquete Entel) y Unitel.
 - Enlace a Disney+ Bolivia para consultar el acceso oficial a ESPN. La app no integra siete señales ESPN ni sustituye una suscripción.
 - Reproductor HTML5 para enlaces HLS/MP4 autorizados que proporcione el usuario.
@@ -42,7 +45,8 @@ La app Android ahora carga automáticamente cuatro listas M3U públicas al abrir
 También se agregó el botón **Canales gratuitos** para volver a cargar el catálogo. Se conserva la opción de conectar un proveedor Xtream autorizado. Las listas son un catálogo externo de emisiones públicas; una comprobación del agregador no garantiza reproducción en Bolivia, y cada emisora puede limitar o retirar su señal. No se habilitan señales premium ni se afirma que ESPN, DSports, TNT Sports o TyC estén disponibles gratuitamente.
 
 ## Pendiente antes de anunciarla como final
-1. Esperar y revisar el resultado de compilación del APK con este cambio.
+1. Implementar y probar la navegación por competiciones y regiones dentro de la app.
+2. Esperar y revisar el resultado de compilación del APK con este cambio.
 2. Probar los canales y la navegación con control remoto en una TV Box real; las listas no garantizan disponibilidad regional.
 3. Configurar la firma de lanzamiento y comprobar el APK firmado.
 4. Obtener fuentes/licencias directas para cualquier canal premium y música/conciertos que no estén en las listas públicas.
