@@ -26,6 +26,8 @@ import android.view.ViewGroup;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.ui.PlayerView;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -608,7 +610,17 @@ public class MainActivity extends Activity {
     }
 
     private void play(Channel c){
-        if(player==null){player=new ExoPlayer.Builder(this).build();playerView.setPlayer(player);}
+        if(player==null){
+            DefaultHttpDataSource.Factory httpFactory=new DefaultHttpDataSource.Factory()
+              .setUserAgent("ChenteIPTV/1.3 (Android; Media3)")
+              .setConnectTimeoutMs(12000)
+              .setReadTimeoutMs(20000)
+              .setAllowCrossProtocolRedirects(true);
+            player=new ExoPlayer.Builder(this)
+              .setMediaSourceFactory(new DefaultMediaSourceFactory(this).setDataSourceFactory(httpFactory))
+              .build();
+            playerView.setPlayer(player);
+        }
         playbackAlternatives.clear();
         playbackAlternatives.add(c);
         String key=channelKey(c.name);
