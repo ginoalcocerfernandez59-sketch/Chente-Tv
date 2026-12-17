@@ -35,6 +35,18 @@
         }
       ],
       "status": "official_public_live_link"
+    },
+    {
+      "name": "esLatino Radio",
+      "category": "Bolivia",
+      "enabled": true,
+      "sources": [
+        {
+          "type": "official_external_link",
+          "url": "https://eslatinoradio.com/"
+        }
+      ],
+      "status": "official_station_website"
     }
   ],
   "sections": [
@@ -47,7 +59,7 @@
     {
       "id": "music-live",
       "name": "Música en vivo",
-      "description": "Canales musicales, conciertos y festivales en directo. Solo fuentes oficiales y autorizadas.",
+      "description": "Radios musicales, conciertos y festivales en directo. Los enlaces a sitios oficiales se abren en su plataforma; solo fuentes oficiales y autorizadas.",
       "sourcePolicy": "official_free_or_authorized_provider"
     }
   ],
