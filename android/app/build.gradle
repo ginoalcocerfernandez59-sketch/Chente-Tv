@@ -1,5 +1,11 @@
 plugins { id 'com.android.application' }
 
+def releaseStoreFile = System.getenv('CHENTE_KEYSTORE_FILE')
+def releaseStorePassword = System.getenv('CHENTE_KEYSTORE_PASSWORD')
+def releaseKeyAlias = System.getenv('CHENTE_KEY_ALIAS')
+def releaseKeyPassword = System.getenv('CHENTE_KEY_PASSWORD')
+def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
 android {
     namespace 'tv.chente.app'
     compileSdk 35
@@ -9,5 +15,23 @@ android {
         targetSdk 28
         versionCode 3
         versionName '1.0.2'
+    }
+    if (hasReleaseSigning) {
+        signingConfigs {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+        }
     }
 }
