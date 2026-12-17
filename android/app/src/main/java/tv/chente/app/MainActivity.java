@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
         if(!savedRecent.isEmpty()) for(String u:savedRecent.split("\\n")) if(!u.isEmpty()) recent.add(u);
         buildUi();
         showMatches();
+        loadChannels(false);
     }
 
     private int dp(float n) {
@@ -355,14 +356,16 @@ public class MainActivity extends Activity {
         return s.matches(".*(sport|deportes|futbol|fútbol|football|soccer|espn|dsport|dsports|tnt|tyc|liga|champions|premier|libertadores|sudamericana|laliga|serie a|fifa|gol tv|goltv|deportv|tudn|telemundo|fox sports|fox argentina|copa).*");
     }
 
-    private void loadChannels() {
-        screen="CANALES"; content.removeAllViews();
-        status.setText("Buscando fútbol y señales en español de Latinoamérica…");
+    private void loadChannels() { loadChannels(true); }
+
+    private void loadChannels(boolean render) {
+        if(render) { screen="CANALES"; content.removeAllViews(); status.setText("Buscando canales deportivos disponibles…"); }
         io.execute(() -> {
             List<Channel> loaded=new ArrayList<>();
             String[][] sources={
                 
                 {"Bolivia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bo.m3u"},
+                {"Deportes internacionales","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u"},
                 {"Argentina","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ar.m3u"},
                 {"Chile","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/cl.m3u"},
                 {"Colombia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/co.m3u"},
@@ -386,7 +389,7 @@ public class MainActivity extends Activity {
                             java.util.regex.Matcher m=java.util.regex.Pattern.compile("group-title=\"([^\"]*)\"").matcher(line);
                             if(m.find()) category=m.group(1);
                         } else if(!line.startsWith("#") && line.startsWith("http")) {
-                            if(spanishOrLatinChannel(name,category,source[0])) loaded.add(new Channel(name,category,line,source[0],logo));
+                            if("Deportes internacionales".equals(source[0]) ? footballChannel(name,category) : spanishOrLatinChannel(name,category,source[0])) loaded.add(new Channel(name,category,line,source[0],logo));
                             name="Canal"; category=source[0]; logo="";
                         }
                     }
@@ -397,14 +400,16 @@ public class MainActivity extends Activity {
             for(Channel c:loaded) if(seen.add(c.url)) unique.add(c);
             final int errors=failed;
             runOnUiThread(() -> {
-                if(!"CANALES".equals(screen)) return;
-                channels.clear(); channels.addAll(unique); content.removeAllViews();
-                status.setText(unique.size()+" canales de fútbol en español · "+errors+" listas sin respuesta.");
+                if(render && !"CANALES".equals(screen)) return;
+                channels.clear(); channels.addAll(unique);
+                if(render) content.removeAllViews();
+                else content.addView(label("CANALES DEPORTIVOS DISPONIBLES",18));
+                if(render) status.setText(unique.size()+" canales deportivos · "+errors+" listas sin respuesta.");
                 if(unique.isEmpty()) {
                     content.addView(label("No hay señales deportivas disponibles ahora. Las señales de pago requieren acceso autorizado.",16));
                     if(featuredTarget!=null) content.addView(label(featuredTarget+" no tiene una fuente reproducible configurada.",15));
                     featuredTarget=null;
-                } else if(featuredTarget!=null) {
+                } else if(render && featuredTarget!=null) {
                     String wanted=featuredTarget.toLowerCase(Locale.ROOT);
                     Channel match=null;
                     for(Channel c:unique) {
@@ -420,12 +425,56 @@ public class MainActivity extends Activity {
                         content.addView(label("No encontramos una fuente disponible para "+wanted.toUpperCase(Locale.ROOT)+". No se simula la reproducción.",15));
                         renderCountryFolders();
                     }
-                } else if(selectedCountry==null) renderCountryFolders(); else renderCountryChannels();
+                } else if(render && selectedCountry==null) renderCountryFolders();
+                else if(render) renderCountryChannels();
+                else renderInlineChannels();
             });
         });
     }
 
     private void showChannels() { selectedCountry=null; loadChannels(); }
+
+    private void renderInlineChannels() {
+        for(Channel c:channels) {
+            LinearLayout row=new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(5),dp(3),dp(5),dp(3));
+            row.setBackground(surface(Color.rgb(12,12,14),Color.rgb(170,0,0)));
+            ImageView badge=new ImageView(this);
+            badge.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            badge.setBackgroundColor(Color.WHITE);
+            LinearLayout.LayoutParams logoParams=new LinearLayout.LayoutParams(dp(54),dp(42));
+            logoParams.setMargins(dp(5),dp(4),dp(8),dp(4));
+            row.addView(badge,logoParams);
+            if(!c.logo.isEmpty()) {
+                io.execute(() -> {
+                    try {
+                        HttpURLConnection conn=(HttpURLConnection)new URL(c.logo).openConnection();
+                        conn.setConnectTimeout(5000); conn.setReadTimeout(7000);
+                        android.graphics.Bitmap bitmap;
+                        try(InputStream in=conn.getInputStream()) { bitmap=BitmapFactory.decodeStream(in); }
+                        finally { conn.disconnect(); }
+                        if(bitmap!=null) runOnUiThread(() -> badge.setImageBitmap(bitmap));
+                    } catch(Exception ignored) {}
+                });
+            } else badge.setImageResource(android.R.drawable.ic_media_play);
+            Button b=button(c.name+" · "+c.country);
+            b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            b.setOnClickListener(v -> play(c));
+            row.addView(b,new LinearLayout.LayoutParams(0,dp(54),1));
+            Button star=button(favorites.contains(c.url)?"★":"☆");
+            star.setTextSize(22); star.setMinWidth(dp(48));
+            star.setOnClickListener(v -> {
+                if(!favorites.add(c.url)) favorites.remove(c.url);
+                prefs.edit().putStringSet("favorites",new LinkedHashSet<>(favorites)).apply();
+                star.setText(favorites.contains(c.url)?"★":"☆");
+            });
+            row.addView(star,new LinearLayout.LayoutParams(dp(52),dp(54)));
+            LinearLayout.LayoutParams rowLp=new LinearLayout.LayoutParams(-1,dp(62));
+            rowLp.setMargins(0,dp(4),0,dp(4)); content.addView(row,rowLp);
+        }
+        if(channels.isEmpty()) content.addView(label("No hay señales deportivas gratuitas verificadas en las fuentes disponibles. ESPN, DSports, TNT Sports y otras señales premium necesitan un proveedor autorizado.",15));
+    }
 
     private void renderCountryFolders() {
         content.removeAllViews();
