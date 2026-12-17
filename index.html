@@ -44,13 +44,32 @@ const disneyPlusUrl="https://www.disneyplus.com/es-bo";
 function channelStatus(name){if(officialExternal[name])return "Plataforma oficial · requiere acceso";if(/^ESPN [1-7]$/.test(name))return "Disney+ · requiere suscripción";if(name.includes("18+"))return "No habilitado";return "Sin señal conectada";}
 function render(key){activeSection=key;document.getElementById("catalogTitle").textContent=catalog[key].title;document.getElementById("catalogHint").textContent=catalog[key].hint;grid.replaceChildren();catalog[key].items.forEach(([name,icon])=>{const b=document.createElement("button");b.className="tile";b.innerHTML='<span class="symbol">'+icon+'</span><strong></strong><small></small>';b.querySelector("strong").textContent=name;b.querySelector("small").textContent=channelStatus(name);b.addEventListener("click",()=>{document.getElementById("playingTitle").textContent=name;const screen=document.getElementById("screen");if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}if(video){video.pause();video.removeAttribute("src");video.load();video=null}screen.replaceChildren();if(officialExternal[name]){const msg=document.createElement("div");msg.innerHTML="<strong>"+name+"</strong><p class=\"note\">Abriendo la plataforma oficial. Entel Gol requiere cuenta y paquete habilitado de Entel; Unitel ofrece su señal y contenidos en su sitio oficial.</p>";screen.append(msg);window.location.href=officialExternal[name];}else if(/^ESPN [1-7]$/.test(name)){const msg=document.createElement("div");msg.innerHTML="<strong>"+name+"</strong><p class=\"note\">Accede mediante un proveedor autorizado. Tigo informa que su plan Disney+ Premium incluye todos los canales ESPN; Entel también ofrece señales ESPN en sus paquetes de TV. La disponibilidad exacta depende de tu plan.</p>";screen.append(msg);[[ "Disney+ Bolivia",disneyPlusUrl ],[ "Entel TV", "https://geo.play.entel.bo/web/enteltv/#spa/login" ],[ "Planes ESPN de Tigo", "https://www.tigo.com.bo/disney" ]].forEach(([label,url])=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=label;a.style="display:inline-block;margin:8px 10px 0 0;padding:10px 14px;border-radius:9px;background:#1687ff;color:white;text-decoration:none;font-weight:700";msg.append(a)})}else if(/^(DSports [1-4]|TyC Sports|Fútbol argentino)$/.test(name)){const msg=document.createElement("div");msg.innerHTML="<strong>"+name+"</strong><p class=\"note\">En Bolivia, DSports y TyC Sports están disponibles en grillas de TV paga según el paquete contratado. CHENTE TV no recibe todavía una señal autorizada directa. Consulta los proveedores oficiales:</p>";screen.append(msg);[[ "Entel TV", "https://geo.play.entel.bo/web/enteltv/#spa/login" ],[ "Planes de TV Tigo", "https://www.tigo.com.bo/tv/planes" ]].forEach(([label,url])=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=label;a.style="display:inline-block;margin:8px 10px 0 0;padding:10px 14px;border-radius:9px;background:#1687ff;color:white;text-decoration:none;font-weight:700";msg.append(a)})}else if(/^TNT Sports [1-4]$/.test(name)){const msg=document.createElement("div");msg.innerHTML="<strong>"+name+"</strong><p class=\"note\">No tengo confirmación de una señal oficial de TNT Sports 1–4 habilitada para integrarla en CHENTE TV en Bolivia. No voy a mostrar un enlace falso. Consulta la grilla vigente de tu operador.</p>";screen.append(msg);const a=document.createElement("a");a.href="https://www.tigo.com.bo/tv/planes";a.target="_blank";a.rel="noopener";a.textContent="Consultar TV Tigo";a.style="display:inline-block;margin-top:12px;padding:10px 14px;border-radius:9px;background:#1687ff;color:white;text-decoration:none;font-weight:700";msg.append(a)}else{const msg=document.createElement("div");msg.innerHTML="<strong>"+name+"</strong><p class=\"note\">Esta sección permanecerá deshabilitada hasta incorporar verificación de edad y control de acceso seguros. No se usa un PIN público que cualquiera pueda conocer.</p>";screen.append(msg)}});grid.append(b)});document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.section===key)))}
 
+function youtubeEmbedUrl(raw){
+ const u=new URL(raw);
+ let id="";
+ if(u.hostname==="youtu.be") id=u.pathname.split("/").filter(Boolean)[0]||"";
+ else if(u.hostname.endsWith("youtube.com")||u.hostname==="youtube-nocookie.com"){
+  if(u.pathname==="/watch") id=u.searchParams.get("v")||"";
+  else {const parts=u.pathname.split("/").filter(Boolean);if(["live","embed","shorts"].includes(parts[0]))id=parts[1]||"";}
+ }
+ if(!/^[A-Za-z0-9_-]{11}$/.test(id))return null;
+ return "https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&playsinline=1&rel=0";
+}
 document.getElementById("playBtn").addEventListener("click",()=>{
- const url=document.getElementById("streamUrl").value.trim();
+ const raw=document.getElementById("streamUrl").value.trim();
  try{
-  const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw Error();
+  const parsed=new URL(raw);if(!["https:","http:"].includes(parsed.protocol))throw Error();
   const screen=document.getElementById("screen");screen.replaceChildren();
   if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}
-  if(video){video.pause();video.removeAttribute("src");video.load()}
+  if(video){video.pause();video.removeAttribute("src");video.load();video=null}
+  const yt=youtubeEmbedUrl(raw);
+  if(yt){
+   const frame=document.createElement("iframe");
+   frame.src=yt;frame.title="Transmisión pública de YouTube";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;
+   frame.referrerPolicy="strict-origin-when-cross-origin";frame.style="width:100%;height:100%;min-height:220px;border:0";
+   screen.append(frame);
+   return;
+  }
   video=document.createElement("video");video.controls=true;video.autoplay=true;video.playsInline=true;video.setAttribute("aria-label","Reproductor de Chente TV");screen.append(video);
   if(parsed.pathname.toLowerCase().endsWith(".m3u8") && video.canPlayType("application/vnd.apple.mpegurl")){video.src=parsed.href}
   else if(parsed.pathname.toLowerCase().endsWith(".m3u8") && window.Hls && Hls.isSupported()){
@@ -59,7 +78,7 @@ document.getElementById("playBtn").addEventListener("click",()=>{
    hlsPlayer.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal){screen.insertAdjacentHTML("beforeend",'<p class="note">No se pudo reproducir esta señal. Revisa el enlace o su disponibilidad.</p>');hlsPlayer.destroy();hlsPlayer=null}});
   }else{video.src=parsed.href}
   video.play().catch(()=>{});
- }catch(e){alert("Ingresa un enlace HTTP o HTTPS válido y autorizado.")}
+ }catch(e){alert("Pega un enlace HTTP o HTTPS válido de YouTube, HLS o MP4 y autorizado.")}
 });
 document.getElementById("stopBtn").addEventListener("click",()=>{if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}if(video){video.pause();video.removeAttribute("src");video.load();video=null}const s=document.getElementById("screen");s.innerHTML='<div><div style="font-size:42px">▶</div><strong>CHENTE TV</strong><p class="note">Reproducción detenida.</p></div>'});
 render("sports");
