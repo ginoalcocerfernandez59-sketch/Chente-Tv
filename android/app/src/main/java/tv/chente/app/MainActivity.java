@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
     private final Handler playbackHandler = new Handler(Looper.getMainLooper());
     private Runnable bufferingTimeout;
     private int playbackAttempt = 0;
+    private boolean resumePlaybackAfterStop = false;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<Channel> channels = new ArrayList<>();
     private String screen = "PARTIDOS";
@@ -741,6 +742,18 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onStop() { super.onStop(); if(player!=null) player.pause(); }
+    @Override protected void onStart() {
+        super.onStart();
+        if(resumePlaybackAfterStop && player!=null && activeChannel!=null) {
+            resumePlaybackAfterStop=false;
+            player.play();
+        }
+    }
+
+    @Override protected void onStop() {
+        resumePlaybackAfterStop = player!=null && player.isPlaying();
+        if(player!=null) player.pause();
+        super.onStop();
+    }
     @Override protected void onDestroy() { cancelBufferingTimeout(); if(player!=null) { player.release(); player=null; } io.shutdown(); super.onDestroy(); }
 }
