@@ -56,7 +56,6 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Run Android UI tests on emulator (best effort)
-        continue-on-error: true
         timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
