@@ -333,30 +333,32 @@ public class MainActivity extends Activity {
     }
 
     private void openFeaturedChannel(String query) {
-        String key=query.toLowerCase(Locale.ROOT);
-        String officialUrl=null;
-        if(key.startsWith("espn")) {
-            // Disney+ Premium incluye los canales y eventos ESPN en Bolivia.
-            officialUrl="https://www.disneyplus.com/es-bo";
-            status.setText("Abriendo Disney+ para ver ESPN. Inicia sesión con un plan que incluya deportes.");
-        } else if(key.contains("dsports")) {
-            // Entel TV distribuye DSports y DSports 2 en Bolivia.
-            officialUrl="https://geo.play.entel.bo/web/enteltv/#spa/login";
-            status.setText("Abriendo Entel TV para acceder a DSports. Se requiere una cuenta y paquete habilitados.");
-        }
-        if(officialUrl!=null) {
-            try {
-                android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_VIEW,Uri.parse(officialUrl));
-                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(intent);
-            } catch(Exception e) {
-                status.setText("No se pudo abrir el servicio oficial. Verifica la conexión a internet.");
-            }
-            return;
-        }
+        // Primero buscar una fuente reproducible para este canal en las listas
+        // configuradas. Solo si no existe, ofrecer el servicio oficial externo.
         featuredTarget=query;
         selectedCountry=null;
         loadChannels();
+    }
+
+    private void openOfficialService(String query) {
+        String key=query.toLowerCase(Locale.ROOT);
+        String officialUrl=null;
+        String provider=null;
+        if(key.startsWith("espn")) {
+            officialUrl="https://www.disneyplus.com/es-bo";
+            provider="Disney+";
+        } else if(key.contains("dsports")) {
+            officialUrl="https://geo.play.entel.bo/web/enteltv/#spa/login";
+            provider="Entel TV";
+        }
+        if(officialUrl==null) return;
+        try {
+            android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_VIEW,Uri.parse(officialUrl));
+            startActivity(intent);
+            status.setText("No hay una señal directa configurada para "+query+". Se abrió "+provider+"; necesitas una cuenta y un paquete que incluya ese canal.");
+        } catch(Exception e) {
+            status.setText("No hay señal directa para "+query+" y no se pudo abrir "+provider+". Verifica internet y la app/navegador.");
+        }
     }
 
     private boolean spanishOrLatinChannel(String name, String category, String country) {
@@ -446,7 +448,8 @@ public class MainActivity extends Activity {
                         play(match);
                         renderCountryChannelsFor(match.country);
                     } else {
-                        content.addView(label("No encontramos una fuente disponible para "+wanted.toUpperCase(Locale.ROOT)+". No se simula la reproducción.",15));
+                        content.addView(label("No encontramos una señal directa para "+wanted.toUpperCase(Locale.ROOT)+".",15));
+                        openOfficialService(wanted);
                         renderCountryFolders();
                     }
                 } else if(render && selectedCountry==null) renderCountryFolders();
