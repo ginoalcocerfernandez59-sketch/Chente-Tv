@@ -261,7 +261,7 @@ public class MainActivity extends Activity {
                 if(isFinishing() || isDestroyed() || !"MUSICA".equals(screen)) return;
                 musicChannels.clear();
                 musicChannels.addAll(loaded);
-                content.removeViews(2,Math.max(0,content.getChildCount()-2));
+                content.removeViews(3,Math.max(0,content.getChildCount()-3));
                 if(loaded.isEmpty()) {
                     status.setText("No se pudo cargar la lista musical.");
                     content.addView(label("No hay radios disponibles ahora. Comprueba tu conexión e inténtalo de nuevo.",15));
