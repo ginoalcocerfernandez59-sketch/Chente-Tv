@@ -43,6 +43,8 @@ public class MainActivity extends Activity {
     private TextView status;
     private PlayerView playerView;
     private ExoPlayer player;
+    private Player.Listener playbackListener;
+    private String currentChannelName="";
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<Channel> allChannels = new ArrayList<>();
     private SharedPreferences prefs;
@@ -150,6 +152,20 @@ public class MainActivity extends Activity {
         });
     }
 
+    private boolean isPlayableCandidate(String address){
+        try{
+            Uri uri=Uri.parse(address);
+            String scheme=uri.getScheme();
+            String host=uri.getHost();
+            if(host==null || (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)))return false;
+            String h=host.toLowerCase(java.util.Locale.ROOT);
+            // No agregar páginas web de plataformas: no son enlaces de stream para ExoPlayer.
+            String[] webOnly={"youtube.com","youtu.be","facebook.com","fb.watch","twitch.tv","instagram.com","tiktok.com"};
+            for(String domain:webOnly)if(h.equals(domain)||h.endsWith("."+domain))return false;
+            return true;
+        }catch(Exception e){return false;}
+    }
+
     private void parseM3u(String playlist,String category,List<Channel> target){
         String[] lines=playlist.replace("\uFEFF","").split("\\r?\\n");
         String name=null;
@@ -161,9 +177,7 @@ public class MainActivity extends Activity {
                 name=comma>=0?line.substring(comma+1).trim():"Canal";
                 if(name.isEmpty())name="Canal";
             }else if(!line.startsWith("#") && name!=null){
-                if(line.startsWith("https://") || line.startsWith("http://")){
-                    target.add(new Channel(name,category,line));
-                }
+                if(isPlayableCandidate(line))target.add(new Channel(name,category,line));
                 name=null;
             }
         }
@@ -217,15 +231,22 @@ public class MainActivity extends Activity {
     }
     private void play(Channel c){
         if(player==null){player=new ExoPlayer.Builder(this).build();playerView.setPlayer(player);}
-        status.setText("Abriendo: "+c.name);
-        player.setMediaItem(MediaItem.fromUri(Uri.parse(c.url)));player.prepare();player.play();
-        player.addListener(new Player.Listener(){
+        if(playbackListener!=null)player.removeListener(playbackListener);
+        currentChannelName=c.name;
+        playbackListener=new Player.Listener(){
             @Override public void onPlaybackStateChanged(int state){
-                if(state==Player.STATE_READY)status.setText("Reproduciendo: "+c.name);
-                else if(state==Player.STATE_BUFFERING)status.setText("Conectando señal: "+c.name);
+                if(state==Player.STATE_READY)status.setText("Reproduciendo: "+currentChannelName);
+                else if(state==Player.STATE_BUFFERING)status.setText("Conectando señal: "+currentChannelName);
             }
-            @Override public void onPlayerError(androidx.media3.common.PlaybackException error){status.setText("No se pudo reproducir esta señal. Puede estar fuera de servicio o no incluida en tu plan.");}
-        });
+            @Override public void onPlayerError(androidx.media3.common.PlaybackException error){
+                status.setText("No se pudo abrir "+currentChannelName+". La fuente puede estar caída, bloqueada o no ser compatible.");
+            }
+        };
+        player.addListener(playbackListener);
+        status.setText("Abriendo: "+c.name);
+        player.setMediaItem(MediaItem.fromUri(Uri.parse(c.url)));
+        player.prepare();
+        player.play();
     }
     @Override public boolean onKeyDown(int keyCode,KeyEvent event){
         if(keyCode==KeyEvent.KEYCODE_BACK && playerView!=null && playerView.getVisibility()==View.VISIBLE && player!=null && player.isPlaying()){player.pause();return true;}
