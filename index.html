@@ -16,7 +16,7 @@
 <div class="topline"><div><div class="eyebrow">CHENTE IPTV / INICIO</div><h1>Todo el fútbol, en un solo lugar</h1></div><div class="tools"><input id="search" type="search" placeholder="Buscar canal…" aria-label="Buscar canal"><button id="favorites">★ Favoritos</button><button id="allChannels">Ver todos</button><button id="reload">↻ Actualizar</button></div></div>
 <div class="feature-grid"><section class="hero"><div class="live">● FÚTBOL EN VIVO</div><h2>Viví la pasión del fútbol</h2><p>Explorá las señales deportivas disponibles y disfrutá desde tu TV Box, Smart TV o celular.</p></section><aside class="agenda"><h3>Agenda de partidos</h3><p class="muted">Consulta los horarios y transmisiones oficiales de tus competiciones favoritas.</p><div class="agenda-row"><b>COMPETICIONES</b>Libertadores · Sudamericana</div><div class="agenda-row"><b>LIGAS</b>Argentina · Brasil · Bolivia</div><div class="agenda-row"><b>INTERNACIONAL</b>Champions · Eliminatorias</div></aside></div>
 <div class="section-heading"><h2 id="catalogTitle">Canales deportivos</h2><span>CATÁLOGO DISPONIBLE</span></div>
-<div id="sportsFilters" class="filters" aria-label="Países sudamericanos"><button class="filter active" data-country="bo">🇧🇴 Bolivia</button><button class="filter" data-country="ar">🇦🇷 Argentina</button><button class="filter" data-country="co">🇨🇴 Colombia</button><button class="filter" data-country="pe">🇵🇪 Perú</button></div>
+<div id="sportsFilters" class="filters" aria-label="Países sudamericanos"><button class="filter active" data-country="bo">🇧🇴 Bolivia</button><button class="filter" data-country="ar">🇦🇷 Argentina</button><button class="filter" data-country="co">🇨🇴 Colombia</button><button class="filter" data-country="pe">🇵🇪 Perú</button><button class="filter" data-country="br">🇧🇷 Brasil</button></div>
 <div id="categoryFilters" class="filters" aria-label="Categorías del país"><button class="filter active" data-category="sports">⚽ Deportes</button><button class="filter" data-category="music">🎵 Música</button><button class="filter" data-category="general">📺 General / entretenimiento</button></div>
 <p id="status" role="status" aria-live="polite">Cargando catálogo deportivo…</p><div id="channels" class="channels"></div>
 <div class="player-wrap"><div class="section-heading"><h2 id="now">Reproductor</h2><span>REPRODUCCIÓN INTEGRADA</span></div><div class="player"><video id="video" controls playsinline></video></div></div>
@@ -26,7 +26,7 @@
 <script>
 const base="https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/";
 
-const countries={bo:"Bolivia",ar:"Argentina",co:"Colombia",pe:"Perú"};
+const countries={bo:"Bolivia",ar:"Argentina",co:"Colombia",pe:"Perú",br:"Brasil"};
 const sportWords=["sport","deport","futbol","fútbol","football","soccer","espn","fox sports","tyc","tnt","dsport","liga","libertadores","sudamericana","champions","premier","olimp","motor","racing","tennis","tenis"];const musicWords=["music","música","radio","song","cancion","canción","concert","concierto","dance","musica"];
 const $=id=>document.getElementById(id);let section="sports",category="sports",country="bo",items=[],hls=null,loadToken=0,playbackTimer=null,playbackId=0,view="all";
 const favorites=new Set(JSON.parse(localStorage.getItem("chente-favorites")||"[]"));
