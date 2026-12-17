@@ -101,7 +101,7 @@ public class MainActivity extends Activity {
         LinearLayout brandLine=new LinearLayout(this); brandLine.setGravity(Gravity.CENTER_VERTICAL);
         brandLine.addView(brand); brandLine.addView(iptv);
         header.addView(brandLine,new LinearLayout.LayoutParams(0,-2,1));
-        TextView date=label("CHENTE IPTV  ·  FÚTBOL Y MÚSICA",11);
+        TextView date=label("CHENTE IPTV  ·  FÚTBOL EN VIVO",11);
         date.setTextColor(Color.LTGRAY); header.addView(date);
         root.addView(header,new LinearLayout.LayoutParams(-1,dp(62)));
         View topLine=new View(this); topLine.setBackgroundColor(red);
@@ -117,8 +117,8 @@ public class MainActivity extends Activity {
         nav.setPadding(dp(3),dp(4),dp(3),dp(4));
         if(wide) body.addView(nav,new LinearLayout.LayoutParams(dp(174),-1));
         else root.addView(nav,2,new LinearLayout.LayoutParams(-1,dp(58)));
-        Button home=button("⌂  Inicio"), football=button("⚽  Fútbol en vivo"), music=button("♫  Música");
-        Button[] navButtons={home,football,music};
+        Button home=button("⌂  Inicio"), football=button("⚽  Fútbol en vivo");
+        Button[] navButtons={home,football};
         for(Button b:navButtons) {
             b.setTextSize(15); b.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
             b.setBackground(surface(Color.rgb(20,5,7),red));
@@ -127,7 +127,6 @@ public class MainActivity extends Activity {
         }
         home.setOnClickListener(v -> showMatches());
         football.setOnClickListener(v -> showMatches());
-        music.setOnClickListener(v -> { screen="MUSICA"; content.removeAllViews(); status.setText("Música en vivo"); content.addView(label("MÚSICA EN VIVO",24)); content.addView(label("Radios  ·  Conciertos  ·  Música para todos",17)); });
         
         LinearLayout center=new LinearLayout(this); center.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams centerLp=new LinearLayout.LayoutParams(0,-1,1);
@@ -164,7 +163,7 @@ public class MainActivity extends Activity {
         }
         LinearLayout footer=new LinearLayout(this); footer.setGravity(Gravity.CENTER_VERTICAL);
         footer.setPadding(dp(12),dp(7),dp(12),dp(7)); footer.setBackground(surface(Color.rgb(24,0,0),red));
-        TextView foot=label("♫  MÚSICA EN VIVO   |   Radios  ·  Conciertos  ·  Música para todos",14);
+        TextView foot=label("⚽  CHENTE IPTV   |   FÚTBOL · EVENTOS · CANALES",14);
         foot.setTypeface(null,1); foot.setTextColor(Color.WHITE); footer.addView(foot);
         root.addView(footer,new LinearLayout.LayoutParams(-1,dp(46)));
         setContentView(root);
