@@ -10,7 +10,7 @@
     "mode": "remote-json",
     "path": "channels.json"
   },
-  "note": "Catálogo mínimo: solo enlaces públicos oficiales. Los enlaces externos pueden no ser streams M3U directos ni estar disponibles en todas las regiones. Los canales de pago no se habilitan sin autorización y credenciales del proveedor.",
+  "note": "La app no incluye señales premium ni adultas de terceros sin autorización. Los catálogos públicos pueden variar por país y disponibilidad. Los enlaces web de plataformas no se consideran streams directos.",
   "channels": [
     {
       "name": "DeporTV Argentina",
@@ -35,6 +35,33 @@
         }
       ],
       "status": "official_public_live_link"
+    }
+  ],
+  "sections": [
+    {
+      "id": "sports",
+      "name": "Fútbol y deportes",
+      "description": "Premier League, fútbol argentino y brasileño, Champions League, Libertadores y deportes. Solo señales abiertas oficiales o acceso de proveedor autorizado.",
+      "sourcePolicy": "official_free_or_authorized_provider"
+    },
+    {
+      "id": "music-live",
+      "name": "Música en vivo",
+      "description": "Canales musicales, conciertos y festivales en directo. Solo fuentes oficiales y autorizadas.",
+      "sourcePolicy": "official_free_or_authorized_provider"
+    },
+    {
+      "id": "entertainment",
+      "name": "Entretenimiento",
+      "description": "Televisión general, cultura y programación pública.",
+      "sourcePolicy": "official_free_or_authorized_provider"
+    },
+    {
+      "id": "adult-18",
+      "name": "Adultos 18+",
+      "description": "Sección separada con PIN parental. Sin señales precargadas; solo contenido legal y autorizado.",
+      "sourcePolicy": "legal_authorized_only",
+      "parentalPinRequired": true
     }
   ]
 }
