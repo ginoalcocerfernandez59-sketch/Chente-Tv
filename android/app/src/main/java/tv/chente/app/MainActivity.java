@@ -30,6 +30,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
@@ -225,11 +226,42 @@ public class MainActivity extends Activity {
         if("Entretenimiento".equals(section))return value.matches(".*(entertain|entreten|cine|movie|película|pelicula|series|tv pública|tv publica).*");
         return false;
     }
+    private String pinHash(String pin){
+        try{
+            byte[] digest=MessageDigest.getInstance("SHA-256").digest(pin.getBytes(StandardCharsets.UTF_8));
+            StringBuilder out=new StringBuilder();
+            for(byte b:digest)out.append(String.format(java.util.Locale.ROOT,"%02x",b));
+            return out.toString();
+        }catch(Exception e){return "";}
+    }
     private void showAdultAccessNotice(){
+        EditText pin=new EditText(this);
+        pin.setSingleLine(true);
+        pin.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        String saved=prefs.getString("adult_pin_hash","");
+        boolean setup=saved.isEmpty();
+        new AlertDialog.Builder(this)
+          .setTitle(setup?"Crear PIN parental":"Acceso Adultos 18+")
+          .setMessage(setup?"Crea un PIN de 4 a 8 dígitos. No lo compartas.":"Ingresa tu PIN parental para continuar.")
+          .setView(pin).setNegativeButton("Cancelar",null)
+          .setPositiveButton(setup?"Guardar PIN":"Entrar",(dialog,which)->{
+              String entered=pin.getText().toString();
+              if(entered.length()<4||entered.length()>8){
+                  status.setText("El PIN debe tener entre 4 y 8 dígitos.");return;
+              }
+              if(setup){
+                  prefs.edit().putString("adult_pin_hash",pinHash(entered)).apply();
+                  adultSectionUnlocked();
+              }else if(pinHash(entered).equals(saved)){
+                  adultSectionUnlocked();
+              }else status.setText("PIN incorrecto. Acceso denegado.");
+          }).show();
+    }
+    private void adultSectionUnlocked(){
         channels.removeAllViews();
-        TextView notice=text("ADULTOS 18+\\n\\nSección separada y protegida. No hay señales adultas cargadas en esta versión. Solo se admitirán fuentes legales y autorizadas. Configura un PIN parental antes de habilitar contenido.",16);
+        TextView notice=text("ADULTOS 18+\\n\\nAcceso parental verificado. No hay señales adultas cargadas en esta versión. Solo se admitirán fuentes legales y autorizadas.",16);
         channels.addView(notice);
-        status.setText("Sección 18+: acceso restringido. Catálogo no habilitado.");
+        status.setText("Acceso 18+ verificado. Catálogo adulto todavía no habilitado.");
     }
     private void renderCategories(){
         categories.removeAllViews();channels.removeAllViews();
