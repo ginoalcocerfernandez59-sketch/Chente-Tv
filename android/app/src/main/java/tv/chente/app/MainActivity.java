@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(value); b.setTextColor(Color.WHITE); b.setAllCaps(false);
         b.setTextSize(15); b.setFocusable(true); b.setFocusableInTouchMode(true);
-        b.setBackground(surface(Color.rgb(28,4,7),Color.rgb(220,0,0)));
+        b.setBackground(surface(Color.rgb(12,32,52),Color.rgb(22,139,255)));
         b.setPadding(dp(12),dp(5),dp(12),dp(5));
         b.setTextColor(Color.WHITE);
         return b;
@@ -105,13 +105,13 @@ public class MainActivity extends Activity {
     }
 
     private void buildUi() {
-        final int red=Color.rgb(235,0,0), brightRed=Color.rgb(255,35,35);
-        final int black=Color.rgb(5,5,7), panel=Color.rgb(14,14,17);
+        final int red=Color.rgb(18,116,205), brightRed=Color.rgb(66,215,255);
+        final int black=Color.rgb(6,17,31), panel=Color.rgb(11,29,49);
         getWindow().getDecorView().setBackgroundColor(black);
         root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(10),dp(8),dp(10),dp(6)); root.setBackgroundColor(black);
 
-        // Encabezado rojo/negro de la maqueta aprobada.
+        // Encabezado azul tecnológico de la maqueta aprobada.
         LinearLayout header=new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(dp(10),dp(2),dp(10),dp(4));
         TextView mark=label("▷",34); mark.setTextColor(brightRed); mark.setTypeface(null,1);
@@ -142,7 +142,7 @@ public class MainActivity extends Activity {
         Button[] navButtons={home,football,music};
         for(Button b:navButtons) {
             b.setTextSize(15); b.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
-            b.setBackground(surface(Color.rgb(20,5,7),red));
+            b.setBackground(surface(Color.rgb(13,35,57),red));
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(wide?-1:0,dp(54),wide?0:1);
             p.setMargins(dp(3),dp(4),dp(3),dp(4)); nav.addView(b,p);
         }
@@ -154,7 +154,7 @@ public class MainActivity extends Activity {
         centerLp.setMargins(dp(5),0,dp(5),0); body.addView(center,centerLp);
         TextView hero=label("⚽   FÚTBOL\n       EN VIVO",25); hero.setTypeface(null,1);
         hero.setGravity(Gravity.CENTER); hero.setTextColor(Color.WHITE);
-        hero.setBackground(surface(Color.rgb(18,8,10),brightRed));
+        hero.setBackground(surface(Color.rgb(9,28,48),brightRed));
         center.addView(hero,new LinearLayout.LayoutParams(-1,dp(wide?142:92)));
         status=label("Preparando eventos de fútbol…",12); status.setTextColor(Color.LTGRAY);
         center.addView(status,new LinearLayout.LayoutParams(-1,dp(34)));
@@ -186,7 +186,7 @@ public class MainActivity extends Activity {
             agenda.setPadding(dp(8),dp(8),dp(8),dp(8));
             agenda.setBackground(surface(panel,red));
             TextView agendaTitle=label("⚽  Agenda de Partidos",18); agendaTitle.setTypeface(null,1);
-            agendaTitle.setBackgroundColor(Color.rgb(175,0,0)); agenda.addView(agendaTitle);
+            agendaTitle.setBackgroundColor(Color.rgb(8,91,158)); agenda.addView(agendaTitle);
             ScrollView agendaScroll=new ScrollView(this);
             agendaContent=new LinearLayout(this); agendaContent.setOrientation(LinearLayout.VERTICAL);
             agendaScroll.addView(agendaContent);
@@ -195,8 +195,8 @@ public class MainActivity extends Activity {
             body.addView(agenda,new LinearLayout.LayoutParams(dp(270),-1));
         }
         LinearLayout footer=new LinearLayout(this); footer.setGravity(Gravity.CENTER_VERTICAL);
-        footer.setPadding(dp(12),dp(7),dp(12),dp(7)); footer.setBackground(surface(Color.rgb(24,0,0),red));
-        TextView foot=label("⚽  CHENTE IPTV   |   FÚTBOL · EVENTOS · CANALES",14);
+        footer.setPadding(dp(12),dp(7),dp(12),dp(7)); footer.setBackground(surface(Color.rgb(8,27,46),red));
+        TextView foot=label("⚽  CHENTE IPTV   |   FÚTBOL · MÚSICA · CANALES",14);
         foot.setTypeface(null,1); foot.setTextColor(Color.WHITE); footer.addView(foot);
         root.addView(footer,new LinearLayout.LayoutParams(-1,dp(46)));
         setContentView(root);
@@ -225,7 +225,7 @@ public class MainActivity extends Activity {
         content.removeAllViews();
         TextView heading=label("♫  MÚSICA EN VIVO",22);
         heading.setTypeface(null,1);
-        heading.setTextColor(Color.rgb(255,45,45));
+        heading.setTextColor(Color.rgb(66,215,255));
         content.addView(heading);
         content.addView(label("Radios y señales musicales disponibles en la lista pública.",13));
         status.setText("Cargando radios y música en vivo…");
@@ -349,7 +349,7 @@ public class MainActivity extends Activity {
                 status.setText(games.size()+" eventos de fútbol encontrados · "+errors+" ligas sin respuesta. Horarios según la fuente.");
                 for(String[] game:games) {
                     TextView item=label(game[0]+"\n"+game[1]+"\n"+game[3]+"\n"+game[2],15);
-                    item.setBackground(surface(Color.rgb(18,10,12),Color.rgb(180,0,0)));
+                    item.setBackground(surface(Color.rgb(10,31,52),Color.rgb(10,105,180)));
                     item.setPadding(dp(16),dp(14),dp(16),dp(14));
                     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
                     lp.setMargins(0,dp(5),0,dp(5)); content.addView(item,lp);
@@ -370,7 +370,7 @@ public class MainActivity extends Activity {
         for(int i=0;i<limit;i++) {
             String[] game=games.get(i);
             TextView item=label(game[1]+"\n"+game[3]+"\n"+game[2],13);
-            item.setBackground(surface(Color.rgb(20,8,10),Color.rgb(170,0,0)));
+            item.setBackground(surface(Color.rgb(12,35,57),Color.rgb(9,83,145)));
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
             lp.setMargins(0,dp(4),0,dp(4));
             agendaContent.addView(item,lp);
@@ -380,7 +380,7 @@ public class MainActivity extends Activity {
     // Mosaicos de canales con tarjetas rojas/negras, adaptables a TV y móvil.
     private void addFeaturedTiles() {
         TextView heading=label("CANALES DE FÚTBOL",18);
-        heading.setTypeface(null,1); heading.setTextColor(Color.rgb(255,45,45));
+        heading.setTypeface(null,1); heading.setTextColor(Color.rgb(66,215,255));
         content.addView(heading);
         LinearLayout languageRow=new LinearLayout(this);
         Button spanishChannels=button("CANALES EN ESPAÑOL");
@@ -417,12 +417,12 @@ public class MainActivity extends Activity {
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
             tile.setPadding(dp(5),dp(5),dp(5),dp(5));
-            tile.setBackground(surface(Color.rgb(20,7,10),Color.rgb(220,0,0)));
+            tile.setBackground(surface(Color.rgb(12,33,54),Color.rgb(22,139,255)));
             TextView logo=label(title.length()>12?title.substring(0,12):title,17);
             logo.setTypeface(null,1); logo.setTextColor(Color.WHITE); logo.setGravity(Gravity.CENTER);
             logo.setPadding(dp(3),dp(1),dp(3),dp(1));
             TextView caption=label("TOCAR PARA ABRIR",9);
-            caption.setTextColor(Color.rgb(255,70,70)); caption.setGravity(Gravity.CENTER);
+            caption.setTextColor(Color.rgb(90,224,255)); caption.setGravity(Gravity.CENTER);
             caption.setPadding(0,0,0,0);
             tile.addView(logo); tile.addView(caption);
             LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,-1,1);
@@ -581,7 +581,7 @@ public class MainActivity extends Activity {
             LinearLayout row=new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(5),dp(3),dp(5),dp(3));
-            row.setBackground(surface(Color.rgb(12,12,14),Color.rgb(170,0,0)));
+            row.setBackground(surface(Color.rgb(7,22,38),Color.rgb(9,83,145)));
             ImageView badge=new ImageView(this);
             badge.setScaleType(ImageView.ScaleType.FIT_CENTER);
             badge.setBackgroundColor(Color.WHITE);
@@ -627,7 +627,7 @@ public class MainActivity extends Activity {
             Button folder=button("📁  "+country+"  ·  "+count+" canales");
             folder.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
             folder.setTextSize(15);
-            folder.setBackground(surface(Color.rgb(24,5,7),Color.rgb(220,0,0)));
+            folder.setBackground(surface(Color.rgb(10,29,49),Color.rgb(22,139,255)));
             folder.setOnClickListener(v -> { selectedCountry=country; renderCountryChannels(); });
             LinearLayout.LayoutParams folderLp=new LinearLayout.LayoutParams(-1,dp(60));
             folderLp.setMargins(0,dp(5),0,dp(5)); content.addView(folder,folderLp);
@@ -648,7 +648,7 @@ public class MainActivity extends Activity {
             LinearLayout row=new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(5),dp(3),dp(5),dp(3));
-            row.setBackground(surface(Color.rgb(12,12,14),Color.rgb(170,0,0)));
+            row.setBackground(surface(Color.rgb(7,22,38),Color.rgb(9,83,145)));
             ImageView badge=new ImageView(this);
             badge.setScaleType(ImageView.ScaleType.FIT_CENTER);
             badge.setBackgroundColor(Color.WHITE);
@@ -690,7 +690,7 @@ public class MainActivity extends Activity {
         int count=0;
         for(String url:urls) for(Channel c:channels) if(c.url.equals(url)) {
             LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackground(surface(Color.rgb(18,10,12),Color.rgb(190,0,0)));
+            row.setBackground(surface(Color.rgb(10,31,52),Color.rgb(13,123,210)));
             TextView name=label(c.name+" · "+c.country,15);
             row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
             Button open=button("▶"); open.setOnClickListener(v -> play(c));
