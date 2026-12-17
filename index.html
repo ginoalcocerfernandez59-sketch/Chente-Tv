@@ -1,209 +1,45 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d1b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="description" content="Chente IPTV - canales deportivos y accesos oficiales">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426"><link rel="manifest" href="manifest.webmanifest">
 <title>Chente IPTV</title>
 <style>
-:root{color-scheme:dark;--bg:#080d1b;--panel:#111a2d;--line:#26344d;--blue:#1687ff;--green:#16c784;--muted:#a8b5ca}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#17365f 0,transparent 55%),var(--bg);color:#fff;font:16px system-ui,Arial,sans-serif;min-height:100vh}
-header{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(16px,4vw,48px);border-bottom:1px solid #ffffff18;position:sticky;top:0;background:#080d1beF;z-index:5;backdrop-filter:blur(12px)}
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:clamp(22px,4vw,30px);letter-spacing:.5px}.logo{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--blue),#654bff);font-size:22px}
-.status{color:#9db0ca;font-size:13px}.wrap{max-width:1250px;margin:auto;padding:28px clamp(16px,4vw,48px) 70px}
-.hero{padding:clamp(24px,5vw,52px);border:1px solid #ffffff18;border-radius:25px;background:linear-gradient(110deg,#102c50,#14203a 65%,#25194b);box-shadow:0 20px 60px #0005}
-.eyebrow{color:#65b3ff;font-size:12px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(30px,6vw,54px);line-height:1.05;margin:12px 0}.hero p{color:#c1cde0;max-width:600px;line-height:1.6;margin:0}
-.section{margin-top:34px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:15px}.section h2{font-size:22px;margin:0}.hint{font-size:13px;color:var(--muted)}
-.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}.tab,.tile,.action{border:1px solid var(--line);background:#111a2d;color:#fff;border-radius:14px;padding:12px 17px;font:inherit;font-weight:700;cursor:pointer}.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue)}button:focus-visible,.tile:focus-visible{outline:3px solid #80c1ff;outline-offset:3px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:13px}.tile{text-align:left;min-height:108px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s,border-color .15s}.tile:hover{transform:translateY(-2px);border-color:#398fff}.tile .symbol{font-size:25px}.tile strong{font-size:16px}.tile small{color:var(--muted);font-size:12px}
-.player{background:#05080f;border:1px solid var(--line);border-radius:18px;overflow:hidden}.screen{aspect-ratio:16/9;display:grid;place-items:center;background:linear-gradient(135deg,#101a2c,#05080f);color:#9fb0c9;text-align:center;padding:20px}.screen video{width:100%;height:100%;object-fit:contain}.playerbar{display:none;padding:14px;gap:10px;flex-wrap:wrap;align-items:center}.playerbar input{flex:1;min-width:180px;background:#080f1d;border:1px solid var(--line);border-radius:10px;color:#fff;padding:12px;font:inherit}
-.action{background:var(--blue);border-color:var(--blue)}.action.secondary{background:#1b2940;border-color:var(--line)}.note{color:var(--muted);font-size:13px;line-height:1.5}
-footer{padding:25px;text-align:center;color:#8393aa;font-size:12px;border-top:1px solid #ffffff15}
-#adultGate{display:none;position:fixed;inset:0;background:#030712f2;z-index:10;place-items:center;padding:20px}#adultGate.show{display:grid}.modal{max-width:430px;width:100%;padding:25px;background:#111a2d;border:1px solid var(--line);border-radius:20px}.modal h2{margin-top:0}.modal input{width:100%;padding:13px;border-radius:10px;background:#080f1d;border:1px solid var(--line);color:white;font:inherit;margin:10px 0}.error{color:#ff8c8c;min-height:20px;font-size:13px}
-@media(max-width:560px){header{padding:13px 16px}.status{font-size:11px}.playerbar{align-items:stretch}.playerbar button{width:100%}}
+*{box-sizing:border-box}body{margin:0;background:#071426;color:#fff;font:16px Arial,sans-serif}header{padding:18px;text-align:center;background:#10294a;font-size:25px;font-weight:bold}main{max-width:1000px;margin:auto;padding:16px}.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cat,button,label{cursor:pointer}.cat{padding:18px 8px;background:#17385f;color:white;border:2px solid #31577f;border-radius:12px;font-size:18px;font-weight:bold}.cat:focus,button:focus,a:focus{outline:3px solid #ffd34d;outline-offset:2px}.cat.active{background:#0878d1;border-color:#60baff}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tools button,.tools label{background:#1769aa;color:white;padding:12px;border:0;border-radius:9px;font-weight:bold}.tools input{max-width:100%}#status{color:#c2d5e9;line-height:1.5;min-height:24px}.channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin:12px 0 22px}.channel{background:#12243b;border:1px solid #36516f;color:white;border-radius:10px;padding:14px;text-align:left;min-height:58px;font-size:15px}.player{background:#000;border:1px solid #36516f;border-radius:12px;overflow:hidden}video{display:block;width:100%;max-height:55vh;aspect-ratio:16/9;background:#000}h2{font-size:20px;margin:20px 0 10px}.note{color:#9fb5cc;font-size:13px;line-height:1.5}a{color:#80caff}@media(min-width:700px){.cats{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="logo">▶</span> CHENTE IPTV</div><div style="display:flex;align-items:center;gap:10px"><button class="action secondary" id="installBtn" hidden>＋ Instalar app</button><div class="status">Tu entretenimiento, en un solo lugar</div></div></header>
-<main class="wrap">
-<section class="hero"><div class="eyebrow">BIENVENIDO A CHENTE IPTV</div><h1>Todo el deporte<br>en un solo lugar.</h1><p>CHENTE IPTV reúne accesos directos a servicios oficiales para ver deportes en TV Box, Smart TV y celulares. Elige un canal y abre el proveedor que lo transmite.</p></section>
-<section class="section" aria-label="Accesos oficiales a ESPN"><div class="section-head"><h2>ESPN EN VIVO · ACCESO OFICIAL</h2><span class="hint">Requiere paquete o cuenta compatible</span></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="action" href="https://geo.play.entel.bo/web/enteltv/#spa/login" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Abrir ESPN con Entel TV</a><a class="action secondary" href="https://www.tigo.com.bo/tv/premium" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Activar ESPN con Tigo</a><a class="action secondary" href="https://www.disneyplus.com/es-bo" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Abrir Disney+</a></div><p class="note">Estos accesos llevan al proveedor oficial. Chente IPTV no solicita ni guarda contraseñas y no reproduce señales protegidas dentro de su propio reproductor.</p></section>
-
-<nav class="tabs" aria-label="Categorías de canales"><button class="tab" data-section="sports" aria-selected="true" type="button">🇧🇴 Deportes y Bolivia</button><button class="tab" data-section="argentina" aria-selected="false" type="button">🇦🇷 Argentina gratis</button><button class="tab" data-section="music" aria-selected="false" type="button">🎵 Música y conciertos</button></nav>
-<section class="section" id="playlistPanel"><div class="section-head"><h2>Cargar lista IPTV</h2><span class="hint">M3U / M3U8</span></div><div class="playerbar" style="display:flex;background:#111a2d;border:1px solid #26344d;border-radius:16px"><input id="playlistUrl" type="url" placeholder="https://servidor/lista.m3u" aria-label="URL de lista M3U"><button class="action" id="loadPlaylistBtn">Cargar URL</button><label class="action secondary" style="display:inline-flex;align-items:center;cursor:pointer">Abrir archivo M3U<input id="playlistFile" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl" style="display:none"></label><select id="playlistCategory" aria-label="Filtrar categoría" style="min-width:180px;background:#080f1d;color:white;border:1px solid #26344d;border-radius:10px;padding:12px"><option value="">Todas las categorías</option></select></div><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px"><button class="action secondary playlistPreset" data-url="https://iptv-org.github.io/iptv/countries/ar.m3u">🇦🇷 Cargar lista Argentina</button><button class="action secondary playlistPreset" data-url="https://iptv-org.github.io/iptv/countries/bo.m3u">🇧🇴 Cargar lista Bolivia</button><button class="action secondary playlistPreset" data-url="https://iptv-org.github.io/iptv/categories/music.m3u">🎵 Canales de música</button><button class="action secondary playlistPreset" data-url="https://iptv-org.github.io/iptv/categories/public.m3u">📡 Canales públicos</button></div><p id="playlistStatus" class="note" role="status" aria-live="polite">Listas comunitarias públicas de IPTV-org. Pulsa un botón para cargar canales; la disponibilidad y los derechos de cada señal dependen de su emisor. No incluye ESPN/DSports/TNT de pago.</p></section>
-<section class="section" id="catalog"><div class="section-head"><h2 id="catalogTitle">Canales deportivos</h2><span class="hint" id="catalogHint">Selecciona un canal</span></div><div class="grid" id="channelGrid"></div></section>
-<section class="section"><div class="section-head"><h2 id="playingTitle">Reproductor</h2><span class="hint">Acceso a proveedores oficiales</span></div><div class="player"><div class="screen" id="screen"><div> <div style="font-size:42px">▶</div><strong>CHENTE IPTV</strong><p class="note">Selecciona una señal disponible. Las señales oficiales en vivo se abren directamente aquí.</p></div></div><div class="playerbar" style="display:flex"><input id="streamUrl" type="url" placeholder="Fuente autorizada principal (HTTPS)" aria-label="Enlace principal del video"><button class="action" id="playBtn">Reproducir</button><button class="action secondary" id="stopBtn">Detener</button><label style="width:100%;color:#a8b5ca;font-size:13px">Fuentes alternativas autorizadas (una URL HTTPS por línea)<textarea id="fallbackUrls" rows="3" placeholder="https://...m3u8&#10;https://...mp4" style="display:block;width:100%;margin-top:7px;background:#080f1d;border:1px solid #26344d;border-radius:10px;color:#fff;padding:12px;font:inherit"></textarea></label><p id="fallbackStatus" class="note" role="status" aria-live="polite" style="width:100%">Si una fuente falla, CHENTE IPTV probará la siguiente fuente autorizada.</p></div></div><p class="note">ESPN, DSports, TNT Sports y TyC requieren una suscripción o autorización del titular. CHENTE IPTV no mostrará señales falsas ni enlaces de retransmisión no autorizados.</p></section>
+<header>▶ CHENTE IPTV</header>
+<main>
+<h2>Elige una categoría</h2>
+<div class="cats">
+<button class="cat active" data-cat="sports">⚽ Deportes</button>
+<button class="cat" data-cat="bo">🇧🇴 Bolivia</button>
+<button class="cat" data-cat="ar">🇦🇷 Argentina</button>
+<button class="cat" data-cat="music">🎵 Música</button>
+</div>
+<div class="tools">
+<button id="load">Cargar canales</button>
+<label>📂 Abrir lista M3U <input id="file" type="file" accept=".m3u,.m3u8,.txt" hidden></label>
+</div>
+<p id="status" role="status" aria-live="polite">Pulsa una categoría y luego «Cargar canales». También puedes abrir una lista M3U de tu proveedor.</p>
+<div id="channels" class="channels"></div>
+<h2 id="now">Reproductor</h2>
+<div class="player"><video id="video" controls playsinline autoplay></video></div>
+<p class="note">Solo reproduce señales públicas o fuentes que tengas autorización para usar. ESPN, DSports y TNT Sports son canales de pago: necesitas una suscripción y no se ofrecen como señales gratuitas aquí.</p>
 </main>
-<footer>CHENTE IPTV · Aplicación gratuita · Accesos a servicios oficiales.</footer>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
 <script>
-const catalog={
- sports:{title:"Canales deportivos",hint:"Selecciona uno de los canales solicitados",items:[["Entel Gol · Fútbol boliviano","⚽"],["Unitel Santa Cruz","📺"],["ESPN 1","⚽"],["ESPN 2","⚽"],["ESPN 3","⚽"],["ESPN 4","⚽"],["ESPN 5","⚽"],["ESPN 6","⚽"],["ESPN 7","⚽"],["DSports 1","🏆"],["DSports 2","🏆"],["DSports 3","🏆"],["DSports 4","🏆"],["TNT Sports 1","📺"],["TNT Sports 2","📺"],["TNT Sports 3","📺"],["TNT Sports 4","📺"],["TyC Sports","🇦🇷"],["Fútbol argentino","🏟️"]]},
- argentina:{title:"Canales gratuitos de Argentina",hint:"Señales públicas oficiales · reproducción según disponibilidad",items:[["DeporTV Argentina","🏅"],["TV Pública Argentina","🇦🇷"]]},
- music:{title:"Música y conciertos",hint:"Canales de música y conciertos · disponibilidad según fuente",items:[]}
-};
-const grid=document.getElementById("channelGrid");
-let activeSection="sports",video=null,hlsPlayer=null,installPrompt=null;
-const officialExternal={"Entel Gol · Fútbol boliviano":"https://geo.play.entel.bo/web/enteltv/#spa/login","Unitel Santa Cruz":"https://unitel.bo/television/vivo","DeporTV Argentina":"https://www.youtube.com/channel/UCSmh3DFxBwFurMttT60PQ1g/live","TV Pública Argentina":"https://www.youtube.com/tvpublicaargentina/live"};
-const providerLinks={
- espn:[["Entel TV · iniciar sesión","https://geo.play.entel.bo/web/enteltv/#spa/login"],["Tigo · Disney+ Premium (incluye ESPN)","https://www.tigo.com.bo/tv/premium"],["Disney+","https://www.disneyplus.com/es-bo"]],
- dsports:[["Entel TV · iniciar sesión","https://geo.play.entel.bo/web/enteltv/#spa/login"],["Tigo · consultar grilla y disponibilidad","https://www.tigo.com.bo/tv/lista-canales"]],
- tnt:[["Tigo · consultar grilla vigente","https://www.tigo.com.bo/tv/lista-canales"],["Entel · consultar grilla vigente","https://www.entel.bo/EntelTVApp"]]
-};
-function channelStatus(name){if(name==="DeporTV Argentina"||name==="TV Pública Argentina")return "Señal pública oficial · gratis";if(officialExternal[name])return "Proveedor oficial";if(/^ESPN [1-7]$/.test(name))return "Disponible según plan Entel/Tigo";if(/^DSports [1-4]$/.test(name))return "Consultar disponibilidad en Entel/Tigo";if(/^TNT Sports [1-4]$/.test(name))return "Disponibilidad no confirmada";if(name.includes("18+"))return "No habilitado";return "Consultar proveedor";}
-function showProviderChoices(name,links,description){
- const screen=document.getElementById("screen");screen.replaceChildren();
- const wrap=document.createElement("div");wrap.style="width:100%;max-width:760px;text-align:center;padding:12px";
- const title=document.createElement("strong");title.textContent=name;title.style="font-size:20px";wrap.append(title);
- const p=document.createElement("p");p.className="note";p.textContent=description;wrap.append(p);
- links.forEach(([label,url])=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label;a.style="display:inline-block;margin:7px;padding:12px 15px;border-radius:10px;background:#1687ff;color:white;text-decoration:none;font-weight:750";wrap.append(a)});
- screen.append(wrap);
-}
-function showYoutubeLive(channelId,name){
- const screen=document.getElementById("screen");screen.replaceChildren();
- const frame=document.createElement("iframe");
- frame.src="https://www.youtube-nocookie.com/embed/live_stream?channel="+encodeURIComponent(channelId)+"&autoplay=1";
- frame.title="Transmisión oficial en vivo de "+name;
- frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
- frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
- frame.style="width:100%;height:100%;min-height:220px;aspect-ratio:16/9;border:0";
- screen.append(frame);
- const p=document.createElement("p");p.className="note";p.style="padding:10px";
- p.textContent="Reproductor oficial de YouTube. Si el canal no está transmitiendo en vivo o restringe la reproducción integrada, abre el canal oficial.";
- screen.append(p);
- const a=document.createElement("a");a.href="https://www.youtube.com/channel/"+channelId+"/live";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir canal oficial en YouTube";a.className="action";a.style="display:inline-block;margin:10px;text-decoration:none";
- screen.append(a);
- fallbackMessage("Reproducción oficial de YouTube. La disponibilidad depende de que el canal esté en vivo y permita reproducción integrada.");
-}
-function render(key){activeSection=key;document.getElementById("catalogTitle").textContent=catalog[key].title;document.getElementById("catalogHint").textContent=catalog[key].hint;grid.replaceChildren();catalog[key].items.forEach(([name,icon])=>{const b=document.createElement("button");b.className="tile";b.innerHTML='<span class="symbol">'+icon+'</span><strong></strong><small></small>';b.querySelector("strong").textContent=name;b.querySelector("small").textContent=channelStatus(name);b.addEventListener("click",()=>{
- document.getElementById("playingTitle").textContent=name;
- if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}if(video){video.pause();video.removeAttribute("src");video.load();video=null}
- if(name==="DeporTV Argentina"){showYoutubeLive("UCSmh3DFxBwFurMttT60PQ1g",name);return;}
- if(officialExternal[name]){const label=name==="DeporTV Argentina"?"Abrir transmisión oficial de DeporTV en YouTube":name==="TV Pública Argentina"?"Abrir transmisión oficial de TV Pública en YouTube":name.startsWith("Entel")?"Entel TV oficial":"Unitel en vivo";const desc=(name==="DeporTV Argentina"||name==="TV Pública Argentina")?"Se abrirá la transmisión publicada por el canal oficial. Es gratuita cuando el canal está emitiendo en vivo; el canal puede no estar transmitiendo en todo momento.":"Se abrirá el servicio oficial. La reproducción depende de la disponibilidad del servicio y de tu conexión.";showProviderChoices(name,[[label,officialExternal[name]]],desc);return;}
- if(/^ESPN [1-7]$/.test(name)){showProviderChoices(name,providerLinks.espn,"ESPN está incluido en ofertas de TV de Entel y en Disney+ Premium de Tigo. Inicia sesión con una cuenta que tenga el paquete correspondiente. Chente IPTV no solicita ni almacena tus credenciales.");return;}
- if(/^DSports [1-4]$/.test(name)){showProviderChoices(name,providerLinks.dsports,"DSports está disponible en ofertas de TV paga en Bolivia, sujeto al plan y a la señal contratada. Abre tu proveedor e inicia sesión.");return;}
- if(/^TNT Sports [1-4]$/.test(name)){showProviderChoices(name,providerLinks.tnt,"No se ha confirmado que TNT Sports 1–4 esté incluido en las grillas bolivianas consultadas. Estos enlaces permiten verificar la grilla; no garantizan que el canal esté contratado.");return;}
- if(/^(TyC Sports|Fútbol argentino)$/.test(name)){showProviderChoices(name,providerLinks.dsports,"Consulta la grilla de tu operador para confirmar si esta señal está incluida en tu paquete.");return;}
- showProviderChoices(name,[],"Esta señal todavía no tiene una fuente pública o autorizada conectada.");
- });grid.append(b)});document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.section===key)))}
-document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>render(t.dataset.section)));
-
-let playlistChannels=[];
-function parseM3U(text,baseUrl=location.href){
- const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);const out=[];let meta="";
- for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith("#EXTINF")){meta=line;continue;}if(line.startsWith("#"))continue;
-  try{const u=new URL(line,baseUrl);if(!["http:","https:"].includes(u.protocol))continue;line=u.href;}catch{continue;}
-  const name=(meta.split(",").slice(1).join(",").trim()||"Canal "+(out.length+1));
-  const group=(meta.match(/group-title="([^"]*)"/i)||[])[1]||"Otros";
-  out.push({name,url:line,group});meta="";
- }
- return out;
-}
-function showPlaylist(items,label){
- playlistChannels=items;const select=document.getElementById("playlistCategory");const groups=[...new Set(items.map(x=>x.group))].sort((a,b)=>a.localeCompare(b,"es"));select.replaceChildren(new Option("Todas las categorías",""));groups.forEach(g=>select.add(new Option(g,g)));
- document.getElementById("playlistStatus").textContent=items.length?label+": "+items.length+" canales · "+groups.length+" categorías cargadas. Selecciona un canal para reproducirlo.":"No se encontraron entradas M3U válidas.";
- renderPlaylistChannels();
-}
-function renderPlaylistChannels(){
- const q=document.getElementById("playlistCategory").value;const grid=document.getElementById("channelGrid");grid.replaceChildren();
- const items=playlistChannels.filter(x=>!q||x.group===q);
- document.getElementById("catalogTitle").textContent="Lista IPTV · "+(q||"Todas las categorías");
- document.getElementById("catalogHint").textContent=items.length+" canales";
- items.forEach(item=>{const b=document.createElement("button");b.className="tile";const s=document.createElement("span");s.className="symbol";s.textContent="📡";const strong=document.createElement("strong");strong.textContent=item.name;const small=document.createElement("small");small.textContent=item.group;b.append(s,strong,small);b.addEventListener("click",()=>{document.getElementById("playingTitle").textContent=item.name;document.getElementById("streamUrl").value=item.url;document.getElementById("fallbackUrls").value="";document.getElementById("playBtn").click();document.getElementById("screen").scrollIntoView({behavior:"smooth",block:"center"});});grid.append(b)});
-}
-async function loadPlaylistUrl(){
- const url=document.getElementById("playlistUrl").value.trim();if(!url){document.getElementById("playlistStatus").textContent="Escribe la URL HTTP o HTTPS de tu lista.";return;}
- try{const parsed=new URL(url);if(!["http:","https:"].includes(parsed.protocol))throw Error("Solo se permiten URL HTTP/HTTPS.");document.getElementById("playlistStatus").textContent="Descargando lista…";const response=await fetch(parsed.href,{mode:"cors"});if(!response.ok)throw Error("El servidor respondió HTTP "+response.status);const body=await response.text();if(!body.trim().startsWith("#EXTM3U"))throw Error("El contenido no parece una lista M3U.");showPlaylist(parseM3U(body,parsed.href),"Lista remota cargada");}
- catch(e){document.getElementById("playlistStatus").textContent="No se pudo leer la lista: "+e.message+". El servidor debe permitir CORS; si no, descarga el archivo M3U y ábrelo desde tu dispositivo."}
-}
-document.getElementById("loadPlaylistBtn").addEventListener("click",loadPlaylistUrl);
-document.querySelectorAll(".playlistPreset").forEach(btn=>btn.addEventListener("click",()=>{document.getElementById("playlistUrl").value=btn.dataset.url;loadPlaylistUrl();}));
-document.getElementById("playlistFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const body=await file.text();if(!body.trim().startsWith("#EXTM3U"))throw Error("El archivo no tiene encabezado #EXTM3U.");showPlaylist(parseM3U(body),"Archivo cargado");}catch(err){document.getElementById("playlistStatus").textContent=err.message;}});
-document.getElementById("playlistCategory").addEventListener("change",renderPlaylistChannels);
-
-function youtubeEmbedUrl(raw){
- const u=new URL(raw);
- let id="";
- if(u.hostname==="youtu.be") id=u.pathname.split("/").filter(Boolean)[0]||"";
- else if(u.hostname.endsWith("youtube.com")||u.hostname==="youtube-nocookie.com"){
-  if(u.pathname==="/watch") id=u.searchParams.get("v")||"";
-  else {const parts=u.pathname.split("/").filter(Boolean);if(["live","embed","shorts"].includes(parts[0]))id=parts[1]||"";}
- }
- if(!/^[A-Za-z0-9_-]{11}$/.test(id))return null;
- return "https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&playsinline=1&rel=0";
-}
-let fallbackSources=[],fallbackIndex=0,fallbackTimer=null,playGeneration=0;
-function clearFallbackTimer(){if(fallbackTimer){clearTimeout(fallbackTimer);fallbackTimer=null}}
-function fallbackMessage(message){document.getElementById("fallbackStatus").textContent=message}
-function destroyCurrent(){clearFallbackTimer();if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}if(video){video.pause();video.removeAttribute("src");video.load();video=null}}
-function advanceFallback(reason){
- clearFallbackTimer();
- if(fallbackIndex+1>=fallbackSources.length){fallbackMessage("No hay más fuentes disponibles. "+reason+" Revisa tus enlaces autorizados.");return}
- fallbackIndex++;
- fallbackMessage("La fuente "+fallbackIndex+" falló. Probando alternativa "+(fallbackIndex+1)+" de "+fallbackSources.length+"…");
- loadFallbackSource(playGeneration);
-}
-function loadFallbackSource(generation){
- if(generation!==playGeneration)return;
- destroyCurrent();
- const raw=fallbackSources[fallbackIndex];
- let parsed;try{parsed=new URL(raw);if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")throw Error("protocolo")}catch(e){advanceFallback("Enlace inválido.");return}
- const screen=document.getElementById("screen");screen.replaceChildren();
- const yt=youtubeEmbedUrl(raw);
- if(yt){
-  const frame=document.createElement("iframe");frame.src=yt;frame.title="Transmisión pública de YouTube";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.style="width:100%;height:100%;min-height:220px;border:0";screen.append(frame);
-  fallbackMessage("YouTube abierto. El cambio automático no puede detectar de forma fiable fallos internos del reproductor incrustado.");return;
- }
- video=document.createElement("video");video.controls=true;video.autoplay=true;video.playsInline=true;video.setAttribute("aria-label","Reproductor de Chente IPTV");screen.append(video);
- video.addEventListener("playing",()=>{if(generation===playGeneration){clearFallbackTimer();fallbackMessage("Reproduciendo fuente "+(fallbackIndex+1)+" de "+fallbackSources.length+".") }});
- video.addEventListener("error",()=>{if(generation===playGeneration)advanceFallback("Error de reproducción.")},{once:true});
- video.addEventListener("stalled",()=>{if(generation===playGeneration){clearFallbackTimer();fallbackTimer=setTimeout(()=>advanceFallback("La transmisión quedó detenida."),12000)}});
- video.addEventListener("waiting",()=>{if(generation===playGeneration){clearFallbackTimer();fallbackTimer=setTimeout(()=>advanceFallback("Tiempo de espera agotado."),15000)}});
- const isHls=parsed.pathname.toLowerCase().endsWith(".m3u8");
- if(isHls&&video.canPlayType("application/vnd.apple.mpegurl"))video.src=parsed.href;
- else if(isHls&&window.Hls&&Hls.isSupported()){
-  hlsPlayer=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:30});
-  hlsPlayer.on(Hls.Events.ERROR,(_,data)=>{if(generation===playGeneration&&data.fatal)advanceFallback("Error HLS fatal.")});
-  hlsPlayer.loadSource(parsed.href);hlsPlayer.attachMedia(video);
- }else video.src=parsed.href;
- fallbackTimer=setTimeout(()=>{if(generation===playGeneration&&video&&video.readyState<2)advanceFallback("La fuente no inició a tiempo.")},15000);
- video.play().catch(()=>{if(generation===playGeneration)fallbackMessage("Pulsa reproducir en el video si el dispositivo bloqueó el inicio automático.")});
-}
-document.getElementById("playBtn").addEventListener("click",()=>{
- const primary=document.getElementById("streamUrl").value.trim();
- const alternatives=document.getElementById("fallbackUrls").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- if(!primary){fallbackMessage("Ingresa primero una fuente principal autorizada.");return}
- fallbackSources=[primary,...alternatives];fallbackIndex=0;playGeneration++;
- fallbackMessage("Comprobando fuente principal…");loadFallbackSource(playGeneration);
-});
-document.getElementById("stopBtn").addEventListener("click",()=>{playGeneration++;destroyCurrent();fallbackSources=[];fallbackIndex=0;fallbackMessage("Reproducción detenida.");const s=document.getElementById("screen");s.innerHTML='<div><div style="font-size:42px">▶</div><strong>CHENTE IPTV</strong><p class="note">Reproducción detenida.</p></div>'});
-render("sports");
-window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;const btn=document.getElementById("installBtn");btn.hidden=false;});
-document.getElementById("installBtn").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById("installBtn").hidden=true;});
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }
-</script>
-
-<script>
-/* Catálogo incluido de Chente IPTV: actualización remota sin pedir credenciales. */
-(async function loadIncludedCatalog(){
- const status=document.getElementById("playlistStatus");
- try{
-  const response=await fetch("./channels.json?v="+Date.now(),{cache:"no-store"});
-  if(!response.ok)throw new Error("HTTP "+response.status);
-  const data=await response.json();
-  if(data.version){
-   status.textContent="Catálogo incluido · versión "+data.version+" · "+data.channels.length+" canales. Sin registro ni contraseña. Las señales que aún no tienen fuente pública autorizada aparecen como pendientes.";
-   const catalogItems=data.channels;
-   const sports=catalog.sports;
-   const music=catalog.music;
-   const iconFor=(category)=>category==="Bolivia"?"🇧🇴":category==="Música"?"🎵":category==="Conciertos"?"🎤":"⚽";
-   const known=new Set(sports.items.map(x=>x[0]));
-   catalogItems.forEach(ch=>{if(!known.has(ch.name)&&["Deportes","Bolivia","Argentina"].includes(ch.category)){sports.items.push([ch.name,iconFor(ch.category)]);known.add(ch.name)}if(["Música","Conciertos"].includes(ch.category)&&!music.items.some(x=>x[0]===ch.name)){music.items.push([ch.name,iconFor(ch.category)])}});
-   render("sports");
-   window.chenteIncludedChannels=catalogItems;
-  }
- }catch(e){
-  status.textContent="Catálogo base incluido en la app. No se pudo consultar la actualización remota; se mantienen los canales y accesos ya instalados.";
- }
-})();
+const urls={sports:"https://iptv-org.github.io/iptv/categories/sports.m3u",bo:"https://iptv-org.github.io/iptv/countries/bo.m3u",ar:"https://iptv-org.github.io/iptv/countries/ar.m3u",music:"https://iptv-org.github.io/iptv/categories/music.m3u"};
+let category="sports",items=[],hls=null;
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".cat").forEach(b=>b.addEventListener("click",()=>{category=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));$("status").textContent="Categoría seleccionada. Pulsa Cargar canales.";$("channels").replaceChildren();}));
+function parse(text){const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);let meta="",out=[];for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith("#EXTINF")){meta=line;continue}if(line.startsWith("#"))continue;try{const u=new URL(line);if(!["http:","https:"].includes(u.protocol))continue;const name=meta.split(",").slice(1).join(",").trim()||"Canal "+(out.length+1);out.push({name,url:u.href});meta=""}catch{}}return out}
+function show(list){items=list;$("channels").replaceChildren();if(!list.length){$("status").textContent="La lista no contiene canales reproducibles.";return}list.forEach((ch,i)=>{const b=document.createElement("button");b.className="channel";b.textContent=ch.name;b.addEventListener("click",()=>play(ch));$("channels").append(b)});$("status").textContent=list.length+" canales cargados. Selecciona uno para reproducir."}
+async function loadUrl(url){$("status").textContent="Cargando lista…";try{const r=await fetch(url);if(!r.ok)throw Error("HTTP "+r.status);const t=await r.text();if(!t.trim().startsWith("#EXTM3U"))throw Error("La respuesta no es M3U");show(parse(t))}catch(e){$("status").textContent="No se pudo descargar la lista ("+e.message+"). Puede ser un bloqueo CORS o una lista temporalmente fuera de servicio. Prueba abrir el archivo M3U descargado."}}
+$("load").addEventListener("click",()=>loadUrl(urls[category]));
+document.querySelectorAll(".cat").forEach(b=>b.addEventListener("dblclick",()=>loadUrl(urls[category])));
+$("file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const t=await f.text();if(!t.trim().startsWith("#EXTM3U"))throw Error("Archivo M3U no válido");show(parse(t))}catch(err){$("status").textContent=err.message}});
+function play(ch){if(hls){hls.destroy();hls=null}const v=$("video");v.pause();v.removeAttribute("src");v.load();$("now").textContent=ch.name;const isHls=/\.m3u8($|\?)/i.test(ch.url);if(isHls&&v.canPlayType("application/vnd.apple.mpegurl"))v.src=ch.url;else if(isHls&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(ch.url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)$("status").textContent="Esta señal no pudo reproducirse. Prueba otro canal o una fuente autorizada."})}else v.src=ch.url;v.play().catch(()=>$("status").textContent="Pulsa ▶ en el reproductor para iniciar. Si no funciona, la señal puede estar fuera de línea o bloquear la reproducción.");}
 </script>
 </body></html>
