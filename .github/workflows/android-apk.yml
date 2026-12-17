@@ -24,6 +24,7 @@ jobs:
         with:
           cmdline-tools-version: 12266719
           accept-android-sdk-licenses: false
+          packages: platform-tools
       - name: Accept SDK licenses and install packages
         run: |
           yes | sdkmanager --licenses
