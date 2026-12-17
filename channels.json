@@ -1,0 +1,163 @@
+{
+  "app": "Chente IPTV",
+  "version": "1.0.0",
+  "access": {
+    "registration": false,
+    "password": false,
+    "subscriptionRequiredForPaidChannels": true
+  },
+  "update": {
+    "mode": "remote-json",
+    "path": "channels.json"
+  },
+  "note": "Solo se activarán fuentes públicas o autorizadas. Un canal sin sources permanece pendiente; no se inventan enlaces de reproducción.",
+  "channels": [
+    {
+      "name": "Entel Gol",
+      "category": "Bolivia",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "Unitel Santa Cruz",
+      "category": "Bolivia",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "ESPN 1",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "ESPN 2",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "ESPN 3",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "ESPN 4",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "ESPN 5",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "ESPN 6",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "ESPN 7",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "DSports 1",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "DSports 2",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "DSports 3",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "DSports 4",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "TNT Sports 1",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "TNT Sports 2",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "TNT Sports 3",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "TNT Sports 4",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "TyC Sports",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "Fútbol argentino",
+      "category": "Deportes",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "Música en vivo",
+      "category": "Música",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    },
+    {
+      "name": "Conciertos",
+      "category": "Conciertos",
+      "enabled": false,
+      "sources": [],
+      "status": "pending_authorized_public_source"
+    }
+  ]
+}
