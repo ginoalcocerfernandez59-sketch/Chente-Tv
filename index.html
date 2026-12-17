@@ -138,4 +138,28 @@ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();ins
 document.getElementById("installBtn").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById("installBtn").hidden=true;});
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }
 </script>
+
+<script>
+/* Catálogo incluido de Chente IPTV: actualización remota sin pedir credenciales. */
+(async function loadIncludedCatalog(){
+ const status=document.getElementById("playlistStatus");
+ try{
+  const response=await fetch("./channels.json?v="+Date.now(),{cache:"no-store"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  if(data.version){
+   status.textContent="Catálogo incluido · versión "+data.version+" · "+data.channels.length+" canales. Sin registro ni contraseña. Las señales que aún no tienen fuente pública autorizada aparecen como pendientes.";
+   const catalogItems=data.channels;
+   const sports=catalog.sports;
+   const iconFor=(category)=>category==="Bolivia"?"🇧🇴":category==="Música"?"🎵":category==="Conciertos"?"🎤":"⚽";
+   const known=new Set(sports.items.map(x=>x[0]));
+   catalogItems.forEach(ch=>{if(!known.has(ch.name)&&["Deportes","Bolivia"].includes(ch.category)){sports.items.push([ch.name,iconFor(ch.category)]);known.add(ch.name)}});
+   render("sports");
+   window.chenteIncludedChannels=catalogItems;
+  }
+ }catch(e){
+  status.textContent="Catálogo base incluido en la app. No se pudo consultar la actualización remota; se mantienen los canales y accesos ya instalados.";
+ }
+})();
+</script>
 </body></html>
