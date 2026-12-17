@@ -201,14 +201,16 @@ public class MainActivity extends Activity {
     // emisiones que los propios broadcasters ofrecen gratuitamente; la disponibilidad
     // geográfica y los derechos de cada señal siguen dependiendo del emisor.
     private void loadPublicCatalog(){
-        status.setText("Cargando canales públicos de Bolivia, Argentina y deportes…");
+        status.setText("Cargando canales públicos de Bolivia, Argentina, Brasil, fútbol y música…");
         io.execute(()->{
             List<Channel> loaded=new ArrayList<>();
             String[][] sources={
                 {"Bolivia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bo.m3u"},
                 {"Argentina","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ar.m3u"},
+                {"Brasil","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/br.m3u"},
                 {"Deportes abiertos","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u"},
-                {"Música","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/music.m3u"}
+                {"Música","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/music.m3u"},
+                {"Radios musicales","https://nexonic-technologies.github.io/nexonic-iptv/playlists/radio/all.m3u"}
             };
             int failed=0;
             for(String[] source:sources){
@@ -227,7 +229,7 @@ public class MainActivity extends Activity {
             runOnUiThread(()->{
                 allChannels.clear();allChannels.addAll(unique);renderCategories();
                 if(unique.isEmpty())status.setText("No se pudo cargar ninguna lista. Comprueba Internet e inténtalo de nuevo.");
-                else status.setText(unique.size()+" canales públicos encontrados. "+errors+" de 4 listas no respondieron. La disponibilidad depende de cada emisora y región.");
+                else status.setText(unique.size()+" canales y radios públicos encontrados. "+errors+" de 6 listas no respondieron. La disponibilidad depende de cada emisora y región.");
             });
         });
     }
