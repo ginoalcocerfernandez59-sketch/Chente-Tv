@@ -653,7 +653,7 @@ public class MainActivity extends Activity {
         }
         if(!recent.contains(c.url)) recent.add(0,c.url); else { recent.remove(c.url); recent.add(0,c.url); }
         while(recent.size()>30) recent.remove(recent.size()-1);
-        prefs.edit().putString("recent",android.text.TextUtils.join("\\n",recent)).apply();
+        prefs.edit().putString("recent",android.text.TextUtils.join("\n",recent)).apply();
         startPlayback(c);
     }
 
