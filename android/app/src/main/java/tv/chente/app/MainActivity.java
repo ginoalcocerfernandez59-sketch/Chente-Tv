@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
         LinearLayout sidebar=new LinearLayout(this);sidebar.setOrientation(LinearLayout.VERTICAL);
         sidebar.setPadding(dp(5),dp(12),dp(7),dp(8));
         sidebar.setBackground(panel(Color.rgb(8,23,42),Color.rgb(20,53,83),14));
-        String[][] nav={{"⌂  Inicio","Todos"},{"▣  TV en Vivo","Todos"},{"⚽  Deportes","Deportes"},{"♫  Música","Música en vivo"},{"▤  Entretenimiento","Entretenimiento"},{"★  Favoritos","Favoritos"},{"◷  Últimos canales","Todos"},{"🔒  Adultos 18+","Adultos 18+"}};
+        String[][] nav={{"⌂  Inicio","Todos"},{"▣  TV en Vivo","Todos"},{"⚽  Deportes","Deportes"},{"♫  Música","Música en vivo"},{"▤  Entretenimiento","Entretenimiento"},{"🔒  Adultos 18+","Adultos 18+"}};
         for(String[] item:nav){
             Button b=menuButton(item[0],item[1].equals(activeSection));
             b.setOnClickListener(v->{
@@ -502,7 +502,7 @@ public class MainActivity extends Activity {
         categories.removeAllViews();channels.removeAllViews();
         String[] sections={"Todos","Deportes","Música en vivo","Entretenimiento","Adultos 18+"};
         for(String section:sections){
-            Button b=button(section);b.setOnClickListener(v->{
+            Button b=menuButton(section,section.equals(activeSection));b.setOnClickListener(v->{
                 activeSection=section;
                 if("Adultos 18+".equals(section)){showAdultAccessNotice();return;}
                 renderCategories();
@@ -513,7 +513,7 @@ public class MainActivity extends Activity {
         java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
         for(Channel channel:allChannels)if(belongsToSection(channel,activeSection))names.add(channel.category);
         for(String name:names){
-            Button b=button(name);b.setOnClickListener(v->renderChannels(name));categories.addView(b);
+            Button b=menuButton(name,false);b.setOnClickListener(v->renderChannels(name));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(46));cp.setMargins(dp(3),dp(2),dp(7),dp(2));categories.addView(b,cp);
         }
         if(names.isEmpty()){
             channels.addView(text("Todavía no hay canales gratuitos y autorizados disponibles en esta sección. El catálogo se ampliará cuando se verifiquen fuentes oficiales.",15));
@@ -524,7 +524,7 @@ public class MainActivity extends Activity {
     private void renderChannels(String category){
         channels.removeAllViews();
         for(Channel c:allChannels)if(c.category.equals(category)&&belongsToSection(c,activeSection)){
-            Button b=button("▶  "+c.name);b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);b.setOnClickListener(v->play(c));channels.addView(b);
+            Button b=menuButton("▶  "+c.name,false);b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);b.setOnClickListener(v->play(c));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(52));lp.setMargins(dp(2),dp(3),dp(2),dp(3));channels.addView(b,lp);
         }
     }
     // Respaldo automático: solo prueba otras URLs anunciadas con el mismo nombre
