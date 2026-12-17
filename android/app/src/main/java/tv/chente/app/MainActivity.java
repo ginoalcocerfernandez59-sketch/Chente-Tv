@@ -299,7 +299,8 @@ public class MainActivity extends Activity {
                                 if(target.contains("argentin")&&candidate.contains("argentin")){match=c;break;}
                             }
                         }
-                        if(match!=null)play(match);
+                        final Channel selected=match;
+                        if(selected!=null)play(selected);
                         else status.setText("No hay una transmisión gratuita y autorizada de este partido en el catálogo cargado. El calendario sí está disponible.");
                     });
                     channels.addView(find);
