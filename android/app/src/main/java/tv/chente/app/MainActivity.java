@@ -7,6 +7,8 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.graphics.BitmapFactory;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -272,10 +274,33 @@ public class MainActivity extends Activity {
         back.setOnClickListener(v -> { selectedCountry=null; renderCountryFolders(); });
         content.addView(back);
         for(Channel c:channels) if(c.country.equals(selectedCountry)) {
-            Button b=button("⚽  "+c.name);
+            LinearLayout row=new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            ImageView badge=new ImageView(this);
+            badge.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            badge.setBackgroundColor(Color.WHITE);
+            LinearLayout.LayoutParams logoParams=new LinearLayout.LayoutParams(dp(54),dp(42));
+            logoParams.setMargins(dp(5),dp(4),dp(8),dp(4));
+            row.addView(badge,logoParams);
+            if(!c.logo.isEmpty()) {
+                io.execute(() -> {
+                    try {
+                        HttpURLConnection conn=(HttpURLConnection)new URL(c.logo).openConnection();
+                        conn.setConnectTimeout(5000); conn.setReadTimeout(7000);
+                        android.graphics.Bitmap bitmap;
+                        try(InputStream in=conn.getInputStream()) { bitmap=BitmapFactory.decodeStream(in); }
+                        finally { conn.disconnect(); }
+                        if(bitmap!=null) runOnUiThread(() -> badge.setImageBitmap(bitmap));
+                    } catch(Exception ignored) {}
+                });
+            } else {
+                badge.setImageResource(android.R.drawable.ic_media_play);
+            }
+            Button b=button(c.name);
             b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
             b.setOnClickListener(v -> play(c));
-            content.addView(b,new LinearLayout.LayoutParams(-1,dp(56)));
+            row.addView(b,new LinearLayout.LayoutParams(0,dp(54),1));
+            content.addView(row,new LinearLayout.LayoutParams(-1,dp(58)));
         }
     }
 
