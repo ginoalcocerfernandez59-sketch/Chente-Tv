@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
         LinearLayout nav=new LinearLayout(this); nav.setOrientation(wide?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
         nav.setPadding(dp(3),dp(4),dp(3),dp(4));
         if(wide) body.addView(nav,new LinearLayout.LayoutParams(dp(174),-1));
-        else root.addView(nav,new LinearLayout.LayoutParams(-1,dp(58)));
+        else root.addView(nav,2,new LinearLayout.LayoutParams(-1,dp(58)));
         Button home=button("⌂  Inicio"), football=button("⚽  Fútbol en vivo"), music=button("♫  Música");
         Button[] navButtons={home,football,music};
         for(Button b:navButtons) {
@@ -141,6 +141,12 @@ public class MainActivity extends Activity {
         center.addView(playerView,new LinearLayout.LayoutParams(-1,dp(wide?150:125)));
         TextView listTitle=label("CANALES Y PARTIDOS",17); listTitle.setTypeface(null,1);
         listTitle.setTextColor(brightRed); center.addView(listTitle);
+        Button channelsButton=button("VER CANALES DEPORTIVOS");
+        channelsButton.setTextSize(15);
+        channelsButton.setOnClickListener(v -> showChannels());
+        LinearLayout.LayoutParams channelsLp=new LinearLayout.LayoutParams(-1,dp(52));
+        channelsLp.setMargins(0,dp(4),0,dp(6));
+        center.addView(channelsButton,channelsLp);
         ScrollView scroll=new ScrollView(this);
         content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(2),dp(2),dp(2),dp(14)); scroll.addView(content);
