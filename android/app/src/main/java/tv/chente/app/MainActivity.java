@@ -303,7 +303,10 @@ public class MainActivity extends Activity {
     private void addFeaturedTiles() {
         content.addView(label("CANALES DE FÚTBOL",18));
         String[][] items = {
-            {"ESPN","ESPN"}, {"ESPN Argentina","ESPN Argentina"},
+            {"ESPN","ESPN"}, {"ESPN 2","ESPN 2"},
+            {"ESPN 3","ESPN 3"}, {"ESPN 4","ESPN 4"},
+            {"ESPN 5","ESPN 5"}, {"ESPN 6","ESPN 6"},
+            {"ESPN 7","ESPN 7"}, {"ESPN Argentina","ESPN Argentina"},
             {"ESPN Colombia","ESPN Colombia"}, {"ESPN Bolivia","ESPN Bolivia"},
             {"ESPN Perú","ESPN Perú"}, {"Telemundo Deportes","Telemundo"},
             {"TUDN","TUDN"}, {"FOX Sports","FOX Sports"},
@@ -330,6 +333,26 @@ public class MainActivity extends Activity {
     }
 
     private void openFeaturedChannel(String query) {
+        String key=query.toLowerCase(Locale.ROOT);
+        // Las señales premium se abren mediante el servicio oficial disponible
+        // en Bolivia; nunca se sustituyen por URLs privadas o listas no autorizadas.
+        String officialUrl=null;
+        if(key.startsWith("espn")) {
+            officialUrl="https://www.disneyplus.com/es-bo";
+            status.setText("Abriendo ESPN en Disney+ oficial. Se requiere el plan que incluya deportes.");
+        } else if(key.contains("dsports")) {
+            officialUrl="https://www.tigo.com.bo/tv/lista-canales/planes-empresas-tv-internet-movil";
+            status.setText("DSports está disponible mediante operadores autorizados en Bolivia. Consulta la grilla y tu acceso.");
+        }
+        if(officialUrl!=null) {
+            try {
+                android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_VIEW,Uri.parse(officialUrl));
+                startActivity(intent);
+            } catch(Exception e) {
+                status.setText("No se pudo abrir el servicio oficial. Comprueba que tengas navegador instalado.");
+            }
+            return;
+        }
         featuredTarget=query;
         selectedCountry=null;
         loadChannels();
