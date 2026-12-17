@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private TextView status;
     private PlayerView playerView;
     private ExoPlayer player;
+    private Channel activeChannel;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<Channel> channels = new ArrayList<>();
     private String screen = "PARTIDOS";
@@ -629,6 +630,8 @@ public class MainActivity extends Activity {
     }
 
     private void play(Channel c) {
+        activeChannel=c;
+        status.setOnClickListener(null);
         if(!recent.contains(c.url)) recent.add(0,c.url); else { recent.remove(c.url); recent.add(0,c.url); }
         while(recent.size()>30) recent.remove(recent.size()-1);
         prefs.edit().putString("recent",android.text.TextUtils.join("\\n",recent)).apply();
@@ -644,11 +647,24 @@ public class MainActivity extends Activity {
                 playerView.setPlayer(player);
                 player.addListener(new Player.Listener() {
                     @Override public void onPlaybackStateChanged(int state) {
-                        if(state==Player.STATE_READY) status.setText("EN VIVO · "+c.name);
-                        else if(state==Player.STATE_BUFFERING) status.setText("Conectando · "+c.name);
+                        if(state==Player.STATE_READY) {
+                            status.setText("EN VIVO · "+(activeChannel==null?"CANAL":activeChannel.name));
+                            status.setOnClickListener(null);
+                        } else if(state==Player.STATE_BUFFERING) {
+                            status.setText("Conectando · "+(activeChannel==null?"CANAL":activeChannel.name));
+                        }
                     }
                     @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
-                        status.setText("No se pudo reproducir esta señal. Puede estar fuera de línea o restringida.");
+                        Channel failed=activeChannel;
+                        String name=failed==null?"esta señal":failed.name;
+                        String key=name.toLowerCase(Locale.ROOT);
+                        if(key.contains("espn") || key.contains("dsports")) {
+                            status.setText("Señal no disponible. Toca aquí para abrir el servicio oficial de "+name+".");
+                            status.setOnClickListener(v -> openOfficialService(name));
+                        } else {
+                            status.setText("No se pudo reproducir "+name+". No hay una alternativa oficial configurada.");
+                            status.setOnClickListener(null);
+                        }
                     }
                 });
             }
