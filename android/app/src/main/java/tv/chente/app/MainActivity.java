@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
     private ExoPlayer player;
     private Player.Listener playbackListener;
     private String currentChannelName="";
+    private String activeSection="Todos";
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<Channel> allChannels = new ArrayList<>();
     private SharedPreferences prefs;
@@ -216,16 +217,46 @@ public class MainActivity extends Activity {
         });
     }
 
+    private boolean belongsToSection(Channel c,String section){
+        String value=(c.name+" "+c.category).toLowerCase(java.util.Locale.ROOT);
+        if("Todos".equals(section))return true;
+        if("Deportes".equals(section))return value.matches(".*(sport|deport|futbol|fútbol|football|espn|dsport|tnt|tyc|liga|champions|premier|brasil|argentina|libertadores|sudamericana|bein|fox).*");
+        if("Música en vivo".equals(section))return value.matches(".*(music|música|musica|concert|concierto|festival|radio|mtv|vevo).*");
+        if("Entretenimiento".equals(section))return value.matches(".*(entertain|entreten|cine|movie|película|pelicula|series|tv pública|tv publica).*");
+        return false;
+    }
+    private void showAdultAccessNotice(){
+        channels.removeAllViews();
+        TextView notice=text("ADULTOS 18+\\n\\nSección separada y protegida. No hay señales adultas cargadas en esta versión. Solo se admitirán fuentes legales y autorizadas. Configura un PIN parental antes de habilitar contenido.",16);
+        channels.addView(notice);
+        status.setText("Sección 18+: acceso restringido. Catálogo no habilitado.");
+    }
     private void renderCategories(){
         categories.removeAllViews();channels.removeAllViews();
+        String[] sections={"Todos","Deportes","Música en vivo","Entretenimiento","Adultos 18+"};
+        for(String section:sections){
+            Button b=button(section);b.setOnClickListener(v->{
+                activeSection=section;
+                if("Adultos 18+".equals(section)){showAdultAccessNotice();return;}
+                renderCategories();
+            });
+            categories.addView(b);
+        }
+        if("Adultos 18+".equals(activeSection)){showAdultAccessNotice();return;}
         java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
-        for(Channel c:allChannels)names.add(c.category);
-        for(String name:names){Button b=button(name);b.setOnClickListener(v->renderChannels(name));categories.addView(b);}
-        if(!names.isEmpty())renderChannels(names.iterator().next());
+        for(Channel channel:allChannels)if(belongsToSection(channel,activeSection))names.add(channel.category);
+        for(String name:names){
+            Button b=button(name);b.setOnClickListener(v->renderChannels(name));categories.addView(b);
+        }
+        if(names.isEmpty()){
+            channels.addView(text("Todavía no hay canales gratuitos y autorizados disponibles en esta sección. El catálogo se ampliará cuando se verifiquen fuentes oficiales.",15));
+            return;
+        }
+        renderChannels(names.iterator().next());
     }
     private void renderChannels(String category){
         channels.removeAllViews();
-        for(Channel c:allChannels)if(c.category.equals(category)){
+        for(Channel c:allChannels)if(c.category.equals(category)&&belongsToSection(c,activeSection)){
             Button b=button("▶  "+c.name);b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);b.setOnClickListener(v->play(c));channels.addView(b);
         }
     }
