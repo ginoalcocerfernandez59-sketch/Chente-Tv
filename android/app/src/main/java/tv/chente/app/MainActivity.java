@@ -11,6 +11,7 @@ import android.widget.ImageView;
 import android.graphics.BitmapFactory;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.content.SharedPreferences;
 import android.widget.TextView;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
@@ -43,6 +44,9 @@ public class MainActivity extends Activity {
     private String screen = "PARTIDOS";
     private String selectedCountry = null;
     private String featuredTarget = null;
+    private SharedPreferences prefs;
+    private final LinkedHashSet<String> favorites = new LinkedHashSet<>();
+    private final List<String> recent = new ArrayList<>();
 
     private static class Channel {
         final String name, category, url, country, logo;
@@ -51,6 +55,10 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        prefs=getSharedPreferences("chente_library",MODE_PRIVATE);
+        favorites.addAll(prefs.getStringSet("favorites",new LinkedHashSet<>()));
+        String savedRecent=prefs.getString("recent","");
+        if(!savedRecent.isEmpty()) for(String u:savedRecent.split("\\n")) if(!u.isEmpty()) recent.add(u);
         buildUi();
         showMatches();
     }
@@ -147,6 +155,14 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams channelsLp=new LinearLayout.LayoutParams(-1,dp(52));
         channelsLp.setMargins(0,dp(4),0,dp(6));
         center.addView(channelsButton,channelsLp);
+        LinearLayout libraryActions=new LinearLayout(this);
+        Button favButton=button("★  Favoritos"), recentButton=button("◷  Últimos vistos");
+        LinearLayout.LayoutParams actionLp=new LinearLayout.LayoutParams(0,dp(46),1);
+        actionLp.setMargins(dp(3),dp(2),dp(3),dp(5));
+        libraryActions.addView(favButton,actionLp); libraryActions.addView(recentButton,actionLp);
+        favButton.setOnClickListener(v -> showSavedChannels(true));
+        recentButton.setOnClickListener(v -> showSavedChannels(false));
+        center.addView(libraryActions,new LinearLayout.LayoutParams(-1,dp(52)));
         ScrollView scroll=new ScrollView(this);
         content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(2),dp(2),dp(2),dp(14)); scroll.addView(content);
@@ -466,12 +482,44 @@ public class MainActivity extends Activity {
             b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
             b.setOnClickListener(v -> play(c));
             row.addView(b,new LinearLayout.LayoutParams(0,dp(54),1));
+            Button star=button(favorites.contains(c.url)?"★":"☆");
+            star.setTextSize(22); star.setMinWidth(dp(48));
+            star.setOnClickListener(v -> { if(!favorites.add(c.url)) favorites.remove(c.url); prefs.edit().putStringSet("favorites",new LinkedHashSet<>(favorites)).apply(); star.setText(favorites.contains(c.url)?"★":"☆"); });
+            row.addView(star,new LinearLayout.LayoutParams(dp(52),dp(54)));
             LinearLayout.LayoutParams rowLp=new LinearLayout.LayoutParams(-1,dp(62));
             rowLp.setMargins(0,dp(4),0,dp(4)); content.addView(row,rowLp);
         }
     }
 
+    private void showSavedChannels(boolean onlyFavorites) {
+        screen=onlyFavorites?"FAVORITOS":"RECIENTES";
+        content.removeAllViews();
+        content.addView(label(onlyFavorites?"★  FAVORITOS":"◷  ÚLTIMOS VISTOS",19));
+        List<String> urls=onlyFavorites?new ArrayList<>(favorites):new ArrayList<>(recent);
+        int count=0;
+        for(String url:urls) for(Channel c:channels) if(c.url.equals(url)) {
+            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setBackground(surface(Color.rgb(18,10,12),Color.rgb(190,0,0)));
+            TextView name=label(c.name+" · "+c.country,15);
+            row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
+            Button open=button("▶"); open.setOnClickListener(v -> play(c));
+            row.addView(open);
+            if(onlyFavorites) {
+                Button remove=button("★"); remove.setOnClickListener(v -> {
+                    favorites.remove(c.url); prefs.edit().putStringSet("favorites",new LinkedHashSet<>(favorites)).apply();
+                    showSavedChannels(true);
+                }); row.addView(remove);
+            }
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
+            lp.setMargins(0,dp(4),0,dp(4)); content.addView(row,lp); count++;
+        }
+        if(count==0) content.addView(label(onlyFavorites?"Todavía no agregaste canales favoritos.":"Todavía no hay canales vistos.",15));
+    }
+
     private void play(Channel c) {
+        if(!recent.contains(c.url)) recent.add(0,c.url); else { recent.remove(c.url); recent.add(0,c.url); }
+        while(recent.size()>30) recent.remove(recent.size()-1);
+        prefs.edit().putString("recent",android.text.TextUtils.join("\\n",recent)).apply();
         try {
             if(player==null) {
                 DefaultHttpDataSource.Factory http=new DefaultHttpDataSource.Factory()
