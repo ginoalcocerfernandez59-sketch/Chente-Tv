@@ -9,6 +9,7 @@ import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static org.hamcrest.Matchers.containsString;
 
@@ -21,8 +22,8 @@ public class MainActivityUiTest {
         onView(withText(containsString("CHENTE IPTV"))).check(matches(isDisplayed()));
         onView(withText("⚽  Fútbol en vivo")).check(matches(isDisplayed()));
         onView(withText("VER CANALES DE FÚTBOL")).check(matches(isDisplayed()));
-        onView(withText("CANALES EN ESPAÑOL")).check(matches(isDisplayed()));
-        onView(withText("CANALES EN PORTUGUÊS · BRASIL")).check(matches(isDisplayed()));
+        onView(withText("CANALES EN ESPAÑOL")).perform(scrollTo()).check(matches(isDisplayed()));
+        onView(withText("CANALES EN PORTUGUÊS · BRASIL")).perform(scrollTo()).check(matches(isDisplayed()));
     }
 
     @Test public void appDoesNotShowRemovedMusicSection() {
