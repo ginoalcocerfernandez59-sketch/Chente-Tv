@@ -32,6 +32,8 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -109,11 +111,22 @@ public class MainActivity extends Activity {
         io.execute(()->{
             try{
                 String base=server+"/player_api.php?username="+enc(username)+"&password="+enc(password);
+                Map<String,String> categoryNames=new HashMap<>();
+                try {
+                    JSONArray cats=new JSONArray(get(base+"&action=get_live_categories"));
+                    for(int j=0;j<cats.length();j++){
+                        JSONObject category=cats.getJSONObject(j);
+                        categoryNames.put(category.optString("category_id",""),category.optString("category_name","Otros"));
+                    }
+                } catch(Exception ignored) {}
                 String response=get(base+"&action=get_live_streams");
                 JSONArray arr=new JSONArray(response);List<Channel> loaded=new ArrayList<>();
                 for(int i=0;i<arr.length();i++){
                     JSONObject o=arr.getJSONObject(i);
-                    String name=o.optString("name","Canal");String cat=o.optString("category_name","Otros");
+                    String name=o.optString("name","Canal");
+                    String categoryId=o.optString("category_id","");
+                    String cat=o.optString("category_name",categoryNames.getOrDefault(categoryId,"Otros"));
+                    if(cat.isEmpty())cat=categoryNames.getOrDefault(categoryId,"Otros");
                     String id=o.optString("stream_id","");
                     String ext=o.optString("container_extension","m3u8");
                     if(id.isEmpty())continue;
