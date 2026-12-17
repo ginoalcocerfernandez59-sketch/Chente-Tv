@@ -40,8 +40,8 @@
   "sections": [
     {
       "id": "sports",
-      "name": "Fútbol en vivo",
-      "description": "Prioridad Sudamérica: Libertadores, Sudamericana, ligas nacionales y selecciones. Cobertura europea: España, Italia, Inglaterra, Alemania, Francia, Champions y Europa League. Solo señales abiertas oficiales o proveedor autorizado.",
+      "name": "Deportes en vivo",
+      "description": "Deportes de Latinoamérica y del mundo: fútbol, básquetbol, béisbol, fútbol americano, hockey, automovilismo, motociclismo, tenis, boxeo, MMA, vóley, rugby, ciclismo y atletismo. Solo señales abiertas oficiales o proveedores autorizados.",
       "sourcePolicy": "official_free_or_authorized_provider"
     },
     {
@@ -51,29 +51,91 @@
       "sourcePolicy": "official_free_or_authorized_provider"
     }
   ],
-  "footballCoverage": {
-    "priority": "South America",
-    "southAmerica": [
-      "Copa Libertadores",
-      "Copa Sudamericana",
-      "Ligas de Argentina",
-      "Liga de Brasil",
-      "Liga de Bolivia",
-      "Liga de Perú",
-      "Liga de Colombia",
-      "Liga de México",
-      "Ligas de Uruguay y Chile",
-      "Copa América y eliminatorias"
+  "sportsCoverage": {
+    "priority": "Latin America and South America",
+    "disciplines": [
+      {
+        "id": "football",
+        "name": "Fútbol",
+        "events": [
+          "Copa Libertadores",
+          "Copa Sudamericana",
+          "Ligas sudamericanas",
+          "Ligas de México y MLS",
+          "LaLiga",
+          "Premier League",
+          "Serie A",
+          "Bundesliga",
+          "Ligue 1",
+          "UEFA Champions League",
+          "UEFA Europa League",
+          "Copa América y eliminatorias"
+        ]
+      },
+      {
+        "id": "basketball",
+        "name": "Básquetbol",
+        "events": [
+          "NBA",
+          "NBA Summer League",
+          "NCAA"
+        ]
+      },
+      {
+        "id": "baseball",
+        "name": "Béisbol",
+        "events": [
+          "MLB",
+          "MLB Teams"
+        ]
+      },
+      {
+        "id": "american-football",
+        "name": "Fútbol americano",
+        "events": [
+          "NFL",
+          "NCAAF"
+        ]
+      },
+      {
+        "id": "hockey",
+        "name": "Hockey",
+        "events": [
+          "NHL",
+          "NHL Teams"
+        ]
+      },
+      {
+        "id": "motorsport",
+        "name": "Automovilismo y motociclismo",
+        "events": [
+          "Fórmula 1",
+          "MotoGP",
+          "Rally"
+        ]
+      },
+      {
+        "id": "tennis-combat",
+        "name": "Tenis, boxeo y MMA",
+        "events": [
+          "ATP y WTA",
+          "Grand Slams",
+          "Boxeo",
+          "MMA"
+        ]
+      },
+      {
+        "id": "other",
+        "name": "Otros deportes",
+        "events": [
+          "Vóley",
+          "Rugby",
+          "Ciclismo",
+          "Atletismo",
+          "Deportes olímpicos"
+        ]
+      }
     ],
-    "europe": [
-      "LaLiga (España)",
-      "Serie A (Italia)",
-      "Premier League (Inglaterra)",
-      "Bundesliga (Alemania)",
-      "Ligue 1 (Francia)",
-      "UEFA Champions League",
-      "UEFA Europa League"
-    ],
-    "note": "Estos son objetivos de cobertura y organización del catálogo, no una afirmación de que todas las competiciones estén transmitiéndose actualmente. Cada señal necesita una fuente oficial o un proveedor con derechos."
+    "note": "Las disciplinas y competiciones son categorías objetivo, no una afirmación de que existan señales disponibles. Cada emisión debe contar con fuente oficial o proveedor con derechos."
   }
 }
