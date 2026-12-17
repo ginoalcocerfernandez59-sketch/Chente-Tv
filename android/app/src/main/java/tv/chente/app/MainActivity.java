@@ -519,11 +519,16 @@ public class MainActivity extends Activity {
         for(String section:sections){
             Button b=menuButton(section,section.equals(activeSection));b.setOnClickListener(v->{
                 activeSection=section;
-                if("Adultos 18+".equals(section)){showAdultAccessNotice();return;}
                 renderCategories();
             });
             categories.addView(b);
         }
+        Button fixtures=menuButton("📅 Agenda de fútbol",false);
+        fixtures.setOnClickListener(v->loadFootballFixtures());
+        categories.addView(fixtures);
+        Button espn=menuButton("ESPN oficial",false);
+        espn.setOnClickListener(v->showEspnAccess());
+        categories.addView(espn);
         
         java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
         for(Channel channel:allChannels)if(belongsToSection(channel,activeSection))names.add(channel.category);
