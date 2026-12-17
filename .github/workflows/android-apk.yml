@@ -71,3 +71,5 @@ jobs:
           name: chente-tv-android-test-results
           path: android/app/build/reports/androidTests/connected/
           if-no-files-found: ignore
+
+# Rebuild after integrating the Android live music section.
