@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.graphics.Color;
 import android.net.Uri;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
@@ -76,7 +77,8 @@ public class MainActivity extends Activity {
         Button free=button("Canales gratuitos");free.setOnClickListener(v->loadPublicCatalog());bar.addView(free);
         Button connect=button("Conectar proveedor");connect.setOnClickListener(v->providerDialog());bar.addView(connect);
         Button reload=button("Actualizar");reload.setOnClickListener(v->{if(server.isEmpty())loadPublicCatalog();else connectProvider();});bar.addView(reload);
-        Button matches=button("Partidos");matches.setOnClickListener(v->loadFootballFixtures());bar.addView(matches);root.addView(bar);
+        Button matches=button("Partidos");matches.setOnClickListener(v->loadFootballFixtures());bar.addView(matches);
+        Button espn=button("ESPN");espn.setOnClickListener(v->showEspnAccess());bar.addView(espn);root.addView(bar);
         status=text("Conecta tu proveedor IPTV autorizado para cargar los canales.",14);root.addView(status);
         playerView=new PlayerView(this);playerView.setUseController(true);
         root.addView(playerView,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(230)));
@@ -219,6 +221,51 @@ public class MainActivity extends Activity {
         });
     }
 
+
+    // Acceso ESPN: reproduce señales ESPN presentes en una lista/proveedor conectado.
+    // Si no existen, abre las páginas oficiales; los vídeos gratuitos pueden ser resúmenes,
+    // entrevistas o programas y no sustituyen una suscripción para señales premium en vivo.
+    private void showEspnAccess(){
+        channels.removeAllViews();
+        activeSection="Deportes";
+        status.setText("Buscando señales ESPN en las fuentes cargadas…");
+        List<Channel> espnChannels=new ArrayList<>();
+        for(Channel c:allChannels){
+            String key=(c.name+" "+c.category).toLowerCase(java.util.Locale.ROOT);
+            if(key.matches(".*\\bespn\\b.*"))espnChannels.add(c);
+        }
+        if(!espnChannels.isEmpty()){
+            channels.addView(text("SEÑALES ESPN EN TUS FUENTES",16));
+            for(Channel c:espnChannels){
+                Button playButton=button("▶  "+c.name);
+                playButton.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+                playButton.setOnClickListener(v->play(c));
+                channels.addView(playButton);
+            }
+            status.setText(espnChannels.size()+" señales con nombre ESPN encontradas. La reproducción depende de que la fuente esté activa y autorizada.");
+        }else{
+            status.setText("No hay una señal ESPN en las fuentes gratuitas cargadas. Accesos oficiales disponibles:");
+            channels.addView(text("ESPN no publica sus canales premium 1–7 como streams abiertos gratuitos. Estos accesos oficiales abren contenido público; no garantizan partidos en vivo.",15));
+        }
+        Button official=button("Abrir ESPN oficial");
+        official.setOnClickListener(v->openExternal("https://www.espn.com/watch/"));
+        channels.addView(official);
+        Button youtube=button("ESPN Deportes – contenido gratuito");
+        youtube.setOnClickListener(v->openExternal("https://www.youtube.com/@espndeportes"));
+        channels.addView(youtube);
+        Button guide=button("Volver a guía de partidos");
+        guide.setOnClickListener(v->loadFootballFixtures());
+        channels.addView(guide);
+    }
+
+    private void openExternal(String address){
+        try{
+            Intent intent=new Intent(Intent.ACTION_VIEW,Uri.parse(address));
+            startActivity(intent);
+        }catch(Exception e){
+            status.setText("No se pudo abrir el enlace. Comprueba que haya un navegador instalado.");
+        }
+    }
 
     // Guía deportiva sin registro: consulta marcadores y calendarios públicos de ESPN.
     // Estos datos no son enlaces de vídeo ni habilitan canales premium.
