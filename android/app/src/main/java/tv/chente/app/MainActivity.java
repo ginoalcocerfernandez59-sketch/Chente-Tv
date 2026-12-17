@@ -75,6 +75,7 @@ public class MainActivity extends Activity {
         TextView title=text("CHENTE IPTV",22);title.setGravity(Gravity.CENTER);title.setTypeface(null,1);root.addView(title);
         LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.HORIZONTAL);
         Button free=button("Canales gratuitos");free.setOnClickListener(v->loadPublicCatalog());bar.addView(free);
+        Button importList=button("Abrir lista M3U");importList.setOnClickListener(v->{Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.setType("*/*");pick.addCategory(Intent.CATEGORY_OPENABLE);pick.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"audio/x-mpegurl","application/vnd.apple.mpegurl","text/plain"});startActivityForResult(pick,4102);});bar.addView(importList);
         Button connect=button("Conectar proveedor");connect.setOnClickListener(v->providerDialog());bar.addView(connect);
         Button reload=button("Actualizar");reload.setOnClickListener(v->{if(server.isEmpty())loadPublicCatalog();else connectProvider();});bar.addView(reload);
         Button matches=button("Partidos");matches.setOnClickListener(v->loadFootballFixtures());bar.addView(matches);
@@ -133,7 +134,8 @@ public class MainActivity extends Activity {
             String[][] sources={
                 {"Bolivia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bo.m3u"},
                 {"Argentina","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ar.m3u"},
-                {"Deportes abiertos","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u"}
+                {"Deportes abiertos","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u"},
+                {"Música","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/music.m3u"}
             };
             int failed=0;
             for(String[] source:sources){
@@ -152,9 +154,32 @@ public class MainActivity extends Activity {
             runOnUiThread(()->{
                 allChannels.clear();allChannels.addAll(unique);renderCategories();
                 if(unique.isEmpty())status.setText("No se pudo cargar ninguna lista. Comprueba Internet e inténtalo de nuevo.");
-                else status.setText(unique.size()+" canales públicos encontrados. "+errors+" de 3 listas no respondieron. La disponibilidad depende de cada emisora y región.");
+                else status.setText(unique.size()+" canales públicos encontrados. "+errors+" de 4 listas no respondieron. La disponibilidad depende de cada emisora y región.");
             });
         });
+    }
+
+
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+        super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode==4102 && resultCode==RESULT_OK && data!=null && data.getData()!=null){
+            Uri uri=data.getData();
+            status.setText("Importando lista M3U…");
+            io.execute(()->{
+                List<Channel> imported=new ArrayList<>();
+                try(InputStream in=getContentResolver().openInputStream(uri);
+                    BufferedReader reader=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){
+                    StringBuilder content=new StringBuilder();String line;
+                    while((line=reader.readLine())!=null)content.append(line).append('\n');
+                    parseM3u(content.toString(),"Lista importada",imported);
+                    runOnUiThread(()->{
+                        if(imported.isEmpty()){status.setText("La lista no contiene enlaces HTTP/HTTPS reproducibles.");return;}
+                        allChannels.clear();allChannels.addAll(imported);activeSection="Todos";renderCategories();
+                        status.setText(imported.size()+" canales importados desde tu archivo M3U.");
+                    });
+                }catch(Exception e){runOnUiThread(()->status.setText("No se pudo leer la lista seleccionada."));}
+            });
+        }
     }
 
     private boolean isPlayableCandidate(String address){
