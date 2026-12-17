@@ -24,7 +24,7 @@ jobs:
           test -s icon.svg
           grep -q 'Chente IPTV' index.html
           grep -q 'Chente IPTV' manifest.webmanifest
-          grep -q 'function play' index.html
+          grep -q 'function startPlayback' index.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
