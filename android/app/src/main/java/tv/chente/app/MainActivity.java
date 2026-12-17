@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     private boolean resumePlaybackAfterStop = false;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<Channel> channels = new ArrayList<>();
+    private final List<Channel> musicChannels = new ArrayList<>();
     private String screen = "PARTIDOS";
     private String selectedCountry = null;
     private String featuredTarget = null;
@@ -137,8 +138,8 @@ public class MainActivity extends Activity {
         nav.setPadding(dp(3),dp(4),dp(3),dp(4));
         if(wide) body.addView(nav,new LinearLayout.LayoutParams(dp(174),-1));
         else root.addView(nav,2,new LinearLayout.LayoutParams(-1,dp(58)));
-        Button home=button("⌂  Inicio"), football=button("⚽  Fútbol en vivo");
-        Button[] navButtons={home,football};
+        Button home=button("⌂  Inicio"), football=button("⚽  Fútbol en vivo"), music=button("♫  Música");
+        Button[] navButtons={home,football,music};
         for(Button b:navButtons) {
             b.setTextSize(15); b.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
             b.setBackground(surface(Color.rgb(20,5,7),red));
@@ -147,6 +148,7 @@ public class MainActivity extends Activity {
         }
         home.setOnClickListener(v -> showMatches());
         football.setOnClickListener(v -> showMatches());
+        music.setOnClickListener(v -> showMusic());
         LinearLayout center=new LinearLayout(this); center.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams centerLp=new LinearLayout.LayoutParams(0,-1,1);
         centerLp.setMargins(dp(5),0,dp(5),0); body.addView(center,centerLp);
@@ -214,6 +216,71 @@ public class MainActivity extends Activity {
                 return out.toString();
             }
         } finally { c.disconnect(); }
+    }
+
+    // Sección de radios y señales musicales en vivo.
+    private void showMusic() {
+        screen="MUSICA";
+        selectedCountry=null;
+        content.removeAllViews();
+        TextView heading=label("♫  MÚSICA EN VIVO",22);
+        heading.setTypeface(null,1);
+        heading.setTextColor(Color.rgb(255,45,45));
+        content.addView(heading);
+        content.addView(label("Radios y señales musicales disponibles en la lista pública.",13));
+        status.setText("Cargando radios y música en vivo…");
+        Button retry=button("↻  ACTUALIZAR MÚSICA");
+        retry.setOnClickListener(v -> showMusic());
+        content.addView(retry,new LinearLayout.LayoutParams(-1,dp(48)));
+        io.execute(() -> {
+            List<Channel> loaded=new ArrayList<>();
+            String error=null;
+            try {
+                String playlist=get("https://nexonic-technologies.github.io/nexonic-iptv/playlists/radio/all.m3u");
+                String[] lines=playlist.replace("\uFEFF","").split("\\r?\\n");
+                String name="Radio", category="Música", logo="";
+                for(String raw:lines) {
+                    String line=raw.trim();
+                    if(line.isEmpty()) continue;
+                    if(line.startsWith("#EXTINF")) {
+                        int comma=line.indexOf(',');
+                        name=comma>=0?line.substring(comma+1).trim():"Radio";
+                        category="Música";
+                        java.util.regex.Matcher group=java.util.regex.Pattern.compile("group-title=\"([^\"]*)\"").matcher(line);
+                        if(group.find()) category=group.group(1);
+                        java.util.regex.Matcher image=java.util.regex.Pattern.compile("tvg-logo=\"([^\"]*)\"").matcher(line);
+                        logo=image.find()?image.group(1):"";
+                    } else if(!line.startsWith("#") && (line.startsWith("http://") || line.startsWith("https://"))) {
+                        loaded.add(new Channel(name,category,line,"Música",logo));
+                        name="Radio"; category="Música"; logo="";
+                    }
+                }
+            } catch(Exception e) { error=e.getMessage(); }
+            final String failure=error;
+            runOnUiThread(() -> {
+                if(isFinishing() || isDestroyed() || !"MUSICA".equals(screen)) return;
+                musicChannels.clear();
+                musicChannels.addAll(loaded);
+                content.removeViews(2,Math.max(0,content.getChildCount()-2));
+                if(loaded.isEmpty()) {
+                    status.setText("No se pudo cargar la lista musical.");
+                    content.addView(label("No hay radios disponibles ahora. Comprueba tu conexión e inténtalo de nuevo.",15));
+                    return;
+                }
+                status.setText(loaded.size()+" radios y señales musicales encontradas.");
+                for(Channel channel:loaded) {
+                    Button item=button("▶  "+channel.name);
+                    item.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+                    item.setOnClickListener(v -> {
+                        status.setText("Conectando con "+channel.name+"…");
+                        play(channel);
+                    });
+                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(54));
+                    lp.setMargins(0,dp(4),0,dp(4));
+                    content.addView(item,lp);
+                }
+            });
+        });
     }
 
     private void showMatches() {
