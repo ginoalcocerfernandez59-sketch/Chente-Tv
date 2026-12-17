@@ -13,21 +13,12 @@
 <main>
 <h2>Elige una sección</h2>
 <nav class="sections" aria-label="Secciones principales">
-<button class="section active" data-section="sports">🏆 Deportes</button>
+<button class="section active" data-section="sports">⚽ Fútbol en vivo</button>
 <button class="section" data-section="music">🎵 Música</button>
 </nav>
-<div id="sportsFilters" class="filters" aria-label="Disciplinas deportivas">
-<button class="filter active" data-filter="all">Todos</button>
+<div id="sportsFilters" class="filters" aria-label="Competiciones de fútbol">
+<button class="filter active" data-filter="all">Todas las señales</button>
 <button class="filter" data-filter="football">⚽ Fútbol</button>
-<button class="filter" data-filter="basketball">🏀 Básquetbol</button>
-<button class="filter" data-filter="baseball">⚾ Béisbol</button>
-<button class="filter" data-filter="american">🏈 Fútbol americano</button>
-<button class="filter" data-filter="hockey">🏒 Hockey</button>
-<button class="filter" data-filter="motorsport">🏎️ Motor</button>
-<button class="filter" data-filter="tennis">🎾 Tenis</button>
-<button class="filter" data-filter="combat">🥊 Boxeo y MMA</button>
-<button class="filter" data-filter="volleyball">🏐 Vóley</button>
-<button class="filter" data-filter="other">Otros deportes</button>
 </div>
 <div class="tools">
 <input id="search" type="search" placeholder="Buscar canal…" aria-label="Buscar canal">
@@ -45,7 +36,7 @@
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
 <script>
 const urls={sports:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u",music:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/music.m3u"};
-const keywords={football:["football","soccer","futbol","fútbol","liga","libertadores","sudamericana","champions","premier","laliga","serie a","bundesliga","ligue 1","tyc","tnt sports","dsports"],basketball:["basket","basquet","básquet","nba","ncaa"],baseball:["baseball","beisbol","béisbol","mlb"],american:["nfl","ncaaf","american football"],hockey:["hockey","nhl"],motorsport:["formula 1","fórmula 1","f1","motogp","moto gp","rally","nascar","motorsport"],tennis:["tennis","tenis","tenis","atp","wta","grand slam"],combat:["boxing","boxeo","mma","ufc"],volleyball:["volleyball","voley","vóley"],other:["cycling","ciclismo","athletics","atletismo","rugby","olympic","olimp"]}
+const keywords={football:["football","soccer","futbol","fútbol","liga","libertadores","sudamericana","champions","premier","laliga","serie a","bundesliga","ligue 1","tyc","tnt sports","dsports","copa"]}
 const $=id=>document.getElementById(id);let section="sports",filter="all",items=[],hls=null,loadToken=0,playbackTimer=null,playbackId=0,view="all";
 const favorites=new Set(JSON.parse(localStorage.getItem("chente-favorites")||"[]"));
 function parse(text){const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);let meta="",out=[];for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith("#EXTINF")){meta=line;continue}if(line.startsWith("#"))continue;try{const u=new URL(line);if(!["http:","https:"].includes(u.protocol))continue;const name=meta.split(",").slice(1).join(",").trim()||"Canal "+(out.length+1);out.push({name,url:u.href})}catch{}meta=""}return out}
