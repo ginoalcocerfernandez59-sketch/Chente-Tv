@@ -58,9 +58,26 @@ function showProviderChoices(name,links,description){
  links.forEach(([label,url])=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label;a.style="display:inline-block;margin:7px;padding:12px 15px;border-radius:10px;background:#1687ff;color:white;text-decoration:none;font-weight:750";wrap.append(a)});
  screen.append(wrap);
 }
+function showYoutubeLive(channelId,name){
+ const screen=document.getElementById("screen");screen.replaceChildren();
+ const frame=document.createElement("iframe");
+ frame.src="https://www.youtube-nocookie.com/embed/live_stream?channel="+encodeURIComponent(channelId)+"&autoplay=1";
+ frame.title="Transmisión oficial en vivo de "+name;
+ frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+ frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
+ frame.style="width:100%;height:100%;min-height:220px;aspect-ratio:16/9;border:0";
+ screen.append(frame);
+ const p=document.createElement("p");p.className="note";p.style="padding:10px";
+ p.textContent="Reproductor oficial de YouTube. Si el canal no está transmitiendo en vivo o restringe la reproducción integrada, abre el canal oficial.";
+ screen.append(p);
+ const a=document.createElement("a");a.href="https://www.youtube.com/channel/"+channelId+"/live";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir canal oficial en YouTube";a.className="action";a.style="display:inline-block;margin:10px;text-decoration:none";
+ screen.append(a);
+ fallbackMessage("Reproducción oficial de YouTube. La disponibilidad depende de que el canal esté en vivo y permita reproducción integrada.");
+}
 function render(key){activeSection=key;document.getElementById("catalogTitle").textContent=catalog[key].title;document.getElementById("catalogHint").textContent=catalog[key].hint;grid.replaceChildren();catalog[key].items.forEach(([name,icon])=>{const b=document.createElement("button");b.className="tile";b.innerHTML='<span class="symbol">'+icon+'</span><strong></strong><small></small>';b.querySelector("strong").textContent=name;b.querySelector("small").textContent=channelStatus(name);b.addEventListener("click",()=>{
  document.getElementById("playingTitle").textContent=name;
  if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}if(video){video.pause();video.removeAttribute("src");video.load();video=null}
+ if(name==="DeporTV Argentina"){showYoutubeLive("UCSmh3DFxBwFurMttT60PQ1g",name);return;}
  if(officialExternal[name]){const label=name==="DeporTV Argentina"?"Abrir transmisión oficial de DeporTV en YouTube":name==="TV Pública Argentina"?"Abrir transmisión oficial de TV Pública en YouTube":name.startsWith("Entel")?"Entel TV oficial":"Unitel en vivo";const desc=(name==="DeporTV Argentina"||name==="TV Pública Argentina")?"Se abrirá la transmisión publicada por el canal oficial. Es gratuita cuando el canal está emitiendo en vivo; el canal puede no estar transmitiendo en todo momento.":"Se abrirá el servicio oficial. La reproducción depende de la disponibilidad del servicio y de tu conexión.";showProviderChoices(name,[[label,officialExternal[name]]],desc);return;}
  if(/^ESPN [1-7]$/.test(name)){showProviderChoices(name,providerLinks.espn,"ESPN está incluido en ofertas de TV de Entel y en Disney+ Premium de Tigo. Inicia sesión con una cuenta que tenga el paquete correspondiente. Chente IPTV no solicita ni almacena tus credenciales.");return;}
  if(/^DSports [1-4]$/.test(name)){showProviderChoices(name,providerLinks.dsports,"DSports está disponible en ofertas de TV paga en Bolivia, sujeto al plan y a la señal contratada. Abre tu proveedor e inicia sesión.");return;}
