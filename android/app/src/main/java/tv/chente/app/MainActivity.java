@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private String screen = "PARTIDOS";
     private String selectedCountry = null;
     private String featuredTarget = null;
+    private String selectedLanguage = "all";
     private SharedPreferences prefs;
     private final LinkedHashSet<String> favorites = new LinkedHashSet<>();
     private final List<String> recent = new ArrayList<>();
@@ -303,15 +304,24 @@ public class MainActivity extends Activity {
         TextView heading=label("CANALES DE FÚTBOL",18);
         heading.setTypeface(null,1); heading.setTextColor(Color.rgb(255,45,45));
         content.addView(heading);
+        LinearLayout languageRow=new LinearLayout(this);
+        Button spanishChannels=button("CANALES EN ESPAÑOL");
+        Button brazilChannels=button("CANALES EN PORTUGUÊS · BRASIL");
+        LinearLayout.LayoutParams languageLp=new LinearLayout.LayoutParams(0,dp(44),1);
+        languageLp.setMargins(dp(3),dp(4),dp(3),dp(4));
+        languageRow.addView(spanishChannels,languageLp); languageRow.addView(brazilChannels,languageLp);
+        spanishChannels.setOnClickListener(v -> showChannelsByLanguage("es"));
+        brazilChannels.setOnClickListener(v -> showChannelsByLanguage("pt"));
+        content.addView(languageRow,new LinearLayout.LayoutParams(-1,dp(52)));
         String[][] items = {
             {"ESPN","ESPN"}, {"ESPN 2","ESPN 2"},
             {"ESPN 3","ESPN 3"}, {"ESPN 4","ESPN 4"},
             {"ESPN 5","ESPN 5"}, {"ESPN 6","ESPN 6"},
             {"ESPN 7","ESPN 7"}, {"ESPN ARGENTINA","ESPN Argentina"},
             {"ESPN COLOMBIA","ESPN Colombia"}, {"ESPN BOLIVIA","ESPN Bolivia"},
-            {"ESPN PERÚ","ESPN Perú"}, {"TELEMUNDO DEPORTES","Telemundo"},
-            {"TUDN","TUDN"}, {"FOX SPORTS","FOX Sports"},
-            {"DSPORTS","DSports"}, {"DSPORTS 2","DSports 2"}, {"TNT SPORTS","TNT Sports"}
+            {"ESPN PERÚ","ESPN Perú"}, {"ESPN BRASIL","ESPN Brasil"},
+            {"DSPORTS","DSports"}, {"DSPORTS 2","DSports 2"},
+            {"TNT SPORTS","TNT Sports"}, {"TYC SPORTS","TyC Sports"}
         };
         LinearLayout row=null;
         for(int i=0;i<items.length;i++) {
@@ -330,7 +340,7 @@ public class MainActivity extends Activity {
             TextView logo=label(title.length()>12?title.substring(0,12):title,17);
             logo.setTypeface(null,1); logo.setTextColor(Color.WHITE); logo.setGravity(Gravity.CENTER);
             logo.setPadding(dp(3),dp(1),dp(3),dp(1));
-            TextView caption=label("VER EN VIVO",9);
+            TextView caption=label("TOCAR PARA ABRIR",9);
             caption.setTextColor(Color.rgb(255,70,70)); caption.setGravity(Gravity.CENTER);
             caption.setPadding(0,0,0,0);
             tile.addView(logo); tile.addView(caption);
@@ -374,12 +384,11 @@ public class MainActivity extends Activity {
         String s=(name+" "+category).toLowerCase(Locale.ROOT);
         String[] foreignLanguageMarkers = {
             "english", "deutsch", "german", "français", "francais", "french",
-            "italiano", "italian", "português", "portugues", "portuguese",
-            "arabic", "turkish", "türkçe", "russian", "polski", "polish",
+            "italiano", "italian", "arabic", "turkish", "türkçe", "russian", "polski", "polish",
             "nederland", "dutch", "日本", "中文", "한국", "uk sports", "sky uk"
         };
         for(String marker:foreignLanguageMarkers) if(s.contains(marker)) return false;
-        if("Brasil".equals(country)) return false;
+        if("Brasil".equals(country)) return footballChannel(name, category);
         return footballChannel(name, category);
     }
 
@@ -400,6 +409,7 @@ public class MainActivity extends Activity {
             String[][] sources={
                 
                 {"Bolivia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bo.m3u"},
+                {"Brasil","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/br.m3u"},
                 {"Deportes internacionales","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u"},
                 {"Argentina","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ar.m3u"},
                 {"Chile","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/cl.m3u"},
@@ -432,7 +442,12 @@ public class MainActivity extends Activity {
             }
             LinkedHashSet<String> seen=new LinkedHashSet<>();
             List<Channel> unique=new ArrayList<>();
-            for(Channel c:loaded) if(seen.add(c.url)) unique.add(c);
+            for(Channel c:loaded) {
+                boolean languageOk="all".equals(selectedLanguage)
+                    || ("es".equals(selectedLanguage) && !"Brasil".equals(c.country))
+                    || ("pt".equals(selectedLanguage) && "Brasil".equals(c.country));
+                if(languageOk && seen.add(c.url)) unique.add(c);
+            }
             final int errors=failed;
             runOnUiThread(() -> {
                 if(render && !"CANALES".equals(screen)) return;
@@ -468,7 +483,15 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void showChannels() { selectedCountry=null; loadChannels(); }
+    private void showChannels() { selectedLanguage="all"; selectedCountry=null; loadChannels(); }
+
+    private void showChannelsByLanguage(String language) {
+        selectedLanguage=language;
+        selectedCountry=null;
+        featuredTarget=null;
+        loadChannels();
+        status.setText("Buscando canales de fútbol en "+("pt".equals(language)?"portugués de Brasil":"español")+"…");
+    }
 
     private void renderInlineChannels() {
         for(Channel c:channels) {
