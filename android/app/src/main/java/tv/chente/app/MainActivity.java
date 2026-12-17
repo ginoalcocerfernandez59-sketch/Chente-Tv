@@ -246,13 +246,13 @@ public class MainActivity extends Activity {
         controls.addView(fit,action); controls.addView(fill,action); controls.addView(close,action);
         fit.setOnClickListener(v -> playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT));
         fill.setOnClickListener(v -> playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM));
+        playerParent.removeView(playerView);
         FrameLayout.LayoutParams videoLp=new FrameLayout.LayoutParams(-1,-1);
         videoLp.bottomMargin=dp(60);
         stage.addView(playerView,videoLp);
         FrameLayout.LayoutParams controlsLp=new FrameLayout.LayoutParams(-1,dp(60),Gravity.BOTTOM);
         stage.addView(controls,controlsLp);
         close.setOnClickListener(v -> playerDialog.dismiss());
-        playerParent.removeView(playerView);
         playerDialog.setContentView(stage);
         playerDialog.setOnDismissListener(d -> {
             if(playerView.getParent() instanceof ViewGroup) ((ViewGroup)playerView.getParent()).removeView(playerView);
