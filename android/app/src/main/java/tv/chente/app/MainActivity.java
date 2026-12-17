@@ -310,7 +310,7 @@ public class MainActivity extends Activity {
             {"ESPN Colombia","ESPN Colombia"}, {"ESPN Bolivia","ESPN Bolivia"},
             {"ESPN Perú","ESPN Perú"}, {"Telemundo Deportes","Telemundo"},
             {"TUDN","TUDN"}, {"FOX Sports","FOX Sports"},
-            {"DSports","DSports"}, {"TNT Sports","TNT Sports"}
+            {"DSports","DSports"}, {"DSports 2","DSports 2"}, {"TNT Sports","TNT Sports"}
         };
         LinearLayout row = null;
         for (int i=0;i<items.length;i++) {
@@ -334,22 +334,23 @@ public class MainActivity extends Activity {
 
     private void openFeaturedChannel(String query) {
         String key=query.toLowerCase(Locale.ROOT);
-        // Las señales premium se abren mediante el servicio oficial disponible
-        // en Bolivia; nunca se sustituyen por URLs privadas o listas no autorizadas.
         String officialUrl=null;
         if(key.startsWith("espn")) {
+            // Disney+ Premium incluye los canales y eventos ESPN en Bolivia.
             officialUrl="https://www.disneyplus.com/es-bo";
-            status.setText("Abriendo ESPN en Disney+ oficial. Se requiere el plan que incluya deportes.");
+            status.setText("Abriendo Disney+ para ver ESPN. Inicia sesión con un plan que incluya deportes.");
         } else if(key.contains("dsports")) {
-            officialUrl="https://www.tigo.com.bo/tv/lista-canales/planes-empresas-tv-internet-movil";
-            status.setText("DSports está disponible mediante operadores autorizados en Bolivia. Consulta la grilla y tu acceso.");
+            // Entel TV distribuye DSports y DSports 2 en Bolivia.
+            officialUrl="https://geo.play.entel.bo/web/enteltv/#spa/login";
+            status.setText("Abriendo Entel TV para acceder a DSports. Se requiere una cuenta y paquete habilitados.");
         }
         if(officialUrl!=null) {
             try {
                 android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_VIEW,Uri.parse(officialUrl));
+                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(intent);
             } catch(Exception e) {
-                status.setText("No se pudo abrir el servicio oficial. Comprueba que tengas navegador instalado.");
+                status.setText("No se pudo abrir el servicio oficial. Verifica la conexión a internet.");
             }
             return;
         }
