@@ -135,13 +135,13 @@ public class MainActivity extends Activity {
         hero.setGravity(Gravity.CENTER); hero.setTextColor(Color.WHITE);
         hero.setBackground(surface(Color.rgb(18,8,10),brightRed));
         center.addView(hero,new LinearLayout.LayoutParams(-1,dp(wide?142:92)));
-        status=label("Preparando fútbol…",12); status.setTextColor(Color.LTGRAY);
+        status=label("Preparando eventos de fútbol…",12); status.setTextColor(Color.LTGRAY);
         center.addView(status,new LinearLayout.LayoutParams(-1,dp(34)));
         playerView=new PlayerView(this); playerView.setUseController(true); playerView.setBackgroundColor(Color.BLACK);
         center.addView(playerView,new LinearLayout.LayoutParams(-1,dp(wide?150:125)));
-        TextView listTitle=label("CANALES Y PARTIDOS",17); listTitle.setTypeface(null,1);
+        TextView listTitle=label("FÚTBOL · EVENTOS Y CANALES",17); listTitle.setTypeface(null,1);
         listTitle.setTextColor(brightRed); center.addView(listTitle);
-        Button channelsButton=button("VER CANALES DEPORTIVOS");
+        Button channelsButton=button("VER CANALES DE FÚTBOL");
         channelsButton.setTextSize(15);
         channelsButton.setOnClickListener(v -> showChannels());
         LinearLayout.LayoutParams channelsLp=new LinearLayout.LayoutParams(-1,dp(52));
@@ -187,8 +187,8 @@ public class MainActivity extends Activity {
 
     private void showMatches() {
         screen="PARTIDOS"; content.removeAllViews();
-        status.setText("Consultando partidos y calendarios de América y Europa…");
-        content.addView(label("PARTIDOS · EN VIVO Y PRÓXIMOS",19));
+        status.setText("Consultando eventos de fútbol de América y Europa…");
+        content.addView(label("EVENTOS DE FÚTBOL · EN VIVO Y PRÓXIMOS",19));
         addFeaturedTiles();
         io.execute(() -> {
             String[][] leagues = {
@@ -243,10 +243,10 @@ public class MainActivity extends Activity {
                 addFeaturedTiles();
                 if(games.isEmpty()) {
                     status.setText("El calendario no respondió. Vuelve a intentar más tarde.");
-                    content.addView(label("No hay datos de partidos disponibles en este momento. No se inventan encuentros.",16));
+                    content.addView(label("No hay eventos de fútbol disponibles en este momento. No se inventan partidos.",16));
                     return;
                 }
-                status.setText(games.size()+" partidos/eventos encontrados · "+errors+" ligas sin respuesta. Horarios según la fuente.");
+                status.setText(games.size()+" eventos de fútbol encontrados · "+errors+" ligas sin respuesta. Horarios según la fuente.");
                 for(String[] game:games) {
                     TextView item=label(game[0]+"\n"+game[1]+"\n"+game[3]+"\n"+game[2],15);
                     item.setBackground(surface(Color.rgb(18,10,12),Color.rgb(180,0,0)));
@@ -261,7 +261,7 @@ public class MainActivity extends Activity {
 
     // Mosaicos de acceso rápido. Solo reproducen fuentes presentes en las listas.
     private void addFeaturedTiles() {
-        content.addView(label("CANALES DEPORTIVOS",18));
+        content.addView(label("CANALES DE FÚTBOL",18));
         String[][] items = {
             {"ESPN","ESPN"}, {"ESPN Argentina","ESPN Argentina"},
             {"ESPN Colombia","ESPN Colombia"}, {"ESPN Bolivia","ESPN Bolivia"},
@@ -360,7 +360,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if(!"CANALES".equals(screen)) return;
                 channels.clear(); channels.addAll(unique); content.removeAllViews();
-                status.setText(unique.size()+" señales de fútbol en español · "+errors+" listas sin respuesta.");
+                status.setText(unique.size()+" canales de fútbol en español · "+errors+" listas sin respuesta.");
                 if(unique.isEmpty()) {
                     content.addView(label("No hay señales deportivas disponibles ahora. Las señales de pago requieren acceso autorizado.",16));
                     if(featuredTarget!=null) content.addView(label(featuredTarget+" no tiene una fuente reproducible configurada.",15));
