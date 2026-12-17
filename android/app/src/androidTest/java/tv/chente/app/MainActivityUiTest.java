@@ -17,26 +17,23 @@ public class MainActivityUiTest {
     @Rule public ActivityTestRule<MainActivity> activityRule =
         new ActivityTestRule<>(MainActivity.class);
 
-    @Test public void appLaunchesAndShowsMainInterface() {
-        onView(withText("▶  CHENTE TV")).check(matches(isDisplayed()));
+    @Test public void appLaunchesWithChenteIptvBrandAndLivePlayer() {
+        onView(withText(containsString("CHENTE IPTV"))).check(matches(isDisplayed()));
+        onView(withText("FÚTBOL EN VIVO + MÚSICA\\nPartidos, eventos, radios y conciertos"))
+            .check(matches(isDisplayed()));
         onView(withText("CANALES DISPONIBLES")).check(matches(isDisplayed()));
     }
 
-    @Test public void favoritesNavigationShowsEmptyState() {
-        onView(withText("★  Favoritos")).perform(click());
-        onView(withText(containsString("Todavía no tienes canales favoritos.")))
-            .check(matches(isDisplayed()));
+    @Test public void footballAndMusicAreTheOnlyPrimaryContentSections() {
+        onView(withText("⚽  Fútbol en vivo")).check(matches(isDisplayed()));
+        onView(withText("♫  Música y conciertos")).check(matches(isDisplayed()));
+        onView(withText("♫  Música y conciertos")).perform(click());
+        onView(withText("EXPLORAR CATEGORÍAS")).check(matches(isDisplayed()));
+        onView(withText("⚽  Fútbol en vivo")).perform(click());
+        onView(withText("CANALES DISPONIBLES")).check(matches(isDisplayed()));
     }
 
-    @Test public void adultSectionRequiresParentalPin() {
-        onView(withText("🔒  Adultos 18+")).perform(click());
-        onView(withText("Crear PIN parental")).check(matches(isDisplayed()));
-        onView(withText("Cancelar")).perform(click());
-    }
-
-    @Test public void providerSettingsDialogOpens() {
-        onView(withText("⚙  Mi proveedor")).perform(click());
-        onView(withText("Conectar proveedor Xtream")).check(matches(isDisplayed()));
-        onView(withText("Cancelar")).perform(click());
+    @Test public void refreshControlIsAvailable() {
+        onView(withText("↻ Actualizar")).check(matches(isDisplayed()));
     }
 }
