@@ -75,7 +75,8 @@ public class MainActivity extends Activity {
         LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.HORIZONTAL);
         Button free=button("Canales gratuitos");free.setOnClickListener(v->loadPublicCatalog());bar.addView(free);
         Button connect=button("Conectar proveedor");connect.setOnClickListener(v->providerDialog());bar.addView(connect);
-        Button reload=button("Actualizar");reload.setOnClickListener(v->{if(server.isEmpty())loadPublicCatalog();else connectProvider();});bar.addView(reload);root.addView(bar);
+        Button reload=button("Actualizar");reload.setOnClickListener(v->{if(server.isEmpty())loadPublicCatalog();else connectProvider();});bar.addView(reload);
+        Button matches=button("Partidos");matches.setOnClickListener(v->loadFootballFixtures());bar.addView(matches);root.addView(bar);
         status=text("Conecta tu proveedor IPTV autorizado para cargar los canales.",14);root.addView(status);
         playerView=new PlayerView(this);playerView.setUseController(true);
         root.addView(playerView,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(230)));
@@ -215,6 +216,95 @@ public class MainActivity extends Activity {
                 }
                 runOnUiThread(()->{allChannels.clear();allChannels.addAll(loaded);renderCategories();status.setText(loaded.size()+" canales cargados desde tu proveedor.");});
             }catch(Exception e){runOnUiThread(()->status.setText("No se pudo conectar. Revisa servidor, usuario, contraseña y que el proveedor permita conexiones HTTPS."));}
+        });
+    }
+
+
+    // Guía deportiva sin registro: consulta marcadores y calendarios públicos de ESPN.
+    // Estos datos no son enlaces de vídeo ni habilitan canales premium.
+    private void loadFootballFixtures(){
+        status.setText("Consultando calendario deportivo público…");
+        channels.removeAllViews();
+        io.execute(()->{
+            String[][] leagues={
+                {"Premier League","https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard"},
+                {"Champions League","https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard"},
+                {"Fútbol argentino","https://site.api.espn.com/apis/site/v2/sports/soccer/arg.1/scoreboard"},
+                {"Fútbol brasileño","https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard"}
+            };
+            List<String[]> games=new ArrayList<>();
+            int errors=0;
+            for(String[] league:leagues){
+                try{
+                    JSONObject data=new JSONObject(get(league[1]));
+                    JSONArray events=data.optJSONArray("events");
+                    if(events==null)continue;
+                    for(int i=0;i<events.length();i++){
+                        JSONObject event=events.optJSONObject(i);
+                        if(event==null)continue;
+                        String name=event.optString("name","Partido");
+                        String date=event.optString("date","");
+                        String detail="";
+                        JSONArray competitions=event.optJSONArray("competitions");
+                        if(competitions!=null&&competitions.length()>0){
+                            JSONObject competition=competitions.optJSONObject(0);
+                            if(competition!=null){
+                                JSONObject statusObj=competition.optJSONObject("status");
+                                if(statusObj!=null){
+                                    JSONObject type=statusObj.optJSONObject("type");
+                                    if(type!=null)detail=type.optString("shortDetail",type.optString("detail",""));
+                                }
+                                JSONArray competitors=competition.optJSONArray("competitors");
+                                if(competitors!=null&&competitors.length()>0){
+                                    StringBuilder score=new StringBuilder();
+                                    for(int k=0;k<competitors.length();k++){
+                                        JSONObject team=competitors.optJSONObject(k);
+                                        if(team==null)continue;
+                                        if(score.length()>0)score.append("  ·  ");
+                                        JSONObject teamInfo=team.optJSONObject("team");
+                                        score.append(teamInfo!=null?teamInfo.optString("displayName","Equipo"):"Equipo");
+                                        String points=team.optString("score","");
+                                        if(!points.isEmpty())score.append(" ").append(points);
+                                    }
+                                    if(score.length()>0)detail=score.toString()+(detail.isEmpty()?"":"  |  "+detail);
+                                }
+                            }
+                        }
+                        games.add(new String[]{league[0],name,date,detail});
+                    }
+                }catch(Exception e){errors++;}
+            }
+            final int failed=errors;
+            runOnUiThread(()->{
+                channels.removeAllViews();
+                if(games.isEmpty()){
+                    status.setText("No se pudo obtener el calendario ahora. Comprueba Internet e inténtalo de nuevo.");
+                    channels.addView(text("La guía deportiva pública no respondió. Los partidos no son transmisiones de vídeo.",15));
+                    return;
+                }
+                status.setText(games.size()+" partidos/eventos encontrados. "+failed+" competiciones no respondieron. Datos deportivos, no señales de TV.");
+                for(String[] game:games){
+                    TextView item=text(game[0]+"\n"+game[1]+"\n"+game[3]+"\n"+game[2],15);
+                    item.setBackgroundColor(Color.rgb(25,38,55));
+                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
+                    lp.setMargins(dp(6),dp(4),dp(6),dp(4));
+                    channels.addView(item,lp);
+                    Button find=button("Buscar transmisión en canales disponibles");
+                    find.setOnClickListener(v->{
+                        String target=(game[0]+" "+game[1]).toLowerCase(java.util.Locale.ROOT);
+                        Channel match=null;
+                        for(Channel c:allChannels){
+                            String candidate=(c.name+" "+c.category).toLowerCase(java.util.Locale.ROOT);
+                            if(candidate.contains("espn")||candidate.contains("dsport")||candidate.contains("tnt")||candidate.contains("tyc")){
+                                if(target.contains("argentin")&&candidate.contains("argentin")){match=c;break;}
+                            }
+                        }
+                        if(match!=null)play(match);
+                        else status.setText("No hay una transmisión gratuita y autorizada de este partido en el catálogo cargado. El calendario sí está disponible.");
+                    });
+                    channels.addView(find);
+                }
+            });
         });
     }
 
