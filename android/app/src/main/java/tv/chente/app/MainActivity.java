@@ -40,6 +40,8 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Map;
 import java.util.LinkedHashSet;
 import java.util.concurrent.ExecutorService;
@@ -55,6 +57,7 @@ public class MainActivity extends Activity {
     private String activeSection="Todos";
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<Channel> allChannels = new ArrayList<>();
+    private final Set<String> favoriteUrls = new HashSet<>();
     private SharedPreferences prefs;
     private String server="", username="", password="";
     private static class Channel {
@@ -65,6 +68,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs=getSharedPreferences("provider",MODE_PRIVATE);
+        favoriteUrls.addAll(prefs.getStringSet("favorites",new HashSet<>()));
         server=prefs.getString("server",""); username=prefs.getString("user",""); password=prefs.getString("pass","");
         buildUi();
         if(server.isEmpty() || username.isEmpty() || password.isEmpty()) loadPublicCatalog();
@@ -480,6 +484,7 @@ public class MainActivity extends Activity {
     private boolean belongsToSection(Channel c,String section){
         String value=(c.name+" "+c.category).toLowerCase(java.util.Locale.ROOT);
         if("Todos".equals(section))return true;
+        if("Favoritos".equals(section))return favoriteUrls.contains(c.url);
         if("Deportes".equals(section))return value.matches(".*(sport|deport|futbol|fútbol|football|espn|dsport|tnt|tyc|liga|champions|premier|brasil|argentina|libertadores|sudamericana|bein|fox).*");
         if("Música en vivo".equals(section))return value.matches(".*(music|música|musica|concert|concierto|festival|radio|mtv|vevo).*");
         if("Entretenimiento".equals(section))return value.matches(".*(entertain|entreten|cine|movie|película|pelicula|series|tv pública|tv publica).*");
@@ -524,7 +529,7 @@ public class MainActivity extends Activity {
     }
     private void renderCategories(){
         categories.removeAllViews();channels.removeAllViews();
-        String[] sections={"Todos","Deportes","Música en vivo","Entretenimiento","Adultos 18+"};
+        String[] sections={"Todos","Favoritos","Deportes","Música en vivo","Entretenimiento","Adultos 18+"};
         for(String section:sections){
             Button b=menuButton(section,section.equals(activeSection));b.setOnClickListener(v->{
                 activeSection=section;
@@ -543,28 +548,41 @@ public class MainActivity extends Activity {
             channels.addView(text("Todavía no hay canales disponibles en esta sección. Comprueba tu conexión, actualiza el catálogo o agrega una lista M3U autorizada.",15));
             return;
         }
-        if("Todos".equals(activeSection)){
+        if("Todos".equals(activeSection)||"Favoritos".equals(activeSection)){
             renderAllChannels();
         }else{
             renderChannels(names.iterator().next());
         }
     }
+    private void addChannelRow(Channel c){
+        LinearLayout row=new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        Button playButton=menuButton("▶  "+c.name+"  ·  "+c.category,false);
+        playButton.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+        playButton.setOnClickListener(v->play(c));
+        row.addView(playButton,new LinearLayout.LayoutParams(0,dp(50),1));
+        Button star=button(favoriteUrls.contains(c.url)?"★":"☆");
+        star.setTextColor(Color.rgb(255,211,77));
+        star.setOnClickListener(v->{
+            if(favoriteUrls.contains(c.url))favoriteUrls.remove(c.url);else favoriteUrls.add(c.url);
+            prefs.edit().putStringSet("favorites",new HashSet<>(favoriteUrls)).apply();
+            if("Favoritos".equals(activeSection))renderAllChannels();else star.setText(favoriteUrls.contains(c.url)?"★":"☆");
+        });
+        row.addView(star,new LinearLayout.LayoutParams(dp(52),dp(50)));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(54));
+        lp.setMargins(dp(2),dp(3),dp(2),dp(3));
+        channels.addView(row,lp);
+    }
     private void renderAllChannels(){
         channels.removeAllViews();
-        for(Channel c:allChannels){
-            Button b=menuButton("▶  "+c.name+"  ·  "+c.category,false);
-            b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-            b.setOnClickListener(v->play(c));
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(52));
-            lp.setMargins(dp(2),dp(3),dp(2),dp(3));
-            channels.addView(b,lp);
-        }
+        for(Channel c:allChannels)if(belongsToSection(c,activeSection))addChannelRow(c);
+        if("Favoritos".equals(activeSection)&&channels.getChildCount()==0)
+            channels.addView(text("Todavía no tienes canales favoritos. Pulsa ☆ junto a un canal para guardarlo.",15));
     }
     private void renderChannels(String category){
         channels.removeAllViews();
-        for(Channel c:allChannels)if(c.category.equals(category)&&belongsToSection(c,activeSection)){
-            Button b=menuButton("▶  "+c.name,false);b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);b.setOnClickListener(v->play(c));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(52));lp.setMargins(dp(2),dp(3),dp(2),dp(3));channels.addView(b,lp);
-        }
+        for(Channel c:allChannels)if(c.category.equals(category)&&belongsToSection(c,activeSection))addChannelRow(c);
     }
     // Respaldo automático: solo prueba otras URLs anunciadas con el mismo nombre
     // normalizado; nunca cambia silenciosamente a un canal distinto.
