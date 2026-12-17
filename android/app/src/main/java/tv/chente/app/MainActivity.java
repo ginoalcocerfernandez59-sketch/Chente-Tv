@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -43,6 +45,9 @@ public class MainActivity extends Activity {
     private final List<Channel> activeAlternatives = new ArrayList<>();
     private final LinkedHashSet<String> failedUrls = new LinkedHashSet<>();
     private int alternativeIndex = 0;
+    private final Handler playbackHandler = new Handler(Looper.getMainLooper());
+    private Runnable bufferingTimeout;
+    private int playbackAttempt = 0;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<Channel> channels = new ArrayList<>();
     private String screen = "PARTIDOS";
@@ -659,6 +664,8 @@ public class MainActivity extends Activity {
 
     private void startPlayback(Channel c) {
         activeChannel=c;
+        playbackAttempt++;
+        cancelBufferingTimeout();
         try {
             if(player==null) {
                 DefaultHttpDataSource.Factory http=new DefaultHttpDataSource.Factory()
@@ -672,13 +679,16 @@ public class MainActivity extends Activity {
                 player.addListener(new Player.Listener() {
                     @Override public void onPlaybackStateChanged(int state) {
                         if(state==Player.STATE_READY) {
+                            cancelBufferingTimeout();
                             status.setText("EN VIVO · "+(activeChannel==null?"CANAL":activeChannel.name));
                             status.setOnClickListener(null);
                         } else if(state==Player.STATE_BUFFERING) {
                             status.setText("Conectando · "+(activeChannel==null?"CANAL":activeChannel.name));
+                            scheduleBufferingTimeout(playbackAttempt);
                         }
                     }
                     @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
+                        cancelBufferingTimeout();
                         tryNextServer();
                     }
                 });
@@ -691,7 +701,27 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void scheduleBufferingTimeout(int attempt) {
+        cancelBufferingTimeout();
+        bufferingTimeout = () -> {
+            if(attempt == playbackAttempt && player != null
+                && player.getPlaybackState() == Player.STATE_BUFFERING) {
+                status.setText("La señal tarda demasiado. Probando otro servidor…");
+                tryNextServer();
+            }
+        };
+        playbackHandler.postDelayed(bufferingTimeout, 20000);
+    }
+
+    private void cancelBufferingTimeout() {
+        if(bufferingTimeout != null) {
+            playbackHandler.removeCallbacks(bufferingTimeout);
+            bufferingTimeout = null;
+        }
+    }
+
     private void tryNextServer() {
+        cancelBufferingTimeout();
         if(activeChannel!=null) failedUrls.add(activeChannel.url);
         while(alternativeIndex<activeAlternatives.size()) {
             Channel next=activeAlternatives.get(alternativeIndex++);
@@ -712,5 +742,5 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onStop() { super.onStop(); if(player!=null) player.pause(); }
-    @Override protected void onDestroy() { if(player!=null) { player.release(); player=null; } io.shutdown(); super.onDestroy(); }
+    @Override protected void onDestroy() { cancelBufferingTimeout(); if(player!=null) { player.release(); player=null; } io.shutdown(); super.onDestroy(); }
 }
