@@ -34,7 +34,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
-    private LinearLayout root, content;
+    private LinearLayout root, content, agendaContent;
     private TextView status;
     private PlayerView playerView;
     private ExoPlayer player;
@@ -158,7 +158,11 @@ public class MainActivity extends Activity {
             agenda.setBackground(surface(panel,red));
             TextView agendaTitle=label("⚽  Agenda de Partidos",18); agendaTitle.setTypeface(null,1);
             agendaTitle.setBackgroundColor(Color.rgb(175,0,0)); agenda.addView(agendaTitle);
-            agenda.addView(label("Los partidos y horarios se muestran según el calendario disponible.",13));
+            ScrollView agendaScroll=new ScrollView(this);
+            agendaContent=new LinearLayout(this); agendaContent.setOrientation(LinearLayout.VERTICAL);
+            agendaScroll.addView(agendaContent);
+            agenda.addView(agendaScroll,new LinearLayout.LayoutParams(-1,0,1));
+            agendaContent.addView(label("Cargando eventos de fútbol…",13));
             body.addView(agenda,new LinearLayout.LayoutParams(dp(270),-1));
         }
         LinearLayout footer=new LinearLayout(this); footer.setGravity(Gravity.CENTER_VERTICAL);
@@ -241,6 +245,7 @@ public class MainActivity extends Activity {
                 content.removeAllViews();
                 content.addView(label("PARTIDOS · EN VIVO Y PRÓXIMOS",19));
                 addFeaturedTiles();
+                renderAgenda(games);
                 if(games.isEmpty()) {
                     status.setText("El calendario no respondió. Vuelve a intentar más tarde.");
                     content.addView(label("No hay eventos de fútbol disponibles en este momento. No se inventan partidos.",16));
@@ -258,6 +263,24 @@ public class MainActivity extends Activity {
         });
     }
 
+
+    private void renderAgenda(List<String[]> games) {
+        if(agendaContent==null) return;
+        agendaContent.removeAllViews();
+        if(games.isEmpty()) {
+            agendaContent.addView(label("No hay eventos disponibles ahora.",13));
+            return;
+        }
+        int limit=Math.min(games.size(),30);
+        for(int i=0;i<limit;i++) {
+            String[] game=games.get(i);
+            TextView item=label(game[1]+"\\n"+game[3]+"\\n"+game[2],13);
+            item.setBackground(surface(Color.rgb(20,8,10),Color.rgb(170,0,0)));
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
+            lp.setMargins(0,dp(4),0,dp(4));
+            agendaContent.addView(item,lp);
+        }
+    }
 
     // Mosaicos de acceso rápido. Solo reproducen fuentes presentes en las listas.
     private void addFeaturedTiles() {
