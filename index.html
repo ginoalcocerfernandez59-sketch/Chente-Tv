@@ -5,35 +5,44 @@
 <meta name="theme-color" content="#071426"><link rel="manifest" href="manifest.webmanifest">
 <title>Chente IPTV</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#071426;color:#fff;font:16px Arial,sans-serif}header{padding:18px;text-align:center;background:#10294a;font-size:25px;font-weight:bold}main{max-width:1000px;margin:auto;padding:16px}.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cat,button,label{cursor:pointer}.cat{padding:18px 8px;background:#17385f;color:white;border:2px solid #31577f;border-radius:12px;font-size:18px;font-weight:bold}.cat:focus,button:focus,a:focus{outline:3px solid #ffd34d;outline-offset:2px}.cat.active{background:#0878d1;border-color:#60baff}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tools button,.tools label{background:#1769aa;color:white;padding:12px;border:0;border-radius:9px;font-weight:bold}.tools input{max-width:100%}#status{color:#c2d5e9;line-height:1.5;min-height:24px}.channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin:12px 0 22px}.channel{background:#12243b;border:1px solid #36516f;color:white;border-radius:10px;padding:14px;text-align:left;min-height:58px;font-size:15px}.player{background:#000;border:1px solid #36516f;border-radius:12px;overflow:hidden}video{display:block;width:100%;max-height:55vh;aspect-ratio:16/9;background:#000}h2{font-size:20px;margin:20px 0 10px}.note{color:#9fb5cc;font-size:13px;line-height:1.5}a{color:#80caff}@media(min-width:700px){.cats{grid-template-columns:repeat(4,1fr)}}
+*{box-sizing:border-box}body{margin:0;background:#071426;color:#fff;font:16px Arial,sans-serif}header{padding:18px;text-align:center;background:#10294a;font-size:25px;font-weight:bold}main{max-width:1000px;margin:auto;padding:16px}.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cat,button,label{cursor:pointer}.cat{padding:16px 8px;background:#17385f;color:white;border:2px solid #31577f;border-radius:12px;font-size:17px;font-weight:bold}.cat:focus,button:focus,a:focus,input:focus{outline:3px solid #ffd34d;outline-offset:2px}.cat.active{background:#0878d1;border-color:#60baff}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tools button,.tools label{background:#1769aa;color:white;padding:12px;border:0;border-radius:9px;font-weight:bold}.tools input[type=file]{max-width:100%;color:#fff}.tools input[type=url]{flex:1;min-width:220px;padding:12px;border-radius:8px;border:1px solid #58718b;background:#10243b;color:#fff}.tools .wide{flex:1 1 100%}#status{color:#c2d5e9;line-height:1.5;min-height:24px}.channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin:12px 0 22px}.channel{background:#12243b;border:1px solid #36516f;color:white;border-radius:10px;padding:14px;text-align:left;min-height:58px;font-size:15px}.player{background:#000;border:1px solid #36516f;border-radius:12px;overflow:hidden}video{display:block;width:100%;max-height:55vh;aspect-ratio:16/9;background:#000}h2{font-size:20px;margin:20px 0 10px}.note{color:#9fb5cc;font-size:13px;line-height:1.5}a{color:#80caff}@media(min-width:700px){.cats{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
 <header>▶ CHENTE IPTV</header>
 <main>
-<h2>Elige una categoría</h2>
+<h2>Canales gratuitos</h2>
 <div class="cats">
 <button class="cat active" data-cat="sports">⚽ Deportes</button>
 <button class="cat" data-cat="bo">🇧🇴 Bolivia</button>
 <button class="cat" data-cat="ar">🇦🇷 Argentina</button>
 <button class="cat" data-cat="music">🎵 Música</button>
 </div>
-<p id="status" role="status" aria-live="polite">Pulsa una categoría y luego «Cargar canales». También puedes abrir una lista M3U de tu proveedor.</p>
+<div class="tools">
+<button id="reload">Actualizar catálogo</button>
+<input id="listUrl" type="url" placeholder="Pega URL HTTPS de tu lista M3U autorizada" aria-label="URL de lista M3U">
+<button id="loadUrl">Cargar URL</button>
+<label class="wide">Abrir archivo M3U/M3U8 <input id="file" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl"></label>
+</div>
+<p id="status" role="status" aria-live="polite">Cargando el catálogo público… Puedes añadir una lista propia autorizada por URL o archivo.</p>
 <div id="channels" class="channels"></div>
 <h2 id="now">Reproductor</h2>
-<div class="player"><video id="video" controls playsinline autoplay></video></div>
-<p class="note">Solo reproduce señales públicas o fuentes que tengas autorización para usar. ESPN, DSports y TNT Sports son canales de pago: necesitas una suscripción y no se ofrecen como señales gratuitas aquí.</p>
+<div class="player"><video id="video" controls playsinline></video></div>
+<p class="note">Chente IPTV reproduce emisiones públicas y listas que tengas autorización para usar. La disponibilidad depende del país, del emisor y de la conexión. ESPN, DSports, TNT Sports y otros canales premium requieren acceso oficial; no se incluyen señales de pago gratuitas no autorizadas.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js"></script>
 <script>
-const urls={sports:"https://iptv-org.github.io/iptv/categories/sports.m3u",bo:"https://iptv-org.github.io/iptv/countries/bo.m3u",ar:"https://iptv-org.github.io/iptv/countries/ar.m3u",music:"https://iptv-org.github.io/iptv/categories/music.m3u"};
+const urls={sports:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u",bo:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bo.m3u",ar:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ar.m3u",music:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/music.m3u"};
 let category="sports",items=[],hls=null,loadToken=0;
 const $=id=>document.getElementById(id);
-document.querySelectorAll(".cat").forEach(b=>b.addEventListener("click",()=>{category=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));loadUrl(urls[category]);}));
-function parse(text){const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);let meta="",out=[];for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith("#EXTINF")){meta=line;continue}if(line.startsWith("#"))continue;try{const u=new URL(line);if(!["http:","https:"].includes(u.protocol))continue;const name=meta.split(",").slice(1).join(",").trim()||"Canal "+(out.length+1);out.push({name,url:u.href});meta=""}catch{}}return out}
-function show(list){items=list;$("channels").replaceChildren();if(!list.length){$("status").textContent="La lista no contiene canales reproducibles.";return}list.forEach((ch,i)=>{const b=document.createElement("button");b.className="channel";b.textContent=ch.name;b.addEventListener("click",()=>play(ch));$("channels").append(b)});$("status").textContent=list.length+" canales cargados. Selecciona uno para reproducir."}
-async function loadUrl(url){const token=++loadToken;$("status").textContent="Buscando canales disponibles…";$("channels").replaceChildren();try{const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const t=await r.text();if(!t.trim().startsWith("#EXTM3U"))throw Error("Respuesta no válida");if(token===loadToken)show(parse(t))}catch(e){if(token===loadToken)$("status").textContent="No se pudo obtener el catálogo automáticamente: "+e.message+". El servidor público puede estar temporalmente inaccesible o bloquear la conexión desde este dispositivo.";}}
-function play(ch){if(hls){hls.destroy();hls=null}const v=$("video");v.pause();v.removeAttribute("src");v.load();$("now").textContent=ch.name;const isHls=/\.m3u8($|\?)/i.test(ch.url);if(isHls&&v.canPlayType("application/vnd.apple.mpegurl"))v.src=ch.url;else if(isHls&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(ch.url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)$("status").textContent="Esta señal no pudo reproducirse. Prueba otro canal o una fuente autorizada."})}else v.src=ch.url;v.play().catch(()=>$("status").textContent="Pulsa ▶ en el reproductor para iniciar. Si no funciona, la señal puede estar fuera de línea o bloquear la reproducción.");}
-loadUrl(urls.sports);
+function parse(text){const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);let meta="",out=[];for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith("#EXTINF")){meta=line;continue}if(line.startsWith("#"))continue;try{const u=new URL(line);if(!["http:","https:"].includes(u.protocol))continue;const name=meta.split(",").slice(1).join(",").trim()||"Canal "+(out.length+1);out.push({name,url:u.href}) ;meta=""}catch{}}return out}
+function show(list,label){items=list;$("channels").replaceChildren();if(!list.length){$("status").textContent="No se encontraron canales válidos en "+label+".";return}list.forEach(ch=>{const b=document.createElement("button");b.className="channel";b.textContent=ch.name;b.addEventListener("click",()=>play(ch));$("channels").append(b)});$("status").textContent=list.length+" canales cargados desde "+label+". Selecciona uno para reproducir."}
+async function loadUrl(url,label){const token=++loadToken;$("status").textContent="Buscando canales disponibles…";$("channels").replaceChildren();try{const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const t=await r.text();if(!t.trim().startsWith("#EXTM3U"))throw Error("La respuesta no es una lista M3U");if(token===loadToken)show(parse(t),label)}catch(e){if(token===loadToken)$("status").textContent="No se pudo cargar "+label+": "+e.message+". El servidor puede estar fuera de línea o bloquear solicitudes desde el navegador (CORS). Prueba abrir una lista M3U local o un proveedor autorizado."}}
+function play(ch){if(hls){hls.destroy();hls=null}const v=$("video");v.pause();v.removeAttribute("src");v.load();$("now").textContent=ch.name;const isHls=/\.m3u8($|\?)/i.test(ch.url);if(isHls&&v.canPlayType("application/vnd.apple.mpegurl"))v.src=ch.url;else if(isHls&&window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true});hls.loadSource(ch.url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)$("status").textContent="La señal no se pudo reproducir. Puede estar caída, restringida o no permitir este reproductor."})}else v.src=ch.url;v.play().catch(()=>$("status").textContent="Pulsa ▶ en el reproductor. Si no inicia, la señal puede estar fuera de línea o no ser compatible.")}
+document.querySelectorAll(".cat").forEach(b=>b.addEventListener("click",()=>{category=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));loadUrl(urls[category],b.textContent.trim())}));
+$("reload").addEventListener("click",()=>loadUrl(urls[category],"catálogo público"));
+$("loadUrl").addEventListener("click",()=>{const u=$("listUrl").value.trim();if(!/^https?:\/\//i.test(u)){$("status").textContent="Introduce una URL HTTP o HTTPS válida.";return}loadUrl(u,"tu lista autorizada")});
+$("file").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const t=await f.text();if(!t.trim().startsWith("#EXTM3U"))throw Error("Formato M3U no válido");show(parse(t),f.name)}catch(err){$("status").textContent="No se pudo leer el archivo: "+err.message}});
+loadUrl(urls.sports,"deportes abiertos");
 </script>
 </body></html>
