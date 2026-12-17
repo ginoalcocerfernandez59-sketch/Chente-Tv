@@ -144,23 +144,6 @@ public class MainActivity extends Activity {
         status.setBackground(panel(Color.rgb(11,29,49),Color.rgb(22,57,89),10));
         content.addView(status,new LinearLayout.LayoutParams(-1,-2));
 
-        LinearLayout quickActions=new LinearLayout(this);
-        quickActions.setOrientation(LinearLayout.HORIZONTAL);
-        Button quickImport=button("＋  Cargar lista M3U");
-        quickImport.setTextSize(13);
-        quickImport.setOnClickListener(v->{
-            Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            pick.setType("*/*");pick.addCategory(Intent.CATEGORY_OPENABLE);
-            pick.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"audio/x-mpegurl","application/vnd.apple.mpegurl","text/plain"});
-            startActivityForResult(pick,4102);
-        });
-        Button quickProvider=button("⚙  Mi proveedor");
-        quickProvider.setTextSize(13);
-        quickProvider.setOnClickListener(v->providerDialog());
-        quickActions.addView(quickImport,new LinearLayout.LayoutParams(0,dp(48),1));
-        quickActions.addView(quickProvider,new LinearLayout.LayoutParams(0,dp(48),1));
-        content.addView(quickActions,new LinearLayout.LayoutParams(-1,-2));
-
         TextView featured=text("FÚTBOL EN VIVO\nTus canales deportivos en un solo lugar",20);
         featured.setTypeface(null,1);featured.setTextColor(Color.WHITE);
         featured.setBackground(panel(Color.rgb(13,57,99),Color.rgb(37,130,205),14));
@@ -557,14 +540,13 @@ public class MainActivity extends Activity {
             Button b=menuButton(name,false);b.setOnClickListener(v->renderChannels(name));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(46));cp.setMargins(dp(3),dp(2),dp(7),dp(2));categories.addView(b,cp);
         }
         if(names.isEmpty()){
-            channels.addView(text("Todavía no hay canales disponibles en esta sección. Comprueba tu conexión, actualiza el catálogo o agrega una lista M3U autorizada.",15));
+            channels.addView(text("Todavía no hay canales disponibles en esta sección. Comprueba Internet y pulsa Actualizar para cargar el catálogo integrado.",15));
             return;
         }
-        if("Todos".equals(activeSection)||"Favoritos".equals(activeSection)){
-            renderAllChannels();
-        }else{
-            renderChannels(names.iterator().next());
-        }
+        // Mostrar todos los canales de la sección al entrar. Las categorías
+        // adicionales quedan como filtros opcionales; nunca ocultar el resto
+        // de canales seleccionando automáticamente solo la primera categoría.
+        renderAllChannels();
     }
     private void addChannelRow(Channel c){
         LinearLayout row=new LinearLayout(this);
