@@ -13,8 +13,8 @@ android {
         applicationId 'tv.chente.app'
         minSdk 23
         targetSdk 28
-        versionCode 5
-        versionName '1.1.0'
+        versionCode 6
+        versionName '1.2.0'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
