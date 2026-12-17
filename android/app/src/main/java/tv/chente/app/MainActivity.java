@@ -291,7 +291,7 @@ public class MainActivity extends Activity {
         int limit=Math.min(games.size(),30);
         for(int i=0;i<limit;i++) {
             String[] game=games.get(i);
-            TextView item=label(game[1]+"\\n"+game[3]+"\\n"+game[2],13);
+            TextView item=label(game[1]+"\n"+game[3]+"\n"+game[2],13);
             item.setBackground(surface(Color.rgb(20,8,10),Color.rgb(170,0,0)));
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
             lp.setMargins(0,dp(4),0,dp(4));
@@ -299,35 +299,45 @@ public class MainActivity extends Activity {
         }
     }
 
-    // Mosaicos de acceso rápido. Solo reproducen fuentes presentes en las listas.
+    // Mosaicos de canales con tarjetas rojas/negras, adaptables a TV y móvil.
     private void addFeaturedTiles() {
-        content.addView(label("CANALES DE FÚTBOL",18));
+        TextView heading=label("CANALES DE FÚTBOL",18);
+        heading.setTypeface(null,1); heading.setTextColor(Color.rgb(255,45,45));
+        content.addView(heading);
         String[][] items = {
             {"ESPN","ESPN"}, {"ESPN 2","ESPN 2"},
             {"ESPN 3","ESPN 3"}, {"ESPN 4","ESPN 4"},
             {"ESPN 5","ESPN 5"}, {"ESPN 6","ESPN 6"},
-            {"ESPN 7","ESPN 7"}, {"ESPN Argentina","ESPN Argentina"},
-            {"ESPN Colombia","ESPN Colombia"}, {"ESPN Bolivia","ESPN Bolivia"},
-            {"ESPN Perú","ESPN Perú"}, {"Telemundo Deportes","Telemundo"},
-            {"TUDN","TUDN"}, {"FOX Sports","FOX Sports"},
-            {"DSports","DSports"}, {"DSports 2","DSports 2"}, {"TNT Sports","TNT Sports"}
+            {"ESPN 7","ESPN 7"}, {"ESPN ARGENTINA","ESPN Argentina"},
+            {"ESPN COLOMBIA","ESPN Colombia"}, {"ESPN BOLIVIA","ESPN Bolivia"},
+            {"ESPN PERÚ","ESPN Perú"}, {"TELEMUNDO DEPORTES","Telemundo"},
+            {"TUDN","TUDN"}, {"FOX SPORTS","FOX Sports"},
+            {"DSPORTS","DSports"}, {"DSPORTS 2","DSports 2"}, {"TNT SPORTS","TNT Sports"}
         };
-        LinearLayout row = null;
-        for (int i=0;i<items.length;i++) {
+        LinearLayout row=null;
+        for(int i=0;i<items.length;i++) {
             if(i%2==0) {
                 row=new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
-                LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(58));
-                rp.setMargins(0,dp(3),0,dp(3)); content.addView(row,rp);
+                LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(72));
+                rp.setMargins(0,dp(4),0,dp(4)); content.addView(row,rp);
             }
             final String title=items[i][0], query=items[i][1];
-            Button tile=button(title);
-            tile.setTextSize(13);
+            LinearLayout tile=new LinearLayout(this);
+            tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
-            tile.setBackground(surface(Color.rgb(25,5,8),Color.rgb(235,0,0)));
+            tile.setPadding(dp(5),dp(5),dp(5),dp(5));
+            tile.setBackground(surface(Color.rgb(20,7,10),Color.rgb(220,0,0)));
+            TextView logo=label(title.length()>12?title.substring(0,12):title,17);
+            logo.setTypeface(null,1); logo.setTextColor(Color.WHITE); logo.setGravity(Gravity.CENTER);
+            logo.setPadding(dp(3),dp(1),dp(3),dp(1));
+            TextView caption=label("VER EN VIVO",9);
+            caption.setTextColor(Color.rgb(255,70,70)); caption.setGravity(Gravity.CENTER);
+            caption.setPadding(0,0,0,0);
+            tile.addView(logo); tile.addView(caption);
             LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,-1,1);
-            tp.setMargins(dp(3),0,dp(3),0);
-            row.addView(tile,tp);
+            tp.setMargins(dp(3),0,dp(3),0); row.addView(tile,tp);
+            tile.setFocusable(true); tile.setClickable(true);
             tile.setOnClickListener(v -> openFeaturedChannel(query));
         }
     }
