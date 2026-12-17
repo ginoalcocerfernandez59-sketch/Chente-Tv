@@ -1,4 +1,5 @@
 name: Build and test Chente TV Android
+# Build on Android source changes, including channel tile routing fixes.
 on:
   workflow_dispatch:
   push:
