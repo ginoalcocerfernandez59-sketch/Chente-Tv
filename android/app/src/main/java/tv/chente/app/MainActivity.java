@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
     private ExoPlayer player;
     private Player.Listener playbackListener;
     private String currentChannelName="";
-    private String activeSection="Todos";
+    private String activeSection="Fútbol";
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<Channel> allChannels = new ArrayList<>();
     private final Set<String> favoriteUrls = new HashSet<>();
@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
         LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(14),dp(6),dp(14),dp(6));
         header.setBackground(panel(Color.rgb(10,30,54),Color.rgb(24,68,108),14));
-        TextView brand=text("▶  CHENTE TV",24);brand.setTypeface(null,1);
+        TextView brand=text("▶  CHENTE IPTV",24);brand.setTypeface(null,1);
         brand.setTextColor(Color.rgb(77,183,255));header.addView(brand,new LinearLayout.LayoutParams(0,dp(52),1));
         TextView live=text("●  TV EN VIVO",13);live.setTextColor(Color.rgb(104,220,165));live.setGravity(Gravity.CENTER);
         header.addView(live,new LinearLayout.LayoutParams(-2,dp(48)));
@@ -114,21 +114,12 @@ public class MainActivity extends Activity {
         LinearLayout sidebar=new LinearLayout(this);sidebar.setOrientation(compact?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
         sidebar.setPadding(dp(5),dp(12),dp(7),dp(8));
         sidebar.setBackground(panel(Color.rgb(8,23,42),Color.rgb(20,53,83),14));
-        String[][] nav={{"⌂  Inicio","Todos"},{"▣  TV en Vivo","Todos"},{"★  Favoritos","Favoritos"},{"⚽  Deportes","Deportes"},{"♫  Música","Música en vivo"},{"▤  Entretenimiento","Entretenimiento"},{"🔒  Adultos 18+","Adultos 18+"}};
+        String[][] nav={{"⚽  Fútbol en vivo","Fútbol"},{"♫  Música y conciertos","Música"}};
         for(String[] item:nav){
             Button b=menuButton(item[0],item[1].equals(activeSection));
-            b.setOnClickListener(v->{
-                if("Favoritos".equals(item[1])){
-                    activeSection="Favoritos";renderCategories();
-                }else if("Adultos 18+".equals(item[1])){
-                    activeSection="Adultos 18+";showAdultAccessNotice();
-                }else selectSection(item[1]);
-            });
+            b.setOnClickListener(v->selectSection(item[1]));
             LinearLayout.LayoutParams lp=compact?new LinearLayout.LayoutParams(dp(145),dp(46)):new LinearLayout.LayoutParams(-1,dp(46));lp.setMargins(dp(2),dp(3),dp(2),dp(3));sidebar.addView(b,lp);
         }
-        Button importList=menuButton("＋  Agregar lista M3U",false);
-        importList.setOnClickListener(v->{Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.setType("*/*");pick.addCategory(Intent.CATEGORY_OPENABLE);pick.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"audio/x-mpegurl","application/vnd.apple.mpegurl","text/plain"});startActivityForResult(pick,4102);});
-        sidebar.addView(importList,compact?new LinearLayout.LayoutParams(dp(175),dp(48)):new LinearLayout.LayoutParams(-1,dp(48)));
         Button connect=menuButton("⚙  Proveedor",false);connect.setOnClickListener(v->providerDialog());
         sidebar.addView(connect,compact?new LinearLayout.LayoutParams(dp(145),dp(48)):new LinearLayout.LayoutParams(-1,dp(48)));
         if(compact){
@@ -144,7 +135,7 @@ public class MainActivity extends Activity {
         status.setBackground(panel(Color.rgb(11,29,49),Color.rgb(22,57,89),10));
         content.addView(status,new LinearLayout.LayoutParams(-1,-2));
 
-        TextView featured=text("FÚTBOL EN VIVO\nTus canales deportivos en un solo lugar",20);
+        TextView featured=text("FÚTBOL EN VIVO + MÚSICA\nPartidos, eventos, radios y conciertos",20);
         featured.setTypeface(null,1);featured.setTextColor(Color.WHITE);
         featured.setBackground(panel(Color.rgb(13,57,99),Color.rgb(37,130,205),14));
         featured.setPadding(dp(18),dp(14),dp(18),dp(14));
@@ -344,7 +335,7 @@ public class MainActivity extends Activity {
     // entrevistas o programas y no sustituyen una suscripción para señales premium en vivo.
     private void showEspnAccess(){
         channels.removeAllViews();
-        activeSection="Deportes";
+        activeSection="Fútbol";
         status.setText("Buscando señales ESPN en las fuentes cargadas…");
         List<Channel> espnChannels=new ArrayList<>();
         for(Channel c:allChannels){
@@ -480,9 +471,9 @@ public class MainActivity extends Activity {
         String value=(c.name+" "+c.category).toLowerCase(java.util.Locale.ROOT);
         if("Todos".equals(section))return true;
         if("Favoritos".equals(section))return favoriteUrls.contains(c.url);
-        if("Deportes".equals(section))return value.matches(".*(sport|deport|futbol|fútbol|football|espn|dsport|tnt|tyc|liga|champions|premier|brasil|argentina|libertadores|sudamericana|bein|fox).*");
-        if("Música en vivo".equals(section))return value.matches(".*(music|música|musica|concert|concierto|festival|radio|mtv|vevo).*");
-        if("Entretenimiento".equals(section))return value.matches(".*(entertain|entreten|cine|movie|película|pelicula|series|tv pública|tv publica).*");
+        if("Fútbol".equals(section))return value.matches(".*(sport|deport|futbol|fútbol|football|espn|dsport|tnt|tyc|liga|champions|premier|brasil|argentina|libertadores|sudamericana|bein|fox).*");
+        if("Música".equals(section))return value.matches(".*(music|música|musica|concert|concierto|festival|radio|mtv|vevo).*");
+        
         return false;
     }
     private String pinHash(String pin){
@@ -524,7 +515,7 @@ public class MainActivity extends Activity {
     }
     private void renderCategories(){
         categories.removeAllViews();channels.removeAllViews();
-        String[] sections={"Todos","Favoritos","Deportes","Música en vivo","Entretenimiento","Adultos 18+"};
+        String[] sections={"Fútbol","Música"};
         for(String section:sections){
             Button b=menuButton(section,section.equals(activeSection));b.setOnClickListener(v->{
                 activeSection=section;
@@ -533,7 +524,7 @@ public class MainActivity extends Activity {
             });
             categories.addView(b);
         }
-        if("Adultos 18+".equals(activeSection)){showAdultAccessNotice();return;}
+        
         java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
         for(Channel channel:allChannels)if(belongsToSection(channel,activeSection))names.add(channel.category);
         for(String name:names){
