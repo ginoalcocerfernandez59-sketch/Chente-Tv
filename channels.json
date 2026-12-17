@@ -1,92 +1,56 @@
 {
-  "app": "Chente IPTV",
-  "version": "1.3.3",
+  "app": "Chente TV",
+  "version": "2.0.0",
   "access": {
     "registration": false,
     "password": false,
     "subscriptionRequiredForPaidChannels": true
   },
-  "update": {
-    "mode": "remote-json",
-    "path": "channels.json"
-  },
-  "note": "La app no incluye señales premium ni adultas de terceros sin autorización. Los catálogos públicos pueden variar por país y disponibilidad. Los enlaces web de plataformas no se consideran streams directos.",
-  "channels": [
-    {
-      "name": "DeporTV Argentina",
-      "category": "Argentina",
-      "enabled": true,
-      "sources": [
-        {
-          "type": "official_external_link",
-          "url": "https://www.youtube.com/channel/UCSmh3DFxBwFurMttT60PQ1g/live"
-        }
-      ],
-      "status": "official_public_live_link",
-      "section": "football-live"
-    },
-    {
-      "name": "TV Pública Argentina",
-      "category": "Argentina",
-      "enabled": true,
-      "sources": [
-        {
-          "type": "official_external_link",
-          "url": "https://www.youtube.com/tvpublicaargentina/live"
-        }
-      ],
-      "status": "official_public_live_link",
-      "section": "football-live"
-    },
-    {
-      "name": "esLatino Radio",
-      "category": "Bolivia",
-      "enabled": true,
-      "sources": [
-        {
-          "type": "official_external_link",
-          "url": "https://eslatinoradio.com/"
-        }
-      ],
-      "status": "official_station_website",
-      "section": "music-live"
-    }
-  ],
   "sections": [
     {
-      "id": "football-live",
-      "name": "Fútbol en vivo",
-      "description": "Canales de fútbol y agenda de partidos de Bolivia, Argentina, Brasil y competiciones internacionales. Solo emisiones abiertas oficiales o proveedores autorizados.",
-      "sourcePolicy": "official_free_or_authorized_provider"
+      "id": "matches",
+      "name": "PARTIDOS",
+      "description": "Partidos en vivo y próximos encuentros de América del Norte, Centroamérica, Sudamérica y Europa."
     },
     {
-      "id": "music-live",
-      "name": "Música",
-      "description": "Radios musicales, conciertos y festivales en directo. Solo fuentes oficiales y autorizadas.",
-      "sourcePolicy": "official_free_or_authorized_provider"
+      "id": "channels",
+      "name": "CANALES",
+      "description": "Canales deportivos y de fútbol latinoamericanos, sudamericanos y europeos, únicamente con señales activas y autorizadas."
     }
   ],
-  "sportsCoverage": {
-    "priority": "Football in Bolivia, Argentina, Brazil and international competitions",
-    "disciplines": [
-      {
-        "id": "football",
-        "name": "Fútbol",
-        "events": [
-          "Copa Libertadores",
-          "Copa Sudamericana",
-          "Ligas sudamericanas",
-          "LaLiga",
-          "Premier League",
-          "Serie A",
-          "Bundesliga",
-          "Ligue 1",
-          "UEFA Champions League",
-          "UEFA Europa League",
-          "Copa América y eliminatorias"
-        ]
-      }
+  "footballCoverage": {
+    "americas": [
+      "Bolivia", "Argentina", "Brasil", "Chile", "Colombia",
+      "Ecuador", "Paraguay", "Perú", "Uruguay", "Norteamérica",
+      "Centroamérica", "Caribe"
     ],
-    "note": "Las competiciones son categorías objetivo, no una afirmación de que existan señales disponibles. Cada emisión debe contar con fuente oficial o proveedor con derechos."
-  }
+    "europe": [
+      "España - LaLiga", "Italia - Serie A", "Inglaterra - Premier League",
+      "UEFA Champions League", "UEFA Europa League"
+    ],
+    "southAmericanCompetitions": [
+      "Copa Libertadores", "Copa Sudamericana", "Ligas nacionales",
+      "Eliminatorias y torneos de selecciones"
+    ]
+  },
+  "channelSources": [
+    {
+      "name": "Catálogo público de deportes",
+      "url": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u",
+      "type": "public_playlist",
+      "authorization": "La disponibilidad y los derechos dependen de cada emisora."
+    },
+    {
+      "name": "Listas públicas por país",
+      "countries": ["bo", "ar", "br", "cl", "co", "ec", "py", "pe", "uy"],
+      "baseUrl": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/",
+      "type": "public_playlist",
+      "authorization": "Solo se muestran canales deportivos detectados en la lista."
+    }
+  ],
+  "premiumChannels": {
+    "examples": ["ESPN", "DSports", "TNT Sports", "TyC Sports"],
+    "policy": "No se habilitan enlaces premium sin acceso o autorización del titular de derechos."
+  },
+  "note": "Los torneos y países indican cobertura deseada, no garantizan que exista una señal disponible. La agenda y los canales dependen de las fuentes externas y de la región."
 }
