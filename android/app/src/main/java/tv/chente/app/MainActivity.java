@@ -313,6 +313,9 @@ public class MainActivity extends Activity {
         spanishChannels.setOnClickListener(v -> showChannelsByLanguage("es"));
         brazilChannels.setOnClickListener(v -> showChannelsByLanguage("pt"));
         content.addView(languageRow,new LinearLayout.LayoutParams(-1,dp(52)));
+        TextView languageNote=label("Catálogo filtrado por país de origen; el idioma de audio depende de cada señal.",11);
+        languageNote.setTextColor(Color.LTGRAY);
+        content.addView(languageNote);
         String[][] items = {
             {"ESPN","ESPN"}, {"ESPN 2","ESPN 2"},
             {"ESPN 3","ESPN 3"}, {"ESPN 4","ESPN 4"},
@@ -352,9 +355,10 @@ public class MainActivity extends Activity {
     }
 
     private void openFeaturedChannel(String query) {
-        // Primero buscar una fuente reproducible para este canal en las listas
-        // configuradas. Solo si no existe, ofrecer el servicio oficial externo.
+        // Al tocar un mosaico, buscar en el catálogo completo para no ocultar
+        // ESPN Brasil si el usuario venía de la vista en español (o viceversa).
         featuredTarget=query;
+        selectedLanguage=query.toLowerCase(Locale.ROOT).contains("brasil") ? "pt" : "all";
         selectedCountry=null;
         loadChannels();
     }
@@ -444,7 +448,7 @@ public class MainActivity extends Activity {
             List<Channel> unique=new ArrayList<>();
             for(Channel c:loaded) {
                 boolean languageOk="all".equals(selectedLanguage)
-                    || ("es".equals(selectedLanguage) && !"Brasil".equals(c.country))
+                    || ("es".equals(selectedLanguage) && !"Brasil".equals(c.country) && !"Deportes internacionales".equals(c.country))
                     || ("pt".equals(selectedLanguage) && "Brasil".equals(c.country));
                 if(languageOk && seen.add(c.url)) unique.add(c);
             }
