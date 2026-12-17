@@ -26,8 +26,17 @@ Sin esos cuatro secretos, el flujo produce únicamente un APK debug de prueba y 
 ## Publicación web
 Configura **Settings → Pages → Build and deployment → GitHub Actions**. El flujo `.github/workflows/pages.yml` publica la web desde la rama `main`.
 
+## Catálogo público alternativo incorporado
+La app Android ahora carga automáticamente cuatro listas M3U públicas al abrirse, sin exigir credenciales:
+- Bolivia: https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bo.m3u
+- Argentina: https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ar.m3u
+- Deportes abiertos: https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u
+- Música: https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/music.m3u
+
+También se agregó el botón **Canales gratuitos** para volver a cargar el catálogo. Se conserva la opción de conectar un proveedor Xtream autorizado. Las listas son un catálogo externo de emisiones públicas; una comprobación del agregador no garantiza reproducción en Bolivia, y cada emisora puede limitar o retirar su señal. No se habilitan señales premium ni se afirma que ESPN, DSports, TNT Sports o TyC estén disponibles gratuitamente.
+
 ## Pendiente antes de anunciarla como final
-1. Incorporar fuentes autorizadas para cada canal y para música/conciertos.
-2. Probar cada reproductor y la navegación con control remoto en dispositivos reales.
+1. Esperar y revisar el resultado de compilación del APK con este cambio.
+2. Probar los canales y la navegación con control remoto en una TV Box real; las listas no garantizan disponibilidad regional.
 3. Configurar la firma de lanzamiento y comprobar el APK firmado.
-4. Implementar backend y verificación de edad si se decide habilitar 18+.
+4. Obtener fuentes/licencias directas para cualquier canal premium y música/conciertos que no estén en las listas públicas.
