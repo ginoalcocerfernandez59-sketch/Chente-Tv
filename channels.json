@@ -40,8 +40,8 @@
   "sections": [
     {
       "id": "sports",
-      "name": "Fútbol y deportes",
-      "description": "Premier League, fútbol argentino y brasileño, Champions League, Libertadores y deportes. Solo señales abiertas oficiales o acceso de proveedor autorizado.",
+      "name": "Fútbol en vivo",
+      "description": "Prioridad Sudamérica: Libertadores, Sudamericana, ligas nacionales y selecciones. Cobertura europea: España, Italia, Inglaterra, Alemania, Francia, Champions y Europa League. Solo señales abiertas oficiales o proveedor autorizado.",
       "sourcePolicy": "official_free_or_authorized_provider"
     },
     {
@@ -49,19 +49,31 @@
       "name": "Música en vivo",
       "description": "Canales musicales, conciertos y festivales en directo. Solo fuentes oficiales y autorizadas.",
       "sourcePolicy": "official_free_or_authorized_provider"
-    },
-    {
-      "id": "entertainment",
-      "name": "Entretenimiento",
-      "description": "Televisión general, cultura y programación pública.",
-      "sourcePolicy": "official_free_or_authorized_provider"
-    },
-    {
-      "id": "adult-18",
-      "name": "Adultos 18+",
-      "description": "Sección separada con PIN parental. Sin señales precargadas; solo contenido legal y autorizado.",
-      "sourcePolicy": "legal_authorized_only",
-      "parentalPinRequired": true
     }
-  ]
+  ],
+  "footballCoverage": {
+    "priority": "South America",
+    "southAmerica": [
+      "Copa Libertadores",
+      "Copa Sudamericana",
+      "Ligas de Argentina",
+      "Liga de Brasil",
+      "Liga de Bolivia",
+      "Liga de Perú",
+      "Liga de Colombia",
+      "Liga de México",
+      "Ligas de Uruguay y Chile",
+      "Copa América y eliminatorias"
+    ],
+    "europe": [
+      "LaLiga (España)",
+      "Serie A (Italia)",
+      "Premier League (Inglaterra)",
+      "Bundesliga (Alemania)",
+      "Ligue 1 (Francia)",
+      "UEFA Champions League",
+      "UEFA Europa League"
+    ],
+    "note": "Estos son objetivos de cobertura y organización del catálogo, no una afirmación de que todas las competiciones estén transmitiéndose actualmente. Cada señal necesita una fuente oficial o un proveedor con derechos."
+  }
 }
