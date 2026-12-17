@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
     // emisiones que los propios broadcasters ofrecen gratuitamente; la disponibilidad
     // geográfica y los derechos de cada señal siguen dependiendo del emisor.
     private void loadPublicCatalog(){
-        status.setText("Cargando canales públicos de Bolivia, Argentina, deportes y música…");
+        status.setText("Cargando canales públicos de Bolivia, Argentina y deportes…");
         io.execute(()->{
             List<Channel> loaded=new ArrayList<>();
             String[][] sources={
