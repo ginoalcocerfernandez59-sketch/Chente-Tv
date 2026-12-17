@@ -12,6 +12,10 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
     private data class Channel(val name: String, val detail: String, val url: String, val direct: Boolean = false)
@@ -24,21 +28,22 @@ class MainActivity : AppCompatActivity() {
     private lateinit var musicButton: Button
     private var currentSection = "Fútbol en vivo"
 
-    // Solo se muestran emisores y páginas oficiales. Los enlaces web no se anuncian
-    // como streams directos; los canales premium requieren un proveedor autorizado.
-    private val sports = listOf(
+    // Catálogo de respaldo: enlaces oficiales, nunca señales premium no autorizadas.
+    private var sports = listOf(
         Channel("DeporTV Argentina", "Emisión oficial · abrir señal del canal", "https://www.youtube.com/channel/UCSmh3DFxBwFurMttT60PQ1g/live"),
         Channel("TV Pública Argentina", "Canal público · emisión oficial", "https://www.youtube.com/tvpublicaargentina/live")
     )
-    private val music = listOf(
+    private var music = listOf(
         Channel("esLatino Radio", "Radio musical oficial · sitio de la emisora", "https://eslatinoradio.com/")
     )
+    private val catalogUrl = "https://raw.githubusercontent.com/ginoalcocerfernandez59-sketch/Chente-Tv/main/channels.json"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         buildInterface()
         initializePlayer()
         showSection("Fútbol en vivo")
+        refreshRemoteCatalog()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -59,10 +64,7 @@ class MainActivity : AppCompatActivity() {
             contentDescription = "Chente IPTV"
         }, LinearLayout.LayoutParams(-1, dp(54)))
 
-        val tabs = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
+        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         footballButton = makeTabButton("⚽  FÚTBOL EN VIVO") { showSection("Fútbol en vivo") }
         musicButton = makeTabButton("♫  MÚSICA") { showSection("Música") }
         tabs.addView(footballButton, LinearLayout.LayoutParams(0, dp(56), 1f).apply { marginEnd = dp(6) })
@@ -78,7 +80,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(playerView, LinearLayout.LayoutParams(-1, dp(220)))
 
         status = TextView(this).apply {
-            text = "Selecciona una emisión oficial del catálogo."
+            text = "Cargando catálogo oficial…"
             textSize = 14f
             setTextColor(0xFFB9D2E8.toInt())
             gravity = Gravity.CENTER_VERTICAL
@@ -133,10 +135,64 @@ class MainActivity : AppCompatActivity() {
         )
         emptyState.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         emptyState.text = if (section == "Música")
-            "No hay una señal de audio directa verificada en este momento. Puedes visitar la web oficial de la emisora."
+            "No hay una señal de audio directa verificada. Puedes visitar la web oficial de la emisora."
         else "No hay emisiones disponibles en este momento."
         channelList.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
         status.text = if (items.isEmpty()) "Catálogo de $section" else "${items.size} fuente(s) oficial(es) · $section"
+    }
+
+    // Actualiza el catálogo desde el JSON público del proyecto. Si no hay conexión,
+    // conserva las fuentes de respaldo ya incluidas en la aplicación.
+    private fun refreshRemoteCatalog() {
+        thread(name = "chente-catalog") {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = (URL(catalogUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 8000
+                    readTimeout = 8000
+                    requestMethod = "GET"
+                    setRequestProperty("Accept", "application/json")
+                }
+                if (connection.responseCode !in 200..299) error("HTTP ${connection.responseCode}")
+                val jsonText = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val array = JSONObject(jsonText).optJSONArray("channels") ?: error("Catálogo sin canales")
+                val newSports = mutableListOf<Channel>()
+                val newMusic = mutableListOf<Channel>()
+                for (i in 0 until array.length()) {
+                    val item = array.optJSONObject(i) ?: continue
+                    if (!item.optBoolean("enabled", true)) continue
+                    val sources = item.optJSONArray("sources") ?: continue
+                    val source = sources.optJSONObject(0) ?: continue
+                    val url = source.optString("url", "")
+                    if (!url.startsWith("https://")) continue
+                    val type = source.optString("type", "")
+                    val direct = type == "authorized_hls" || type == "authorized_direct_stream"
+                    val name = item.optString("name", "Emisión oficial")
+                    val category = item.optString("section", item.optString("sectionId", "")).lowercase()
+                    val isMusic = category.contains("music") || category.contains("música") ||
+                        name.contains("radio", ignoreCase = true) ||
+                        name.contains("music", ignoreCase = true) ||
+                        name.contains("música", ignoreCase = true) ||
+                        name.contains("concierto", ignoreCase = true)
+                    val detail = if (direct) "Señal directa autorizada" else "Enlace oficial · abrir emisor"
+                    val channel = Channel(name, detail, url, direct)
+                    if (isMusic) newMusic.add(channel) else newSports.add(channel)
+                }
+                runOnUiThread {
+                    if (newSports.isNotEmpty()) sports = newSports
+                    if (newMusic.isNotEmpty()) music = newMusic
+                    showSection(currentSection)
+                    status.text = "Catálogo actualizado · ${sports.size + music.size} fuente(s) oficial(es)"
+                }
+            } catch (_: Exception) {
+                runOnUiThread {
+                    status.text = "Catálogo local disponible · no se pudo actualizar ahora"
+                    showSection(currentSection)
+                }
+            } finally {
+                connection?.disconnect()
+            }
+        }
     }
 
     private fun initializePlayer() {
@@ -168,8 +224,7 @@ class MainActivity : AppCompatActivity() {
             }
             return
         }
-        // Los enlaces oficiales de YouTube/web se abren en la aplicación o navegador
-        // correspondiente; no se hacen pasar por streams HLS reproducibles internamente.
+        // Sitios oficiales externos no se presentan como streams directos internos.
         runCatching {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(channel.url)))
             status.text = "Abriendo fuente oficial: ${channel.name}"
