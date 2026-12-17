@@ -47,9 +47,9 @@
     },
     {
       "name": "Música",
-      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/categories/music.m3u",
+      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/radio/all.m3u",
       "type": "public_playlist",
-      "filter": "Para evitar peso adicional, cargar únicamente al abrir Música."
+      "filter": "Cargar únicamente al abrir Música; mostrar las emisoras de radio disponibles."
     }
   ],
   "premiumChannels": {
