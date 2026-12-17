@@ -17,8 +17,7 @@
 <button class="section" data-section="music">🎵 Música</button>
 </nav>
 <div id="sportsFilters" class="filters" aria-label="Competiciones de fútbol">
-<button class="filter active" data-filter="all">Todas las señales</button>
-<button class="filter" data-filter="football">⚽ Fútbol</button>
+<button class="filter active" data-filter="football">⚽ Fútbol</button>
 </div>
 <div class="tools">
 <input id="search" type="search" placeholder="Buscar canal…" aria-label="Buscar canal">
@@ -37,7 +36,7 @@
 <script>
 const urls={sports:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u",music:"https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/music.m3u"};
 const keywords={football:["football","soccer","futbol","fútbol","liga","libertadores","sudamericana","champions","premier","laliga","serie a","bundesliga","ligue 1","tyc","tnt sports","dsports","copa"]}
-const $=id=>document.getElementById(id);let section="sports",filter="all",items=[],hls=null,loadToken=0,playbackTimer=null,playbackId=0,view="all";
+const $=id=>document.getElementById(id);let section="sports",filter="football",items=[],hls=null,loadToken=0,playbackTimer=null,playbackId=0,view="all";
 const favorites=new Set(JSON.parse(localStorage.getItem("chente-favorites")||"[]"));
 function parse(text){const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);let meta="",out=[];for(const raw of lines){const line=raw.trim();if(!line)continue;if(line.startsWith("#EXTINF")){meta=line;continue}if(line.startsWith("#"))continue;try{const u=new URL(line);if(!["http:","https:"].includes(u.protocol))continue;const name=meta.split(",").slice(1).join(",").trim()||"Canal "+(out.length+1);out.push({name,url:u.href})}catch{}meta=""}return out}
 function visibleItems(){const q=$("search").value.trim().toLocaleLowerCase();return items.filter(ch=>{const n=ch.name.toLocaleLowerCase();const matchFilter=section!=="sports"||filter==="all"||keywords[filter]?.some(k=>n.includes(k));return matchFilter&&(view!=="favorites"||favorites.has(ch.url))&&(!q||n.includes(q))})}
@@ -47,7 +46,7 @@ function stopTimer(){if(playbackTimer){clearTimeout(playbackTimer);playbackTimer
 function startPlayback(ch){playbackId++;const id=playbackId;stopTimer();if(hls){hls.destroy();hls=null}const v=$("video");v.pause();v.removeAttribute("src");v.load();$("now").textContent=ch.name;$("status").textContent="Conectando: "+ch.name;playbackTimer=setTimeout(()=>{if(id===playbackId)$("status").textContent="La señal no inició a tiempo. Prueba más tarde."},20000);if(/\.m3u8($|\?)/i.test(ch.url)&&!v.canPlayType("application/vnd.apple.mpegurl")&&window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true});hls.loadSource(ch.url);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal&&id===playbackId){stopTimer();$("status").textContent="La fuente de esta señal no respondió."}})}else v.src=ch.url;v.play().catch(()=>{if(id===playbackId){stopTimer();$("status").textContent="El navegador o la fuente no permitió iniciar la reproducción."}})}
 $("video").addEventListener("playing",()=>{stopTimer();$("status").textContent="EN VIVO · "+$("now").textContent});
 $("video").addEventListener("error",()=>{stopTimer();$("status").textContent="No se pudo reproducir esta señal. Puede estar fuera de línea o restringida."});
-document.querySelectorAll(".section").forEach(b=>b.onclick=()=>{section=b.dataset.section;document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x===b));$("sportsFilters").hidden=section!=="sports";filter="all";document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter==="all"));view="all";loadSection()});
+document.querySelectorAll(".section").forEach(b=>b.onclick=()=>{section=b.dataset.section;document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x===b));$("sportsFilters").hidden=section!=="sports";filter="football";document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter==="football"));view="all";loadSection()});
 document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));view="all";render()});
 $("search").oninput=()=>render();$("favorites").onclick=()=>{view="favorites";render()};$("allChannels").onclick=()=>{view="all";render()};$("reload").onclick=loadSection;
 loadSection();
