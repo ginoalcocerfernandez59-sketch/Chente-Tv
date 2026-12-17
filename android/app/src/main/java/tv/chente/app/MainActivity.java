@@ -140,6 +140,23 @@ public class MainActivity extends Activity {
         status.setBackground(panel(Color.rgb(11,29,49),Color.rgb(22,57,89),10));
         content.addView(status,new LinearLayout.LayoutParams(-1,-2));
 
+        LinearLayout quickActions=new LinearLayout(this);
+        quickActions.setOrientation(LinearLayout.HORIZONTAL);
+        Button quickImport=button("＋  Cargar lista M3U");
+        quickImport.setTextSize(13);
+        quickImport.setOnClickListener(v->{
+            Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            pick.setType("*/*");pick.addCategory(Intent.CATEGORY_OPENABLE);
+            pick.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"audio/x-mpegurl","application/vnd.apple.mpegurl","text/plain"});
+            startActivityForResult(pick,4102);
+        });
+        Button quickProvider=button("⚙  Mi proveedor");
+        quickProvider.setTextSize(13);
+        quickProvider.setOnClickListener(v->providerDialog());
+        quickActions.addView(quickImport,new LinearLayout.LayoutParams(0,dp(48),1));
+        quickActions.addView(quickProvider,new LinearLayout.LayoutParams(0,dp(48),1));
+        content.addView(quickActions,new LinearLayout.LayoutParams(-1,-2));
+
         TextView featured=text("FÚTBOL EN VIVO\nTus canales deportivos en un solo lugar",20);
         featured.setTypeface(null,1);featured.setTextColor(Color.WHITE);
         featured.setBackground(panel(Color.rgb(13,57,99),Color.rgb(37,130,205),14));
