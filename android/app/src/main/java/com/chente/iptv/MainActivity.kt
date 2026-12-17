@@ -25,9 +25,12 @@ class MainActivity : AppCompatActivity() {
     // Catálogo inicial limitado a una emisión pública oficial. No se incluyen listas
     // de terceros ni señales de pago sin autorización verificable.
     private val sports = listOf(
-        Channel("DeporTV Argentina", "Señal oficial · emisión en directo", "https://www.youtube.com/channel/UCSmh3DFxBwFurMttT60PQ1g/live")
+        Channel("DeporTV Argentina", "Señal oficial · emisión en directo", "https://www.youtube.com/channel/UCSmh3DFxBwFurMttT60PQ1g/live"),
+        Channel("TV Pública Argentina", "Canal público · emisión oficial", "https://www.youtube.com/tvpublicaargentina/live")
     )
-    private val music = emptyList<Channel>()
+    private val music = listOf(
+        Channel("esLatino Radio · Bolivia", "Radio musical oficial · La Paz y Cochabamba", "https://eslatinoradio.com/")
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,7 +110,7 @@ class MainActivity : AppCompatActivity() {
         channelList.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, items.map { "▶  ${it.name}\n     ${it.detail}" })
         emptyState.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         emptyState.text = if (section == "Música")
-            "Estamos incorporando radios, conciertos y festivales con emisión oficial autorizada."
+            "Abre la radio oficial para escuchar su emisión en vivo. Pronto se añadirán más radios y conciertos autorizados."
         else "No hay emisiones disponibles en este momento."
         channelList.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
         status.text = if (items.isEmpty()) "Catálogo de $section" else "${items.size} emisión disponible · $section"
