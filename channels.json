@@ -1,5 +1,5 @@
 {
-  "app": "Chente TV",
+  "app": "Chente IPTV",
   "version": "2.0.0",
   "access": {
     "registration": false,
@@ -20,16 +20,30 @@
   ],
   "footballCoverage": {
     "americas": [
-      "Bolivia", "Argentina", "Brasil", "Chile", "Colombia",
-      "Ecuador", "Paraguay", "Perú", "Uruguay", "Norteamérica",
-      "Centroamérica", "Caribe"
+      "Bolivia",
+      "Argentina",
+      "Brasil",
+      "Chile",
+      "Colombia",
+      "Ecuador",
+      "Paraguay",
+      "Perú",
+      "Uruguay",
+      "Norteamérica",
+      "Centroamérica",
+      "Caribe"
     ],
     "europe": [
-      "España - LaLiga", "Italia - Serie A", "Inglaterra - Premier League",
-      "UEFA Champions League", "UEFA Europa League"
+      "España - LaLiga",
+      "Italia - Serie A",
+      "Inglaterra - Premier League",
+      "UEFA Champions League",
+      "UEFA Europa League"
     ],
     "southAmericanCompetitions": [
-      "Copa Libertadores", "Copa Sudamericana", "Ligas nacionales",
+      "Copa Libertadores",
+      "Copa Sudamericana",
+      "Ligas nacionales",
       "Eliminatorias y torneos de selecciones"
     ]
   },
@@ -42,14 +56,29 @@
     },
     {
       "name": "Listas públicas por país",
-      "countries": ["bo", "ar", "br", "cl", "co", "ec", "py", "pe", "uy"],
+      "countries": [
+        "bo",
+        "ar",
+        "br",
+        "cl",
+        "co",
+        "ec",
+        "py",
+        "pe",
+        "uy"
+      ],
       "baseUrl": "https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/",
       "type": "public_playlist",
       "authorization": "Solo se muestran canales deportivos detectados en la lista."
     }
   ],
   "premiumChannels": {
-    "examples": ["ESPN", "DSports", "TNT Sports", "TyC Sports"],
+    "examples": [
+      "ESPN",
+      "DSports",
+      "TNT Sports",
+      "TyC Sports"
+    ],
     "policy": "No se habilitan enlaces premium sin acceso o autorización del titular de derechos."
   },
   "note": "Los torneos y países indican cobertura deseada, no garantizan que exista una señal disponible. La agenda y los canales dependen de las fuentes externas y de la región."
