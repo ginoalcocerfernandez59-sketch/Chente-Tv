@@ -22,10 +22,10 @@ El flujo de trabajo `.github/workflows/pages.yml` valida los archivos básicos y
 ## Importante antes de usar con público
 - El catálogo son nombres de categorías, no señales activas. No hay enlaces de canales incluidos ni se garantiza que esos canales estén disponibles.
 - Configura únicamente URLs de streaming que tengas autorización para distribuir. El titular de cada señal puede bloquear enlaces externos; respeta sus licencias y condiciones.
-- El PIN 1234 de la sección 18+ es demostrativo y está escrito en el código del navegador. No es una barrera de seguridad ni verifica la edad. Antes de habilitar contenido adulto se requiere autenticación y verificación de edad del lado del servidor, además de controles legales aplicables.
+- La sección 18+ permanece deshabilitada. No se publica un PIN fijo dentro de la app porque cualquiera podría conocerlo; para habilitarla se necesita autenticación y verificación de edad del lado del servidor, además de controles legales aplicables.
 - El almacenamiento sin conexión conserva solo los archivos de la interfaz; no descarga ni permite ver canales sin internet.
 - La reproducción HLS depende de compatibilidad del navegador, CORS, formato, códec y estabilidad del proveedor. Se debe probar en los modelos reales de TV Box y celulares.
-- Esta versión es una PWA web. Todavía no es un APK nativo Android TV ni un paquete listo para Downloader.
+- Esta versión es una PWA web. El repositorio incluye un contenedor Android WebView, pero el APK debe compilarse y probarse en dispositivos reales antes de considerarlo listo para Downloader.
 
 ## Pruebas pendientes
 - Publicar con GitHub Pages y confirmar que el flujo de despliegue termine correctamente.
