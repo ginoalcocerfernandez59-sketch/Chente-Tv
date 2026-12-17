@@ -32,17 +32,22 @@ jobs:
           if-no-files-found: error
       - name: Build signed release APK when signing secrets are configured
         id: release
-        if: ${{ env.CHENTE_KEYSTORE_BASE64 != '' && env.CHENTE_KEYSTORE_PASSWORD != '' && env.CHENTE_KEY_ALIAS != '' && env.CHENTE_KEY_PASSWORD != '' }}
+        if: always()
         env:
           CHENTE_KEYSTORE_BASE64: ${{ secrets.CHENTE_KEYSTORE_BASE64 }}
           CHENTE_KEYSTORE_PASSWORD: ${{ secrets.CHENTE_KEYSTORE_PASSWORD }}
           CHENTE_KEY_ALIAS: ${{ secrets.CHENTE_KEY_ALIAS }}
           CHENTE_KEY_PASSWORD: ${{ secrets.CHENTE_KEY_PASSWORD }}
         run: |
+          if [ -z "$CHENTE_KEYSTORE_BASE64" ] || [ -z "$CHENTE_KEYSTORE_PASSWORD" ] || [ -z "$CHENTE_KEY_ALIAS" ] || [ -z "$CHENTE_KEY_PASSWORD" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets are not configured; skipping signed APK."
+            exit 0
+          fi
           echo "$CHENTE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/chente-release.jks"
           echo "enabled=true" >> "$GITHUB_OUTPUT"
           cd android
-          CHENTE_KEYSTORE_FILE="$RUNNER_TEMP/chente-release.jks" gradle --no-daemon assembleRelease
+          CHENTE_KEYSTORE_FILE="$RUNNER_TEMP/chente-release.jks" CHENTE_KEYSTORE_PASSWORD="$CHENTE_KEYSTORE_PASSWORD" CHENTE_KEY_ALIAS="$CHENTE_KEY_ALIAS" CHENTE_KEY_PASSWORD="$CHENTE_KEY_PASSWORD" gradle --no-daemon assembleRelease
       - name: Upload signed release APK
         if: steps.release.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
@@ -50,7 +55,6 @@ jobs:
           name: chente-iptv-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-      # Emulator startup is unreliable on some hosted runners; keep this diagnostic test best-effort.
       - name: Run Android UI tests on emulator (best effort)
         continue-on-error: true
         timeout-minutes: 15
