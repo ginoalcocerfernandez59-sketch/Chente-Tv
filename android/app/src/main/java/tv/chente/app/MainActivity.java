@@ -126,8 +126,8 @@ public class MainActivity extends Activity {
         nav.setPadding(dp(3),dp(4),dp(3),dp(4));
         if(wide) body.addView(nav,new LinearLayout.LayoutParams(dp(174),-1));
         else root.addView(nav,2,new LinearLayout.LayoutParams(-1,dp(58)));
-        Button home=button("⌂  Inicio"), football=button("⚽  Fútbol en vivo"), music=button("♫  Música");
-        Button[] navButtons={home,football,music};
+        Button home=button("⌂  Inicio"), football=button("⚽  Fútbol en vivo");
+        Button[] navButtons={home,football};
         for(Button b:navButtons) {
             b.setTextSize(15); b.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
             b.setBackground(surface(Color.rgb(20,5,7),red));
@@ -136,8 +136,6 @@ public class MainActivity extends Activity {
         }
         home.setOnClickListener(v -> showMatches());
         football.setOnClickListener(v -> showMatches());
-        music.setOnClickListener(v -> showMusic());
-        
         LinearLayout center=new LinearLayout(this); center.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams centerLp=new LinearLayout.LayoutParams(0,-1,1);
         centerLp.setMargins(dp(5),0,dp(5),0); body.addView(center,centerLp);
@@ -281,42 +279,6 @@ public class MainActivity extends Activity {
         });
     }
 
-
-    // Sección Música: accesos a emisiones y conciertos publicados por sus canales oficiales.
-    private void showMusic() {
-        screen="MUSICA";
-        featuredTarget=null;
-        content.removeAllViews();
-        status.setText("Radios y conciertos en directo · fuentes oficiales");
-        TextView heading=label("♫  MÚSICA Y RADIOS EN VIVO",20);
-        heading.setTypeface(null,1); heading.setTextColor(Color.rgb(255,45,45));
-        content.addView(heading);
-        content.addView(label("RADIOS DE BOLIVIA",15));
-        addMusicLink("RADIO FIDES · RADIOS EN VIVO","https://www.radiofides.com/");
-        addMusicLink("RADIO PANAMERICANA · SEÑAL EN VIVO","https://www.panamericana.bo/");
-        addMusicLink("RADIO SAN GABRIEL · EN VIVO","https://www.radiosangabriel.org.bo/");
-        addMusicLink("RADIO PATRIA NUEVA","https://www.redpatrianueva.bo/");
-        content.addView(label("CONCIERTOS EN VIVO",15));
-        addMusicLink("BUSCAR CONCIERTOS EN DIRECTO","https://www.youtube.com/results?search_query=conciertos+en+vivo+canal+oficial");
-        content.addView(label("Las emisiones se abren desde las páginas o canales oficiales. La disponibilidad depende de cada emisora y de la conexión a internet.",13));
-    }
-
-    private void addMusicLink(String title, String url) {
-        Button item=button("▶  "+title);
-        item.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
-        item.setTextSize(14);
-        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(56));
-        lp.setMargins(0,dp(5),0,dp(5));
-        content.addView(item,lp);
-        item.setOnClickListener(v -> {
-            try {
-                android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_VIEW,Uri.parse(url));
-                startActivity(intent);
-            } catch(Exception e) {
-                status.setText("No se pudo abrir el sitio. Comprueba tu conexión.");
-            }
-        });
-    }
 
     private void renderAgenda(List<String[]> games) {
         if(agendaContent==null) return;
