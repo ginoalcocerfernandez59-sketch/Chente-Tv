@@ -11,6 +11,10 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    env:
+      CHENTE_KEYSTORE_PASSWORD: ${{ secrets.CHENTE_KEYSTORE_PASSWORD }}
+      CHENTE_KEY_ALIAS: ${{ secrets.CHENTE_KEY_ALIAS }}
+      CHENTE_KEY_PASSWORD: ${{ secrets.CHENTE_KEY_PASSWORD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,11 +37,31 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
+      - name: Decode release keystore
+        if: ${{ secrets.CHENTE_KEYSTORE_BASE64 != '' }}
+        env:
+          CHENTE_KEYSTORE_BASE64: ${{ secrets.CHENTE_KEYSTORE_BASE64 }}
+        run: |
+          echo "$CHENTE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/chente-release.jks"
+          echo "CHENTE_KEYSTORE_FILE=$RUNNER_TEMP/chente-release.jks" >> "$GITHUB_ENV"
+      - name: Build signed release APK
+        if: ${{ secrets.CHENTE_KEYSTORE_BASE64 != '' && secrets.CHENTE_KEYSTORE_PASSWORD != '' && secrets.CHENTE_KEY_ALIAS != '' && secrets.CHENTE_KEY_PASSWORD != '' }}
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+      - name: Build debug APK (until signing is configured)
+        if: ${{ secrets.CHENTE_KEYSTORE_BASE64 == '' || secrets.CHENTE_KEYSTORE_PASSWORD == '' || secrets.CHENTE_KEY_ALIAS == '' || secrets.CHENTE_KEY_PASSWORD == '' }}
         working-directory: android
         run: gradle --no-daemon assembleDebug
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk ChenteTV.apk
+      - name: Prepare APK and release status
+        id: package
+        run: |
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk ChenteTV.apk
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk ChenteTV.apk
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -49,8 +73,8 @@ jobs:
         with:
           tag_name: chente-tv-apk
           name: Chente TV Android APK
-          body: "Versión de prueba Android para celulares y TV Box. Compilación debug."
-          prerelease: true
+          body: ${{ steps.package.outputs.signed == 'true' && 'APK Android firmado de lanzamiento.' || 'APK de prueba Android. Aún no está firmado para lanzamiento; configura los secretos de firma para generar la versión oficial.' }}
+          prerelease: ${{ steps.package.outputs.signed != 'true' }}
           make_latest: false
           files: ChenteTV.apk
           overwrite_files: true
