@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
         LinearLayout sidebar=new LinearLayout(this);sidebar.setOrientation(compact?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
         sidebar.setPadding(dp(5),dp(12),dp(7),dp(8));
         sidebar.setBackground(panel(Color.rgb(8,23,42),Color.rgb(20,53,83),14));
-        String[][] nav={{"⌂  Inicio","Todos"},{"▣  TV en Vivo","Todos"},{"⚽  Deportes","Deportes"},{"♫  Música","Música en vivo"},{"▤  Entretenimiento","Entretenimiento"},{"🔒  Adultos 18+","Adultos 18+"}};
+        String[][] nav={{"⌂  Inicio","Todos"},{"▣  TV en Vivo","Todos"},{"★  Favoritos","Favoritos"},{"⚽  Deportes","Deportes"},{"♫  Música","Música en vivo"},{"▤  Entretenimiento","Entretenimiento"},{"🔒  Adultos 18+","Adultos 18+"}};
         for(String[] item:nav){
             Button b=menuButton(item[0],item[1].equals(activeSection));
             b.setOnClickListener(v->{
@@ -261,6 +261,7 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode,resultCode,data);
         if(requestCode==4102 && resultCode==RESULT_OK && data!=null && data.getData()!=null){
             Uri uri=data.getData();
+            try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}
             status.setText("Importando lista M3U…");
             io.execute(()->{
                 List<Channel> imported=new ArrayList<>();
@@ -293,19 +294,30 @@ public class MainActivity extends Activity {
         }catch(Exception e){return false;}
     }
 
-    private void parseM3u(String playlist,String category,List<Channel> target){
+    private String m3uAttribute(String line,String key){
+        java.util.regex.Matcher m=java.util.regex.Pattern
+          .compile("(?:^|\\s)"+java.util.regex.Pattern.quote(key)+"\\s*=\\s*\"([^\"]*)\"|(?:^|\\s)"+java.util.regex.Pattern.quote(key)+"\\s*=\\s*([^\\s,]*)",java.util.regex.Pattern.CASE_INSENSITIVE)
+          .matcher(line);
+        if(!m.find())return "";
+        return m.group(1)!=null?m.group(1):m.group(2);
+    }
+
+    private void parseM3u(String playlist,String fallbackCategory,List<Channel> target){
         String[] lines=playlist.replace("\uFEFF","").split("\\r?\\n");
-        String name=null;
+        String name=null,category=fallbackCategory;
         for(String raw:lines){
             String line=raw.trim();
             if(line.isEmpty())continue;
             if(line.startsWith("#EXTINF")){
                 int comma=line.indexOf(',');
-                name=comma>=0?line.substring(comma+1).trim():"Canal";
+                name=comma>=0?line.substring(comma+1).trim():m3uAttribute(line,"tvg-name");
+                if(name.isEmpty())name=m3uAttribute(line,"tvg-name");
                 if(name.isEmpty())name="Canal";
+                String group=m3uAttribute(line,"group-title");
+                category=group.isEmpty()?fallbackCategory:group;
             }else if(!line.startsWith("#") && name!=null){
                 if(isPlayableCandidate(line))target.add(new Channel(name,category,line));
-                name=null;
+                name=null;category=fallbackCategory;
             }
         }
     }
