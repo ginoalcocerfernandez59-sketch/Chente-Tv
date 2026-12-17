@@ -22,7 +22,8 @@
           "url": "https://www.youtube.com/channel/UCSmh3DFxBwFurMttT60PQ1g/live"
         }
       ],
-      "status": "official_public_live_link"
+      "status": "official_public_live_link",
+      "section": "football-live"
     },
     {
       "name": "TV Pública Argentina",
@@ -34,7 +35,8 @@
           "url": "https://www.youtube.com/tvpublicaargentina/live"
         }
       ],
-      "status": "official_public_live_link"
+      "status": "official_public_live_link",
+      "section": "football-live"
     },
     {
       "name": "esLatino Radio",
@@ -46,7 +48,8 @@
           "url": "https://eslatinoradio.com/"
         }
       ],
-      "status": "official_station_website"
+      "status": "official_station_website",
+      "section": "music-live"
     }
   ],
   "sections": [
