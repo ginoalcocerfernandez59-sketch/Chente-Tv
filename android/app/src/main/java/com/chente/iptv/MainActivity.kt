@@ -1,8 +1,10 @@
 package com.chente.iptv
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.media3.common.MediaItem
@@ -12,75 +14,103 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 
 class MainActivity : AppCompatActivity() {
+    private data class Channel(val name: String, val detail: String, val url: String, val direct: Boolean = false)
     private var player: ExoPlayer? = null
     private lateinit var playerView: PlayerView
-    private lateinit var urlInput: EditText
     private lateinit var status: TextView
-    private lateinit var playlistInput: EditText
-    private lateinit var channelSpinner: Spinner
-    private val channels = mutableListOf<Pair<String, String>>()
+    private lateinit var channelList: ListView
+    private lateinit var emptyState: TextView
+    private var currentSection = "Deportes"
+
+    // Catálogo inicial limitado a una emisión pública oficial. No se incluyen listas
+    // de terceros ni señales de pago sin autorización verificable.
+    private val sports = listOf(
+        Channel("DeporTV Argentina", "Señal oficial · emisión en directo", "https://www.youtube.com/channel/UCSmh3DFxBwFurMttT60PQ1g/live")
+    )
+    private val music = emptyList<Channel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         buildInterface()
         initializePlayer()
+        showSection("Deportes")
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun buildInterface() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 16, 20, 12)
+            setPadding(dp(16), dp(12), dp(16), dp(12))
             setBackgroundColor(0xFF101820.toInt())
         }
         root.addView(TextView(this).apply {
-            text = "CHENTE IPTV"; textSize = 25f
-            setTextColor(0xFFFFFFFF.toInt()); gravity = Gravity.CENTER_VERTICAL
-        }, LinearLayout.LayoutParams(-1, 54))
+            text = "CHENTE IPTV"
+            textSize = 25f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(0xFFFFFFFF.toInt())
+            gravity = Gravity.CENTER_VERTICAL
+        }, LinearLayout.LayoutParams(-1, dp(52)))
+
+        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        tabs.addView(Button(this).apply {
+            text = "DEPORTES"
+            contentDescription = "Deportes"
+            setOnClickListener { showSection("Deportes") }
+        }, LinearLayout.LayoutParams(0, dp(52), 1f))
+        tabs.addView(Button(this).apply {
+            text = "MÚSICA"
+            contentDescription = "Música"
+            setOnClickListener { showSection("Música") }
+        }, LinearLayout.LayoutParams(0, dp(52), 1f))
+        root.addView(tabs)
 
         playerView = PlayerView(this).apply {
             useController = true
             setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
             setBackgroundColor(0xFF000000.toInt())
         }
-        root.addView(playerView, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(playerView, LinearLayout.LayoutParams(-1, dp(210)))
+
         status = TextView(this).apply {
-            text = "Reproductor listo. Usa una fuente autorizada."
-            setTextColor(0xFFB9D2E8.toInt()); textSize = 14f
+            text = "Selecciona una emisión del catálogo."
+            textSize = 14f
+            setTextColor(0xFFB9D2E8.toInt())
+            gravity = Gravity.CENTER_VERTICAL
         }
-        root.addView(status, LinearLayout.LayoutParams(-1, 36))
+        root.addView(status, LinearLayout.LayoutParams(-1, dp(42)))
 
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        urlInput = EditText(this).apply {
-            hint = "URL HLS/M3U8 autorizada"; setSingleLine(true)
-            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF9AA9B8.toInt())
+        emptyState = TextView(this).apply {
+            textSize = 16f
+            setTextColor(0xFFFFFFFF.toInt())
+            gravity = Gravity.CENTER
+            visibility = View.GONE
         }
-        row.addView(urlInput, LinearLayout.LayoutParams(0, 58, 1f))
-        row.addView(Button(this).apply {
-            text = "REPRODUCIR"; setOnClickListener { playUrl(urlInput.text.toString().trim()) }
-        }, LinearLayout.LayoutParams(-2, 58))
-        root.addView(row)
+        root.addView(emptyState, LinearLayout.LayoutParams(-1, dp(90)))
 
-        val listRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        playlistInput = EditText(this).apply {
-            hint = "URL de lista M3U autorizada"; setSingleLine(true)
-            setTextColor(0xFFFFFFFF.toInt()); setHintTextColor(0xFF9AA9B8.toInt())
+        channelList = ListView(this).apply {
+            setBackgroundColor(0xFF172431.toInt())
+            divider = android.graphics.drawable.ColorDrawable(0xFF34495A.toInt())
+            dividerHeight = dp(1)
         }
-        listRow.addView(playlistInput, LinearLayout.LayoutParams(0, 54, 1f))
-        listRow.addView(Button(this).apply {
-            text = "CARGAR LISTA"; setOnClickListener { loadPlaylist(playlistInput.text.toString().trim()) }
-        }, LinearLayout.LayoutParams(-2, 54))
-        root.addView(listRow)
-
-        channelSpinner = Spinner(this)
-        channelSpinner.setBackgroundColor(0xFF263746.toInt())
-        channelSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
-                if (position in channels.indices) { urlInput.setText(channels[position].second); playUrl(channels[position].second) }
-            }
+        root.addView(channelList, LinearLayout.LayoutParams(-1, 0, 1f))
+        channelList.setOnItemClickListener { _, _, position, _ ->
+            val items = if (currentSection == "Deportes") sports else music
+            if (position in items.indices) openChannel(items[position])
         }
-        root.addView(channelSpinner, LinearLayout.LayoutParams(-1, 54))
         setContentView(root)
+    }
+
+    private fun showSection(section: String) {
+        currentSection = section
+        val items = if (section == "Deportes") sports else music
+        channelList.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, items.map { "▶  ${it.name}\n     ${it.detail}" })
+        emptyState.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+        emptyState.text = if (section == "Música")
+            "Estamos incorporando radios, conciertos y festivales con emisión oficial autorizada."
+        else "No hay emisiones disponibles en este momento."
+        channelList.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+        status.text = if (items.isEmpty()) "Catálogo de $section" else "${items.size} emisión disponible · $section"
     }
 
     private fun initializePlayer() {
@@ -92,61 +122,45 @@ class MainActivity : AppCompatActivity() {
                         Player.STATE_BUFFERING -> "Conectando y cargando señal…"
                         Player.STATE_READY -> "Señal reproduciéndose"
                         Player.STATE_ENDED -> "La reproducción terminó"
-                        else -> "Reproductor listo"
+                        else -> "Selecciona una emisión del catálogo."
                     }
                 }
                 override fun onPlayerError(error: PlaybackException) {
-                    status.text = "No se pudo reproducir. Revisa fuente y conexión."
+                    status.text = "No se pudo reproducir esta señal."
                 }
             })
         }
     }
 
-    private fun playUrl(raw: String) {
-        val uri = runCatching { Uri.parse(raw) }.getOrNull()
-        if (uri == null || uri.scheme !in listOf("https", "http") || uri.host.isNullOrBlank()) {
-            status.text = "Introduce una dirección HTTP o HTTPS válida."; return
-        }
-        player?.let { exo ->
-            status.text = "Conectando…"
-            exo.setMediaItem(MediaItem.fromUri(uri)); exo.prepare(); exo.playWhenReady = true
-        }
-    }
-
-    private fun loadPlaylist(raw: String) {
-        val uri = runCatching { Uri.parse(raw) }.getOrNull()
-        if (uri == null || uri.scheme !in listOf("https", "http") || uri.host.isNullOrBlank()) {
-            status.text = "Introduce una URL HTTP/HTTPS válida para la lista."; return
-        }
-        status.text = "Descargando lista M3U…"
-        Thread {
-            try {
-                val connection = java.net.URL(raw).openConnection()
-                connection.connectTimeout = 12000; connection.readTimeout = 20000
-                val body = connection.getInputStream().bufferedReader().use { it.readText() }
-                val parsed = parseM3u(body)
-                runOnUiThread {
-                    channels.clear(); channels.addAll(parsed)
-                    channelSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, channels.map { it.first })
-                    status.text = if (channels.isEmpty()) "La lista no contiene canales válidos." else "Lista cargada: ${channels.size} canales."
-                }
-            } catch (_: Exception) {
-                runOnUiThread { status.text = "No se pudo cargar la lista. Comprueba la URL." }
+    private fun openChannel(channel: Channel) {
+        if (channel.direct) {
+            val uri = Uri.parse(channel.url)
+            player?.let { exo ->
+                exo.setMediaItem(MediaItem.fromUri(uri))
+                exo.prepare()
+                exo.playWhenReady = true
             }
-        }.start()
-    }
-
-    private fun parseM3u(body: String): List<Pair<String, String>> {
-        val result = mutableListOf<Pair<String, String>>()
-        var name = "Canal"
-        body.lineSequence().forEach { line ->
-            val value = line.trim()
-            if (value.startsWith("#EXTINF", true)) name = value.substringAfter(',', "Canal").trim().ifBlank { "Canal" }
-            else if (value.startsWith("https://") || value.startsWith("http://")) { result.add(name to value); name = "Canal" }
+            return
         }
-        return result
+        // Los enlaces oficiales de plataformas se abren en su aplicación/web:
+        // no se presentan como streams directos reproducibles por ExoPlayer.
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(channel.url)))
+            status.text = "Abriendo emisión oficial: ${channel.name}"
+        }.onFailure {
+            status.text = "No se pudo abrir la emisión. Comprueba tu conexión."
+        }
     }
 
-    override fun onStop() { super.onStop(); player?.pause() }
-    override fun onDestroy() { playerView.player = null; player?.release(); player = null; super.onDestroy() }
+    override fun onStop() {
+        super.onStop()
+        player?.pause()
+    }
+
+    override fun onDestroy() {
+        playerView.player = null
+        player?.release()
+        player = null
+        super.onDestroy()
+    }
 }
