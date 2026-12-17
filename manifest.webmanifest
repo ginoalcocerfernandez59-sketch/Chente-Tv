@@ -1,7 +1,7 @@
 {
-  "name": "Chente TV",
-  "short_name": "Chente TV",
-  "description": "Deportes, música en vivo y conciertos",
+  "name": "Chente IPTV",
+  "short_name": "Chente IPTV",
+  "description": "IPTV con listas M3U/M3U8 y canales deportivos",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
