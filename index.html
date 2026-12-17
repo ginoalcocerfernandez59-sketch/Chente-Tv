@@ -23,7 +23,7 @@ footer{padding:25px;text-align:center;color:#8393aa;font-size:12px;border-top:1p
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="logo">▶</span> CHENTE TV</div><div class="status">Tu entretenimiento, en un solo lugar</div></header>
+<header><div class="brand"><span class="logo">▶</span> CHENTE TV</div><div style="display:flex;align-items:center;gap:10px"><button class="action secondary" id="installBtn" hidden>＋ Instalar app</button><div class="status">Tu entretenimiento, en un solo lugar</div></div></header>
 <main class="wrap">
 <section class="hero"><div class="eyebrow">BIENVENIDO A CHENTE TV</div><h1>Deportes, música<br>y grandes conciertos.</h1><p>Una experiencia sencilla para TV Box, Smart TV y celulares. Navega con el control remoto o con la pantalla táctil.</p></section>
 <nav class="tabs" aria-label="Secciones">
@@ -34,6 +34,7 @@ footer{padding:25px;text-align:center;color:#8393aa;font-size:12px;border-top:1p
 </main>
 <footer>CHENTE TV · Aplicación gratuita · Usa únicamente contenido que tengas derecho a transmitir.</footer>
 <div id="adultGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle"><div class="modal"><h2 id="gateTitle">🔞 Acceso para mayores de 18 años</h2><p class="note">Esta sección está protegida. Ingresa el PIN de acceso para continuar.</p><input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN de 4 a 8 dígitos"><div class="error" id="pinError"></div><button class="action" id="unlockBtn">Verificar edad y entrar</button> <button class="action secondary" id="cancelBtn">Cancelar</button><p class="note">El PIN inicial de demostración es 1234. Debe cambiarse antes de publicar.</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js" defer></script>
 <script>
 const catalog={
  sports:{title:"Canales deportivos",hint:"Catálogo inicial de deportes",items:[["ESPN 1","⚽"],["ESPN 2","⚽"],["ESPN 3","⚽"],["ESPN 4","⚽"],["ESPN 5","⚽"],["ESPN 6","⚽"],["ESPN 7","⚽"],["DSports 1","🏆"],["DSports 2","🏆"],["DSports 3","🏆"],["DSports 4","🏆"],["TNT Sports 1","📺"],["TNT Sports 2","📺"],["TNT Sports 3","📺"],["TNT Sports 4","📺"],["TyC Sports","🇦🇷"],["Fútbol argentino","🏟️"]]},
@@ -42,14 +43,32 @@ const catalog={
  adult:{title:"Adultos 18+",hint:"Acceso restringido",items:[["Zona 18+","🔞"]]}
 };
 const grid=document.getElementById("channelGrid"),gate=document.getElementById("adultGate");
-let activeSection="sports",video=null;
+let activeSection="sports",video=null,hlsPlayer=null,installPrompt=null;
 function render(key){activeSection=key;document.getElementById("catalogTitle").textContent=catalog[key].title;document.getElementById("catalogHint").textContent=catalog[key].hint;grid.replaceChildren();catalog[key].items.forEach(([name,icon])=>{const b=document.createElement("button");b.className="tile";b.innerHTML='<span class="symbol">'+icon+'</span><strong></strong><small>Seleccionar</small>';b.querySelector("strong").textContent=name;b.addEventListener("click",()=>{document.getElementById("playingTitle").textContent=name;document.getElementById("streamUrl").focus()});grid.append(b)});document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.section===key)))}
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{if(t.dataset.section==="adult"){gate.classList.add("show");document.getElementById("pin").focus()}else render(t.dataset.section)}));
 document.getElementById("unlockBtn").addEventListener("click",()=>{if(document.getElementById("pin").value==="1234"){gate.classList.remove("show");render("adult");document.getElementById("pinError").textContent=""}else document.getElementById("pinError").textContent="PIN incorrecto. Inténtalo nuevamente."});
 document.getElementById("cancelBtn").addEventListener("click",()=>{gate.classList.remove("show");document.getElementById("pin").value="";document.getElementById("pinError").textContent=""});
-document.getElementById("playBtn").addEventListener("click",()=>{const url=document.getElementById("streamUrl").value.trim();try{const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw Error();const screen=document.getElementById("screen");screen.replaceChildren();video=document.createElement("video");video.controls=true;video.autoplay=true;video.playsInline=true;video.src=parsed.href;screen.append(video);video.play().catch(()=>{});}catch(e){alert("Ingresa un enlace HTTP o HTTPS válido y autorizado.")}});
-document.getElementById("stopBtn").addEventListener("click",()=>{if(video){video.pause();video.removeAttribute("src");video.load();video=null}const s=document.getElementById("screen");s.innerHTML='<div><div style="font-size:42px">▶</div><strong>CHENTE TV</strong><p class="note">Reproducción detenida.</p></div>'});
+document.getElementById("playBtn").addEventListener("click",()=>{
+ const url=document.getElementById("streamUrl").value.trim();
+ try{
+  const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw Error();
+  const screen=document.getElementById("screen");screen.replaceChildren();
+  if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}
+  if(video){video.pause();video.removeAttribute("src");video.load()}
+  video=document.createElement("video");video.controls=true;video.autoplay=true;video.playsInline=true;video.setAttribute("aria-label","Reproductor de Chente TV");screen.append(video);
+  if(parsed.pathname.toLowerCase().endsWith(".m3u8") && video.canPlayType("application/vnd.apple.mpegurl")){video.src=parsed.href}
+  else if(parsed.pathname.toLowerCase().endsWith(".m3u8") && window.Hls && Hls.isSupported()){
+   hlsPlayer=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:30});
+   hlsPlayer.loadSource(parsed.href);hlsPlayer.attachMedia(video);
+   hlsPlayer.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal){screen.insertAdjacentHTML("beforeend",'<p class="note">No se pudo reproducir esta señal. Revisa el enlace o su disponibilidad.</p>');hlsPlayer.destroy();hlsPlayer=null}});
+  }else{video.src=parsed.href}
+  video.play().catch(()=>{});
+ }catch(e){alert("Ingresa un enlace HTTP o HTTPS válido y autorizado.")}
+});
+document.getElementById("stopBtn").addEventListener("click",()=>{if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}if(video){video.pause();video.removeAttribute("src");video.load();video=null}const s=document.getElementById("screen");s.innerHTML='<div><div style="font-size:42px">▶</div><strong>CHENTE TV</strong><p class="note">Reproducción detenida.</p></div>'});
 render("sports");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;const btn=document.getElementById("installBtn");btn.hidden=false;});
+document.getElementById("installBtn").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById("installBtn").hidden=true;});
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }
 </script>
 </body></html>
