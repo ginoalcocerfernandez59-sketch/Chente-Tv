@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d1b"><meta name="description" content="Chente TV - deportes, música y conciertos">
+<meta name="theme-color" content="#080d1b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="description" content="Chente TV - deportes, música y conciertos">
 <title>Chente TV</title>
 <style>
 :root{color-scheme:dark;--bg:#080d1b;--panel:#111a2d;--line:#26344d;--blue:#1687ff;--green:#16c784;--muted:#a8b5ca}
@@ -50,5 +50,6 @@ document.getElementById("cancelBtn").addEventListener("click",()=>{gate.classLis
 document.getElementById("playBtn").addEventListener("click",()=>{const url=document.getElementById("streamUrl").value.trim();try{const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw Error();const screen=document.getElementById("screen");screen.replaceChildren();video=document.createElement("video");video.controls=true;video.autoplay=true;video.playsInline=true;video.src=parsed.href;screen.append(video);video.play().catch(()=>{});}catch(e){alert("Ingresa un enlace HTTP o HTTPS válido y autorizado.")}});
 document.getElementById("stopBtn").addEventListener("click",()=>{if(video){video.pause();video.removeAttribute("src");video.load();video=null}const s=document.getElementById("screen");s.innerHTML='<div><div style="font-size:42px">▶</div><strong>CHENTE TV</strong><p class="note">Reproducción detenida.</p></div>'});
 render("sports");
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }
 </script>
 </body></html>
