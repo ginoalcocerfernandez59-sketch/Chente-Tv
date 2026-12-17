@@ -1,6 +1,12 @@
-# Chente TV
+# Chente IPTV
 
 Aplicación gratuita en desarrollo para TV Box, Smart TV y celulares.
+
+## Alcance aprobado: fútbol y música
+- Solo dos secciones visibles: Fútbol en vivo y Música (radios/conciertos).
+- Catálogo integrado automáticamente; el usuario no necesita importar listas M3U.
+- Reproductor integrado para Android TV Box, Smart TV y celulares.
+- ESPN y otros canales premium solo mediante acceso autorizado; no se promete acceso gratuito.
 
 ## Lo que incluye el código actual
 - Interfaz adaptable y navegación por control remoto o pantalla táctil.
