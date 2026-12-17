@@ -20,6 +20,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Build installable debug APK
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chente-tv-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
       - name: Run Android UI tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -28,14 +36,6 @@ jobs:
           arch: x86_64
           profile: pixel_2
           script: cd android && gradle --no-daemon connectedDebugAndroidTest
-      - name: Build installable debug APK
-        working-directory: android
-        run: gradle --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: chente-tv-tested-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
