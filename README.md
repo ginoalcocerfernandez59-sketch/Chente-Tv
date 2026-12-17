@@ -1,20 +1,33 @@
 # Chente TV
 
-Aplicación web inicial adaptable a TV Box, Smart TV y celulares.
+Aplicación web gratuita en desarrollo para TV Box, Smart TV y celulares.
 
-## Probar
-Abre `index.html` en un navegador o publica el repositorio con GitHub Pages (Settings → Pages → Deploy from a branch → main → /(root)).
+## Funciones actuales
+- Interfaz adaptable a pantallas grandes y celulares.
+- Catálogo organizado: ESPN 1–7, DSports 1–4, TNT Sports 1–4, TyC Sports y fútbol argentino.
+- Secciones separadas para deportes, música en vivo, conciertos y adultos 18+.
+- Reproductor HTML5 con soporte HLS mediante hls.js cuando el navegador lo permite, además de MP4.
+- Manifiesto PWA, icono y caché básica de la interfaz para volver a abrir la aplicación.
+- Botón de instalación cuando el navegador y el dispositivo ofrecen esa función.
 
-## Incluye
-- Catálogo inicial de deportes: ESPN 1–7, DSports 1–4, TNT Sports 1–4, TyC Sports y fútbol argentino.
-- Secciones de música en vivo y conciertos.
-- Sección 18+ con pantalla de PIN de demostración.
-- Reproductor HTML5 para enlaces HTTP/HTTPS compatibles (por ejemplo MP4; HLS depende del navegador/dispositivo).
+## Publicar en GitHub Pages
+1. Abre **Settings → Pages** en este repositorio.
+2. En **Build and deployment**, selecciona **GitHub Actions** como fuente.
+3. En **Actions**, comprueba que los flujos de trabajo estén permitidos.
+4. Espera a que termine el flujo **Validate and deploy Chente TV**.
+5. La dirección pública aparecerá en **Settings → Pages** y en el entorno **github-pages** del repositorio.
 
-## Antes de publicar
-- El PIN 1234 es únicamente demostrativo; reemplázalo por autenticación segura del lado del servidor. Un PIN guardado en JavaScript no protege realmente el contenido.
-- Añade únicamente enlaces de streaming que tengas autorización para distribuir. El catálogo inicial no contiene señales ni garantiza disponibilidad de canales.
-- Para compatibilidad HLS amplia, integra un reproductor HLS probado y verifica licencias, rendimiento y compatibilidad en los dispositivos objetivo.
-- Para una app Android TV instalable, se necesita una etapa adicional de empaquetado y pruebas con control remoto.
+El flujo de trabajo `.github/workflows/pages.yml` valida los archivos básicos y publica el sitio al actualizar la rama `main`.
 
-Este proyecto es un prototipo inicial, no una aplicación de streaming lista para producción.
+## Importante antes de usar con público
+- El catálogo son nombres de categorías, no señales activas. No hay enlaces de canales incluidos ni se garantiza que esos canales estén disponibles.
+- Configura únicamente URLs de streaming que tengas autorización para distribuir. El titular de cada señal puede bloquear enlaces externos; respeta sus licencias y condiciones.
+- El PIN 1234 de la sección 18+ es demostrativo y está escrito en el código del navegador. No es una barrera de seguridad ni verifica la edad. Antes de habilitar contenido adulto se requiere autenticación y verificación de edad del lado del servidor, además de controles legales aplicables.
+- El almacenamiento sin conexión conserva solo los archivos de la interfaz; no descarga ni permite ver canales sin internet.
+- La reproducción HLS depende de compatibilidad del navegador, CORS, formato, códec y estabilidad del proveedor. Se debe probar en los modelos reales de TV Box y celulares.
+- Esta versión es una PWA web. Todavía no es un APK nativo Android TV ni un paquete listo para Downloader.
+
+## Pruebas pendientes
+- Publicar con GitHub Pages y confirmar que el flujo de despliegue termine correctamente.
+- Probar navegación con control remoto, instalación, audio/video y reproducción en cada dispositivo objetivo.
+- Añadir fuentes de streaming licenciadas y un backend seguro para cuentas y acceso 18+.
