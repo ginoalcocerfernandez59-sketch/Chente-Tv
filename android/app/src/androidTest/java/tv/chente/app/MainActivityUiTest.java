@@ -10,6 +10,7 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
+import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static org.hamcrest.Matchers.containsString;
 
@@ -27,7 +28,9 @@ public class MainActivityUiTest {
     }
 
     @Test public void appShowsApprovedMusicNavigation() {
-        onView(withText("♫  Música")).check(matches(isDisplayed()));
+        onView(withText("♫  Música")).check(matches(isDisplayed())).perform(click());
+        onView(withText("♫  MÚSICA EN VIVO")).check(matches(isDisplayed()));
+        onView(withText("↻  ACTUALIZAR MÚSICA")).check(matches(isDisplayed()));
         onView(withText("♫  Música y conciertos")).check(doesNotExist());
     }
 }
