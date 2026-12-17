@@ -1,3 +1,4 @@
+// Chente TV Android build with emulator-driven UI smoke tests.
 plugins { id 'com.android.application' }
 
 def releaseStoreFile = System.getenv('CHENTE_KEYSTORE_FILE')
