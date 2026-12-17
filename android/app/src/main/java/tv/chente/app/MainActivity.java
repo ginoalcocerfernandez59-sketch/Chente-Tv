@@ -39,10 +39,11 @@ public class MainActivity extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<Channel> channels = new ArrayList<>();
     private String screen = "PARTIDOS";
+    private String selectedCountry = null;
 
     private static class Channel {
-        final String name, category, url;
-        Channel(String n, String c, String u) { name=n; category=c; url=u; }
+        final String name, category, url, country, logo;
+        Channel(String n, String c, String u, String countryName, String logoUrl) { name=n; category=c; url=u; country=countryName; logo=logoUrl; }
     }
 
     @Override public void onCreate(Bundle state) {
@@ -219,17 +220,19 @@ public class MainActivity extends Activity {
             for(String[] source:sources) {
                 try {
                     String[] lines=get(source[1]).replace("\uFEFF","").split("\\r?\\n");
-                    String name="Canal", category=source[0];
+                    String name="Canal", category=source[0], logo="";
                     for(String raw:lines) {
                         String line=raw.trim(); if(line.isEmpty()) continue;
                         if(line.startsWith("#EXTINF")) {
                             int comma=line.indexOf(',');
                             name=comma>=0?line.substring(comma+1).trim():"Canal";
+                            java.util.regex.Matcher lm=java.util.regex.Pattern.compile("tvg-logo=\"([^\"]*)\"").matcher(line);
+                            logo=lm.find()?lm.group(1):"";
                             java.util.regex.Matcher m=java.util.regex.Pattern.compile("group-title=\"([^\"]*)\"").matcher(line);
                             if(m.find()) category=m.group(1);
                         } else if(!line.startsWith("#") && line.startsWith("http")) {
-                            if(footballChannel(name,category)) loaded.add(new Channel(name,category,line));
-                            name="Canal"; category=source[0];
+                            if(footballChannel(name,category)) loaded.add(new Channel(name,category,line,source[0],logo));
+                            name="Canal"; category=source[0]; logo="";
                         }
                     }
                 } catch(Exception e) { failed++; }
@@ -241,19 +244,40 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if(!"CANALES".equals(screen)) return;
                 channels.clear(); channels.addAll(unique); content.removeAllViews();
-                status.setText(unique.size()+" canales deportivos encontrados · "+errors+" listas no respondieron. La disponibilidad depende de cada emisora y país.");
-                if(unique.isEmpty()) content.addView(label("No hay señales deportivas disponibles ahora. ESPN, DSports, TNT Sports y TyC Sports solo se reproducen si la lista contiene una fuente activa y autorizada.",16));
-                for(Channel c:unique) {
-                    Button b=button("▶  "+c.name+"  ·  "+c.category);
-                    b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-                    b.setOnClickListener(v -> play(c));
-                    content.addView(b,new LinearLayout.LayoutParams(-1,dp(50)));
-                }
+                status.setText(unique.size()+" canales de fútbol · "+errors+" listas sin respuesta.");
+                if(unique.isEmpty()) content.addView(label("No hay señales deportivas disponibles ahora. Las señales de pago requieren acceso autorizado.",16));
+                else if(selectedCountry==null) renderCountryFolders(); else renderCountryChannels();
             });
         });
     }
 
-    private void showChannels() { loadChannels(); }
+    private void showChannels() { selectedCountry=null; loadChannels(); }
+
+    private void renderCountryFolders() {
+        content.removeAllViews();
+        LinkedHashSet<String> countries=new LinkedHashSet<>();
+        for(Channel c:channels) countries.add(c.country);
+        for(String country:countries) {
+            int count=0; for(Channel c:channels) if(c.country.equals(country)) count++;
+            Button folder=button("📁  "+country+"  ·  "+count+" canales");
+            folder.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            folder.setOnClickListener(v -> { selectedCountry=country; renderCountryChannels(); });
+            content.addView(folder,new LinearLayout.LayoutParams(-1,dp(58)));
+        }
+    }
+
+    private void renderCountryChannels() {
+        content.removeAllViews();
+        Button back=button("←  Todas las carpetas");
+        back.setOnClickListener(v -> { selectedCountry=null; renderCountryFolders(); });
+        content.addView(back);
+        for(Channel c:channels) if(c.country.equals(selectedCountry)) {
+            Button b=button("⚽  "+c.name);
+            b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            b.setOnClickListener(v -> play(c));
+            content.addView(b,new LinearLayout.LayoutParams(-1,dp(56)));
+        }
+    }
 
     private void play(Channel c) {
         try {
