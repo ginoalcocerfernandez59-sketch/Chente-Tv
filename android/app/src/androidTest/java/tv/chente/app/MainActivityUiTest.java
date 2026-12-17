@@ -26,8 +26,8 @@ public class MainActivityUiTest {
         onView(withText("CANALES EN PORTUGUÊS · BRASIL")).perform(scrollTo()).check(matches(isDisplayed()));
     }
 
-    @Test public void appDoesNotShowRemovedMusicSection() {
+    @Test public void appShowsApprovedMusicNavigation() {
+        onView(withText("♫  Música")).check(matches(isDisplayed()));
         onView(withText("♫  Música y conciertos")).check(doesNotExist());
-        onView(withText(containsString("MÚSICA"))).check(doesNotExist());
     }
 }
