@@ -459,24 +459,55 @@ public class MainActivity extends Activity {
             Button b=button("▶  "+c.name);b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);b.setOnClickListener(v->play(c));channels.addView(b);
         }
     }
+    // Respaldo automático: solo prueba otras URLs anunciadas con el mismo nombre
+    // normalizado; nunca cambia silenciosamente a un canal distinto.
+    private final List<Channel> playbackAlternatives = new ArrayList<>();
+    private int playbackAttempt = 0;
+
+    private String channelKey(String value){
+        return value.toLowerCase(java.util.Locale.ROOT)
+          .replaceAll("\\b(hd|sd|fhd|uhd|4k|720p|1080p|live|en vivo)\\b","")
+          .replaceAll("[^a-z0-9]","");
+    }
+
+    private void startPlaybackAttempt(Channel candidate){
+        currentChannelName=candidate.name;
+        status.setText("Probando fuente "+(playbackAttempt+1)+" de "+playbackAlternatives.size()+": "+candidate.name);
+        player.setMediaItem(MediaItem.fromUri(Uri.parse(candidate.url)));
+        player.prepare();
+        player.play();
+    }
+
     private void play(Channel c){
         if(player==null){player=new ExoPlayer.Builder(this).build();playerView.setPlayer(player);}
+        playbackAlternatives.clear();
+        playbackAlternatives.add(c);
+        String key=channelKey(c.name);
+        if(!key.isEmpty()){
+            for(Channel candidate:allChannels){
+                if(!candidate.url.equals(c.url) && channelKey(candidate.name).equals(key))
+                    playbackAlternatives.add(candidate);
+            }
+        }
+        playbackAttempt=0;
         if(playbackListener!=null)player.removeListener(playbackListener);
-        currentChannelName=c.name;
         playbackListener=new Player.Listener(){
             @Override public void onPlaybackStateChanged(int state){
-                if(state==Player.STATE_READY)status.setText("Reproduciendo: "+currentChannelName);
-                else if(state==Player.STATE_BUFFERING)status.setText("Conectando señal: "+currentChannelName);
+                if(state==Player.STATE_READY)status.setText("EN VIVO · "+currentChannelName);
+                else if(state==Player.STATE_BUFFERING)status.setText("Conectando: "+currentChannelName);
             }
             @Override public void onPlayerError(androidx.media3.common.PlaybackException error){
-                status.setText("No se pudo abrir "+currentChannelName+". La fuente puede estar caída, bloqueada o no ser compatible.");
+                playbackAttempt++;
+                if(playbackAttempt<playbackAlternatives.size()){
+                    status.setText("Fuente sin respuesta. Cambiando automáticamente a respaldo…");
+                    startPlaybackAttempt(playbackAlternatives.get(playbackAttempt));
+                }else{
+                    status.setText("No hay otra fuente disponible para "+c.name+". Prueba más tarde o importa otra lista autorizada.");
+                }
             }
         };
         player.addListener(playbackListener);
-        status.setText("Abriendo: "+c.name);
-        player.setMediaItem(MediaItem.fromUri(Uri.parse(c.url)));
-        player.prepare();
-        player.play();
+        startPlaybackAttempt(c);
     }
     @Override public boolean onKeyDown(int keyCode,KeyEvent event){
         if(keyCode==KeyEvent.KEYCODE_BACK && playerView!=null && playerView.getVisibility()==View.VISIBLE && player!=null && player.isPlaying()){player.pause();return true;}
