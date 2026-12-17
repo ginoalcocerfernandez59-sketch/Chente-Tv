@@ -28,7 +28,7 @@ footer{padding:25px;text-align:center;color:#8393aa;font-size:12px;border-top:1p
 <section class="hero"><div class="eyebrow">BIENVENIDO A CHENTE TV</div><h1>Todo el deporte<br>en un solo lugar.</h1><p>Accesos a los canales deportivos que solicitaste para TV Box, Smart TV y celulares.</p></section>
 
 <section class="section" id="catalog"><div class="section-head"><h2 id="catalogTitle">Canales deportivos</h2><span class="hint" id="catalogHint">Selecciona un canal</span></div><div class="grid" id="channelGrid"></div></section>
-<section class="section"><div class="section-head"><h2 id="playingTitle">Reproductor</h2><span class="hint">Señales oficiales disponibles</span></div><div class="player"><div class="screen" id="screen"><div> <div style="font-size:42px">▶</div><strong>CHENTE TV</strong><p class="note">Selecciona una señal disponible. Las señales oficiales en vivo se abren directamente aquí.</p></div></div><div class="playerbar"><input id="streamUrl" type="url" placeholder="Fuente autorizada" aria-label="Enlace del video"><button class="action" id="playBtn">Reproducir</button><button class="action secondary" id="stopBtn">Detener</button></div></div><p class="note">ESPN, DSports, TNT Sports y TyC requieren una suscripción o autorización del titular. CHENTE TV no mostrará señales falsas ni enlaces de retransmisión no autorizados.</p></section>
+<section class="section"><div class="section-head"><h2 id="playingTitle">Reproductor</h2><span class="hint">Señales oficiales disponibles</span></div><div class="player"><div class="screen" id="screen"><div> <div style="font-size:42px">▶</div><strong>CHENTE TV</strong><p class="note">Selecciona una señal disponible. Las señales oficiales en vivo se abren directamente aquí.</p></div></div><div class="playerbar" style="display:flex"><input id="streamUrl" type="url" placeholder="Fuente autorizada principal (HTTPS)" aria-label="Enlace principal del video"><button class="action" id="playBtn">Reproducir</button><button class="action secondary" id="stopBtn">Detener</button><label style="width:100%;color:#a8b5ca;font-size:13px">Fuentes alternativas autorizadas (una URL HTTPS por línea)<textarea id="fallbackUrls" rows="3" placeholder="https://...m3u8&#10;https://...mp4" style="display:block;width:100%;margin-top:7px;background:#080f1d;border:1px solid #26344d;border-radius:10px;color:#fff;padding:12px;font:inherit"></textarea></label><p id="fallbackStatus" class="note" role="status" aria-live="polite" style="width:100%">Si una fuente falla, CHENTE TV probará la siguiente fuente autorizada.</p></div></div><p class="note">ESPN, DSports, TNT Sports y TyC requieren una suscripción o autorización del titular. CHENTE TV no mostrará señales falsas ni enlaces de retransmisión no autorizados.</p></section>
 </main>
 <footer>CHENTE TV · Aplicación gratuita · Accesos a servicios oficiales.</footer>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.15/dist/hls.min.js" defer></script>
@@ -55,32 +55,51 @@ function youtubeEmbedUrl(raw){
  if(!/^[A-Za-z0-9_-]{11}$/.test(id))return null;
  return "https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&playsinline=1&rel=0";
 }
+let fallbackSources=[],fallbackIndex=0,fallbackTimer=null,playGeneration=0;
+function clearFallbackTimer(){if(fallbackTimer){clearTimeout(fallbackTimer);fallbackTimer=null}}
+function fallbackMessage(message){document.getElementById("fallbackStatus").textContent=message}
+function destroyCurrent(){clearFallbackTimer();if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}if(video){video.pause();video.removeAttribute("src");video.load();video=null}}
+function advanceFallback(reason){
+ clearFallbackTimer();
+ if(fallbackIndex+1>=fallbackSources.length){fallbackMessage("No hay más fuentes disponibles. "+reason+" Revisa tus enlaces autorizados.");return}
+ fallbackIndex++;
+ fallbackMessage("La fuente "+fallbackIndex+" falló. Probando alternativa "+(fallbackIndex+1)+" de "+fallbackSources.length+"…");
+ loadFallbackSource(playGeneration);
+}
+function loadFallbackSource(generation){
+ if(generation!==playGeneration)return;
+ destroyCurrent();
+ const raw=fallbackSources[fallbackIndex];
+ let parsed;try{parsed=new URL(raw);if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")throw Error("protocolo")}catch(e){advanceFallback("Enlace inválido.");return}
+ const screen=document.getElementById("screen");screen.replaceChildren();
+ const yt=youtubeEmbedUrl(raw);
+ if(yt){
+  const frame=document.createElement("iframe");frame.src=yt;frame.title="Transmisión pública de YouTube";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";frame.style="width:100%;height:100%;min-height:220px;border:0";screen.append(frame);
+  fallbackMessage("YouTube abierto. El cambio automático no puede detectar de forma fiable fallos internos del reproductor incrustado.");return;
+ }
+ video=document.createElement("video");video.controls=true;video.autoplay=true;video.playsInline=true;video.setAttribute("aria-label","Reproductor de Chente TV");screen.append(video);
+ video.addEventListener("playing",()=>{if(generation===playGeneration){clearFallbackTimer();fallbackMessage("Reproduciendo fuente "+(fallbackIndex+1)+" de "+fallbackSources.length+".") }});
+ video.addEventListener("error",()=>{if(generation===playGeneration)advanceFallback("Error de reproducción.")},{once:true});
+ video.addEventListener("stalled",()=>{if(generation===playGeneration){clearFallbackTimer();fallbackTimer=setTimeout(()=>advanceFallback("La transmisión quedó detenida."),12000)}});
+ video.addEventListener("waiting",()=>{if(generation===playGeneration){clearFallbackTimer();fallbackTimer=setTimeout(()=>advanceFallback("Tiempo de espera agotado."),15000)}});
+ const isHls=parsed.pathname.toLowerCase().endsWith(".m3u8");
+ if(isHls&&video.canPlayType("application/vnd.apple.mpegurl"))video.src=parsed.href;
+ else if(isHls&&window.Hls&&Hls.isSupported()){
+  hlsPlayer=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:30});
+  hlsPlayer.on(Hls.Events.ERROR,(_,data)=>{if(generation===playGeneration&&data.fatal)advanceFallback("Error HLS fatal.")});
+  hlsPlayer.loadSource(parsed.href);hlsPlayer.attachMedia(video);
+ }else video.src=parsed.href;
+ fallbackTimer=setTimeout(()=>{if(generation===playGeneration&&video&&video.readyState<2)advanceFallback("La fuente no inició a tiempo.")},15000);
+ video.play().catch(()=>{if(generation===playGeneration)fallbackMessage("Pulsa reproducir en el video si el dispositivo bloqueó el inicio automático.")});
+}
 document.getElementById("playBtn").addEventListener("click",()=>{
- const raw=document.getElementById("streamUrl").value.trim();
- try{
-  const parsed=new URL(raw);if(!["https:","http:"].includes(parsed.protocol))throw Error();
-  const screen=document.getElementById("screen");screen.replaceChildren();
-  if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}
-  if(video){video.pause();video.removeAttribute("src");video.load();video=null}
-  const yt=youtubeEmbedUrl(raw);
-  if(yt){
-   const frame=document.createElement("iframe");
-   frame.src=yt;frame.title="Transmisión pública de YouTube";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;
-   frame.referrerPolicy="strict-origin-when-cross-origin";frame.style="width:100%;height:100%;min-height:220px;border:0";
-   screen.append(frame);
-   return;
-  }
-  video=document.createElement("video");video.controls=true;video.autoplay=true;video.playsInline=true;video.setAttribute("aria-label","Reproductor de Chente TV");screen.append(video);
-  if(parsed.pathname.toLowerCase().endsWith(".m3u8") && video.canPlayType("application/vnd.apple.mpegurl")){video.src=parsed.href}
-  else if(parsed.pathname.toLowerCase().endsWith(".m3u8") && window.Hls && Hls.isSupported()){
-   hlsPlayer=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:30});
-   hlsPlayer.loadSource(parsed.href);hlsPlayer.attachMedia(video);
-   hlsPlayer.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal){screen.insertAdjacentHTML("beforeend",'<p class="note">No se pudo reproducir esta señal. Revisa el enlace o su disponibilidad.</p>');hlsPlayer.destroy();hlsPlayer=null}});
-  }else{video.src=parsed.href}
-  video.play().catch(()=>{});
- }catch(e){alert("Pega un enlace HTTP o HTTPS válido de YouTube, HLS o MP4 y autorizado.")}
+ const primary=document.getElementById("streamUrl").value.trim();
+ const alternatives=document.getElementById("fallbackUrls").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(!primary){fallbackMessage("Ingresa primero una fuente principal autorizada.");return}
+ fallbackSources=[primary,...alternatives];fallbackIndex=0;playGeneration++;
+ fallbackMessage("Comprobando fuente principal…");loadFallbackSource(playGeneration);
 });
-document.getElementById("stopBtn").addEventListener("click",()=>{if(hlsPlayer){hlsPlayer.destroy();hlsPlayer=null}if(video){video.pause();video.removeAttribute("src");video.load();video=null}const s=document.getElementById("screen");s.innerHTML='<div><div style="font-size:42px">▶</div><strong>CHENTE TV</strong><p class="note">Reproducción detenida.</p></div>'});
+document.getElementById("stopBtn").addEventListener("click",()=>{playGeneration++;destroyCurrent();fallbackSources=[];fallbackIndex=0;fallbackMessage("Reproducción detenida.");const s=document.getElementById("screen");s.innerHTML='<div><div style="font-size:42px">▶</div><strong>CHENTE TV</strong><p class="note">Reproducción detenida.</p></div>'});
 render("sports");
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;const btn=document.getElementById("installBtn");btn.hidden=false;});
 document.getElementById("installBtn").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById("installBtn").hidden=true;});
