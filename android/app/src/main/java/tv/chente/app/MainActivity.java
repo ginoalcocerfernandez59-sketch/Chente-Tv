@@ -504,7 +504,7 @@ public class MainActivity extends Activity {
         content.addView(bolivia);
         content.addView(label("Unitel y Entel Gol se abren desde sus plataformas oficiales. Entel Gol requiere paquete o credenciales vigentes.",12));
         String[][] local = {
-            {"UNITEL EN VIVO","https://television.unitel.bo"},
+            {"UNITEL SANTA CRUZ · EN VIVO","https://unitel.bo/television/vivo"},
             {"UNITEL SANTA CRUZ · ENTEL TV","https://geo.play.entel.bo/web/enteltv/#spa/login"},
             {"ENTEL GOL · ENTEL TV","https://geo.play.entel.bo/web/enteltv/#spa/login"}
         };
@@ -563,6 +563,11 @@ public class MainActivity extends Activity {
         };
         for(String marker:foreignLanguageMarkers) if(s.contains(marker)) return false;
         if("Brasil".equals(country)) return footballChannel(name, category);
+        // Conservar Unitel (incluida la señal Santa Cruz) en el catálogo boliviano.
+        if("Bolivia".equals(country)) {
+            boolean bolivianNational = s.matches(".*(unitel|unitel scz|unitel santa cruz).*");
+            return bolivianNational || footballChannel(name, category);
+        }
         return footballChannel(name, category);
     }
 
