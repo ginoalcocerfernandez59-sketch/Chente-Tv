@@ -73,6 +73,16 @@ jobs:
           name: chente-iptv-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+      - name: Publish signed APK as public release
+        if: steps.release.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          gh release create chente-v1.4.0 "$APK#Chente-IPTV-v1.4.0.apk" \
+            --title "Chente IPTV v1.4.0" \
+            --notes "APK firmado para instalación directa. La disponibilidad de señales depende de fuentes autorizadas y de su región." \
+            || gh release upload chente-v1.4.0 "$APK#Chente-IPTV-v1.4.0.apk" --clobber
 
   android-ui-tests:
     if: github.event_name == 'workflow_dispatch' && inputs.run_ui_tests == true
