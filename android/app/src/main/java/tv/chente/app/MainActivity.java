@@ -502,11 +502,12 @@ public class MainActivity extends Activity {
         TextView bolivia=label("CANALES DE BOLIVIA · ACCESO OFICIAL",17);
         bolivia.setTypeface(null,1); bolivia.setTextColor(Color.rgb(66,215,255));
         content.addView(bolivia);
-        content.addView(label("Unitel y Entel Gol se abren desde sus plataformas oficiales. Entel Gol requiere paquete o credenciales vigentes.",12));
+        content.addView(label("Unitel abre su señal oficial. Las señales de Entel se consultan en Entel TV y dependen del plan contratado.",12));
         String[][] local = {
             {"UNITEL SANTA CRUZ · EN VIVO","https://unitel.bo/television/vivo"},
-            {"UNITEL SANTA CRUZ · ENTEL TV","https://geo.play.entel.bo/web/enteltv/#spa/login"},
-            {"ENTEL GOL · ENTEL TV","https://geo.play.entel.bo/web/enteltv/#spa/login"}
+            {"ENTEL GOL · CANAL 56","https://geo.play.entel.bo/web/enteltv/#spa/login"},
+            {"ENTEL GOL+ · CANAL 57","https://geo.play.entel.bo/web/enteltv/#spa/login"},
+            {"FÚTBOL CANAL · CANAL 59","https://geo.play.entel.bo/web/enteltv/#spa/login"}
         };
         for(String[] item:local) {
             Button b=button("▶  "+item[0]);
