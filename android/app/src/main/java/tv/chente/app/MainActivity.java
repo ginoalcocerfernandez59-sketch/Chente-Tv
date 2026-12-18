@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
     private Runnable bufferingTimeout;
     private int playbackAttempt = 0;
     private boolean resumePlaybackAfterStop = false;
-    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final ExecutorService io = Executors.newFixedThreadPool(3);
     private final List<Channel> channels = new ArrayList<>();
     private final List<Channel> musicChannels = new ArrayList<>();
     private String screen = "PARTIDOS";
@@ -269,7 +269,7 @@ public class MainActivity extends Activity {
 
     private String get(String address) throws Exception {
         HttpURLConnection c=(HttpURLConnection)new URL(address).openConnection();
-        c.setConnectTimeout(5000); c.setReadTimeout(8000);
+        c.setConnectTimeout(3500); c.setReadTimeout(5000);
         c.setRequestProperty("User-Agent","ChenteTV/2.0 Android");
         try {
             int code=c.getResponseCode();
@@ -326,7 +326,7 @@ public class MainActivity extends Activity {
                 if(isFinishing() || isDestroyed() || !"MUSICA".equals(screen)) return;
                 musicChannels.clear();
                 musicChannels.addAll(loaded);
-                content.removeViews(3,Math.max(0,content.getChildCount()-3));
+                while(content.getChildCount()>3) content.removeViewAt(3);
                 if(loaded.isEmpty()) {
                     status.setText("No se pudo cargar la lista musical.");
                     content.addView(label("No hay radios disponibles ahora. Comprueba tu conexión e inténtalo de nuevo.",15));
@@ -687,7 +687,7 @@ public class MainActivity extends Activity {
                 io.execute(() -> {
                     try {
                         HttpURLConnection conn=(HttpURLConnection)new URL(c.logo).openConnection();
-                        conn.setConnectTimeout(5000); conn.setReadTimeout(7000);
+                        conn.setConnectTimeout(3500); conn.setReadTimeout(5000);
                         android.graphics.Bitmap bitmap;
                         try(InputStream in=conn.getInputStream()) { bitmap=BitmapFactory.decodeStream(in); }
                         finally { conn.disconnect(); }
