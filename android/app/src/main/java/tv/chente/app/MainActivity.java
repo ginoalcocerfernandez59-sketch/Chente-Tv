@@ -459,6 +459,7 @@ public class MainActivity extends Activity {
         TextView languageNote=label("Catálogo filtrado por país de origen; el idioma de audio depende de cada señal.",11);
         languageNote.setTextColor(Color.LTGRAY);
         content.addView(languageNote);
+        addBoliviaOfficialAccess();
         String[][] items = {
             {"ESPN","ESPN"}, {"ESPN 2","ESPN 2"},
             {"ESPN 3","ESPN 3"}, {"ESPN 4","ESPN 4"},
@@ -494,6 +495,32 @@ public class MainActivity extends Activity {
             tp.setMargins(dp(3),0,dp(3),0); row.addView(tile,tp);
             tile.setFocusable(true); tile.setClickable(true);
             tile.setOnClickListener(v -> openFeaturedChannel(query));
+        }
+    }
+
+    private void addBoliviaOfficialAccess() {
+        TextView bolivia=label("CANALES DE BOLIVIA · ACCESO OFICIAL",17);
+        bolivia.setTypeface(null,1); bolivia.setTextColor(Color.rgb(66,215,255));
+        content.addView(bolivia);
+        content.addView(label("Unitel y Entel Gol se abren desde sus plataformas oficiales. Entel Gol requiere paquete o credenciales vigentes.",12));
+        String[][] local = {
+            {"UNITEL EN VIVO","https://television.unitel.bo"},
+            {"UNITEL SANTA CRUZ · ENTEL TV","https://geo.play.entel.bo/web/enteltv/#spa/login"},
+            {"ENTEL GOL · ENTEL TV","https://geo.play.entel.bo/web/enteltv/#spa/login"}
+        };
+        for(String[] item:local) {
+            Button b=button("▶  "+item[0]);
+            b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            b.setOnClickListener(v -> {
+                try {
+                    startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,Uri.parse(item[1])));
+                    status.setText(item[0]+" · plataforma oficial. Inicia sesión o verifica disponibilidad.");
+                } catch(Exception e) {
+                    status.setText("No se pudo abrir la plataforma oficial. Comprueba tu conexión.");
+                }
+            });
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(48));
+            lp.setMargins(0,dp(3),0,dp(3)); content.addView(b,lp);
         }
     }
 
@@ -544,7 +571,7 @@ public class MainActivity extends Activity {
         // Priorizar señales deportivas en español solicitadas para Latinoamérica.
         // Solo se muestran si la lista pública contiene una URL real; no se crean
         // ni se sustituyen enlaces de señales premium.
-        return s.matches(".*(sport|deportes|futbol|fútbol|football|soccer|espn|dsport|dsports|tnt|tyc|liga|champions|premier|libertadores|sudamericana|laliga|serie a|fifa|gol tv|goltv|deportv|tudn|telemundo|fox sports|fox argentina|copa).*");
+        return s.matches(".*(sport|deportes|futbol|fútbol|football|soccer|espn|dsport|dsports|tnt|tyc|liga|champions|premier|libertadores|sudamericana|laliga|serie a|fifa|gol tv|goltv|entel gol|deportv|tudn|telemundo|fox sports|fox argentina|copa).*");
     }
 
     private void loadChannels() { loadChannels(true); }
