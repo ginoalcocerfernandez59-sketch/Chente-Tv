@@ -833,9 +833,18 @@ public class MainActivity extends Activity {
         failedUrls.clear();
         alternativeIndex=0;
         String identity=channelIdentity(c.name);
+        // Busca respaldo en ambas bibliotecas: deportes y radios.
+        // Así una radio puede cambiar a otra URL de la misma emisora si falla.
+        LinkedHashSet<String> alternativeUrls=new LinkedHashSet<>();
         for(Channel candidate:channels) {
             if(channelIdentity(candidate.name).equals(identity)
-                && !candidate.url.equals(c.url)) {
+                && !candidate.url.equals(c.url) && alternativeUrls.add(candidate.url)) {
+                activeAlternatives.add(candidate);
+            }
+        }
+        for(Channel candidate:musicChannels) {
+            if(channelIdentity(candidate.name).equals(identity)
+                && !candidate.url.equals(c.url) && alternativeUrls.add(candidate.url)) {
                 activeAlternatives.add(candidate);
             }
         }
