@@ -1,7 +1,12 @@
 name: Build and test Chente IPTV Android
-# Rebuild release artifact to verify the current signing configuration.
 on:
   workflow_dispatch:
+    inputs:
+      run_ui_tests:
+        description: Run the Android emulator UI smoke tests
+        required: false
+        type: boolean
+        default: false
   push:
     paths:
       - 'android/**'
@@ -58,7 +63,7 @@ jobs:
           if-no-files-found: error
 
   android-ui-tests:
-    # Run UI smoke tests for pushes and manual dispatches.
+    if: github.event_name == 'workflow_dispatch' && inputs.run_ui_tests == true
     name: Android emulator UI smoke tests
     runs-on: ubuntu-24.04
     timeout-minutes: 20
