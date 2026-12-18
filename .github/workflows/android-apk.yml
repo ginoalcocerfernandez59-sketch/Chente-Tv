@@ -57,13 +57,15 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Run Android UI tests on emulator (best effort)
-        timeout-minutes: 15
+        timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: cd android && gradle --no-daemon connectedDebugAndroidTest
       - uses: actions/upload-artifact@v4
         if: always()
