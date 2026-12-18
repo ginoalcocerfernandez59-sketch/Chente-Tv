@@ -3,6 +3,7 @@ package tv.chente.app;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.espresso.Espresso;
+import androidx.test.espresso.action.ViewActions;
 import androidx.test.espresso.matcher.ViewMatchers;
 import androidx.test.espresso.assertion.ViewAssertions;
 import org.junit.Test;
@@ -28,7 +29,7 @@ public class MainActivitySmokeTest {
     @Test
     public void musicNavigationOpensMusicSection() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            Espresso.onView(ViewMatchers.withText(containsString("Música"))).perform(Espresso.click());
+            Espresso.onView(ViewMatchers.withText(containsString("Música"))).perform(ViewActions.click());
             Espresso.onView(ViewMatchers.withText("♫  MÚSICA EN VIVO"))
                     .check(ViewAssertions.matches(isDisplayed()));
         }
