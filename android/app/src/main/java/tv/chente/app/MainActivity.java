@@ -340,9 +340,20 @@ public class MainActivity extends Activity {
                         status.setText("Conectando con "+channel.name+"…");
                         play(channel);
                     });
-                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(54));
+                    LinearLayout musicRow=new LinearLayout(this);
+                    musicRow.setGravity(Gravity.CENTER_VERTICAL);
+                    musicRow.addView(item,new LinearLayout.LayoutParams(0,dp(54),1));
+                    Button star=button(favorites.contains(channel.url)?"★":"☆");
+                    star.setTextSize(22);
+                    star.setOnClickListener(v -> {
+                        if(!favorites.add(channel.url)) favorites.remove(channel.url);
+                        prefs.edit().putStringSet("favorites",new LinkedHashSet<>(favorites)).apply();
+                        star.setText(favorites.contains(channel.url)?"★":"☆");
+                    });
+                    musicRow.addView(star,new LinearLayout.LayoutParams(dp(54),dp(54)));
+                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(58));
                     lp.setMargins(0,dp(4),0,dp(4));
-                    content.addView(item,lp);
+                    content.addView(musicRow,lp);
                 }
             });
         });
@@ -785,16 +796,21 @@ public class MainActivity extends Activity {
         content.addView(label(onlyFavorites?"★  FAVORITOS":"◷  ÚLTIMOS VISTOS",19));
         List<String> urls=onlyFavorites?new ArrayList<>(favorites):new ArrayList<>(recent);
         int count=0;
-        for(String url:urls) for(Channel c:channels) if(c.url.equals(url)) {
+        for(String url:urls) {
+            Channel c=null;
+            for(Channel candidate:channels) if(candidate.url.equals(url)) { c=candidate; break; }
+            if(c==null) for(Channel candidate:musicChannels) if(candidate.url.equals(url)) { c=candidate; break; }
+            if(c==null) continue;
+            final Channel savedChannel=c;
             LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
             row.setBackground(surface(Color.rgb(10,31,52),Color.rgb(13,123,210)));
-            TextView name=label(c.name+" · "+c.country,15);
+            TextView name=label(savedChannel.name+" · "+savedChannel.country,15);
             row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
-            Button open=button("▶"); open.setOnClickListener(v -> play(c));
+            Button open=button("▶"); open.setOnClickListener(v -> play(savedChannel));
             row.addView(open);
             if(onlyFavorites) {
                 Button remove=button("★"); remove.setOnClickListener(v -> {
-                    favorites.remove(c.url); prefs.edit().putStringSet("favorites",new LinkedHashSet<>(favorites)).apply();
+                    favorites.remove(savedChannel.url); prefs.edit().putStringSet("favorites",new LinkedHashSet<>(favorites)).apply();
                     showSavedChannels(true);
                 }); row.addView(remove);
             }
