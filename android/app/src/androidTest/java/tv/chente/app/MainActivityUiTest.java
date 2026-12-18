@@ -27,6 +27,15 @@ public class MainActivityUiTest {
         onView(withText("CANALES EN PORTUGUÊS · BRASIL")).perform(scrollTo()).check(matches(isDisplayed()));
     }
 
+    @Test public void boliviaOfficialAccessShowsUnitelAndEntelSignalsSeparately() {
+        onView(withText("VER CANALES DE FÚTBOL")).perform(click());
+        onView(withText(containsString("CANALES DE BOLIVIA"))).perform(scrollTo()).check(matches(isDisplayed()));
+        onView(withText("▶  ENTEL GOL · CANAL 56")).perform(scrollTo()).check(matches(isDisplayed()));
+        onView(withText("▶  ENTEL GOL+ · CANAL 57")).perform(scrollTo()).check(matches(isDisplayed()));
+        onView(withText("▶  FÚTBOL CANAL · CANAL 59")).perform(scrollTo()).check(matches(isDisplayed()));
+        onView(withText("▶  UNITEL SANTA CRUZ · EN VIVO")).perform(scrollTo()).check(matches(isDisplayed()));
+    }
+
     @Test public void appShowsApprovedMusicNavigation() {
         onView(withText("♫  Música")).check(matches(isDisplayed())).perform(click());
         onView(withText("♫  MÚSICA EN VIVO")).check(matches(isDisplayed()));
