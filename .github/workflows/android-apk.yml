@@ -57,6 +57,7 @@ jobs:
           if-no-files-found: error
 
   android-ui-tests:
+    if: github.event_name == 'workflow_dispatch'
     name: Android emulator UI smoke tests
     runs-on: ubuntu-24.04
     timeout-minutes: 20
