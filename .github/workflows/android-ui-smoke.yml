@@ -9,11 +9,14 @@ on:
       - feature/blue-tech-icon-design
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   android-ui:
     name: Launch app and verify main sections
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -24,7 +27,13 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Run instrumented tests on Android emulator
+        timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -32,5 +41,14 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           working-directory: android
           script: gradle --no-daemon connectedDebugAndroidTest
+
+      - name: Upload Android test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chente-tv-android-test-results
+          path: android/app/build/reports/androidTests/connected/
+          if-no-files-found: ignore
