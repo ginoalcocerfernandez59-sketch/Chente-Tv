@@ -906,6 +906,25 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override public void onBackPressed() {
+        if(playerDialog!=null && playerDialog.isShowing()) {
+            playerDialog.dismiss();
+            return;
+        }
+        if("CANALES".equals(screen) && selectedCountry!=null) {
+            selectedCountry=null;
+            renderCountryFolders();
+            return;
+        }
+        if(!"PARTIDOS".equals(screen)) {
+            selectedCountry=null;
+            featuredTarget=null;
+            showMatches();
+            return;
+        }
+        super.onBackPressed();
+    }
+
     @Override protected void onStart() {
         super.onStart();
         if(resumePlaybackAfterStop && player!=null && activeChannel!=null) {
