@@ -269,7 +269,7 @@ public class MainActivity extends Activity {
 
     private String get(String address) throws Exception {
         HttpURLConnection c=(HttpURLConnection)new URL(address).openConnection();
-        c.setConnectTimeout(9000); c.setReadTimeout(14000);
+        c.setConnectTimeout(5000); c.setReadTimeout(8000);
         c.setRequestProperty("User-Agent","ChenteTV/2.0 Android");
         try {
             int code=c.getResponseCode();
@@ -556,15 +556,12 @@ public class MainActivity extends Activity {
             String[][] sources={
                 
                 {"Bolivia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bo.m3u"},
-                {"Brasil","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/br.m3u"},
-                {"Deportes internacionales","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u"},
                 {"Argentina","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ar.m3u"},
-                {"Chile","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/cl.m3u"},
-                {"Colombia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/co.m3u"},
-                {"Ecuador","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ec.m3u"},
-                {"Paraguay","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/py.m3u"},
+                {"Brasil","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/br.m3u"},
                 {"Perú","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/pe.m3u"},
-                {"Uruguay","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/uy.m3u"}
+                {"Colombia","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/co.m3u"},
+                {"México","https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/mx.m3u"},
+                {"Deportes internacionales","https://nexonic-technologies.github.io/nexonic-iptv/playlists/categories/sports.m3u"}
             };
             int failed=0;
             for(String[] source:sources) {
