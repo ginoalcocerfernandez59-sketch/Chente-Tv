@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
             List<Channel> loaded=new ArrayList<>();
             String error=null;
             try {
-                String playlist=get("https://nexonic-technologies.github.io/nexonic-iptv/playlists/radio/all.m3u");
+                String playlist=get("https://nexonic-technologies.github.io/nexonic-iptv/playlists/radio/countries/bo.m3u");
                 String[] lines=playlist.replace("\uFEFF","").split("\\r?\\n");
                 String name="Radio", category="Música", logo="";
                 for(String raw:lines) {
