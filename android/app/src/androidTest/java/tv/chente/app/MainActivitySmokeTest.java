@@ -39,7 +39,7 @@ public class MainActivitySmokeTest {
     public void footballNavigationShowsMatchEvents() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             Espresso.onView(ViewMatchers.withText(containsString("Fútbol en vivo"))).perform(ViewActions.click());
-            Espresso.onView(ViewMatchers.withText("EVENTOS DE FÚTBOL · EN VIVO Y PRÓXIMOS"))
+            Espresso.onView(ViewMatchers.withText("CANALES DE FÚTBOL"))
                     .check(ViewAssertions.matches(isDisplayed()));
         }
     }
