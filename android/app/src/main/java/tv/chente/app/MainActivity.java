@@ -656,7 +656,9 @@ public class MainActivity extends Activity {
                     }
                 } else if(render && selectedCountry==null) renderCountryFolders();
                 else if(render) renderCountryChannels();
-                else renderInlineChannels();
+                else if("FAVORITOS".equals(screen)) showSavedChannels(true);
+                else if("RECIENTES".equals(screen)) showSavedChannels(false);
+                else if("CANALES".equals(screen)) renderInlineChannels();
             });
         });
     }
