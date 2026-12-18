@@ -1,4 +1,5 @@
 name: Build and test Chente IPTV Android
+# Rebuild release artifact to verify the current signing configuration.
 on:
   workflow_dispatch:
   push:
