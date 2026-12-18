@@ -18,7 +18,7 @@ public class MainActivitySmokeTest {
     @Test
     public void appLaunchesAndShowsApprovedSections() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            Espresso.onView(ViewMatchers.withText("Chente ")).check(ViewAssertions.matches(isDisplayed()));
+            Espresso.onView(ViewMatchers.withText(containsString("CHENTE IPTV"))).check(ViewAssertions.matches(isDisplayed()));
             Espresso.onView(ViewMatchers.withText(containsString("Fútbol en vivo")))
                     .check(ViewAssertions.matches(isDisplayed()));
             Espresso.onView(ViewMatchers.withText(containsString("Música")))
