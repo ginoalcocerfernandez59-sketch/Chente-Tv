@@ -7,11 +7,11 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.action.ViewActions.click;
-import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static org.hamcrest.Matchers.containsString;
 
 @RunWith(AndroidJUnit4.class)
@@ -28,7 +28,8 @@ public class MainActivityUiTest {
     }
 
     @Test public void boliviaOfficialAccessShowsUnitelAndEntelSignalsSeparately() {
-        onView(withText("VER CANALES DE FÚTBOL")).perform(click());
+        // Los accesos oficiales bolivianos están en la pantalla principal,
+        // dentro del catálogo destacado; no en la lista M3U descargada.
         onView(withText(containsString("CANALES DE BOLIVIA"))).perform(scrollTo()).check(matches(isDisplayed()));
         onView(withText("▶  ENTEL GOL · CANAL 56")).perform(scrollTo()).check(matches(isDisplayed()));
         onView(withText("▶  ENTEL GOL+ · CANAL 57")).perform(scrollTo()).check(matches(isDisplayed()));
