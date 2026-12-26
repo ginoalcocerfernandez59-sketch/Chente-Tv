@@ -1,65 +1,45 @@
 {
-  "app": "Chente IPTV",
-  "version": "2.0.0",
-  "access": {
-    "registration": false,
-    "password": false,
-    "subscriptionRequiredForPaidChannels": true
+  "app": "CHENTE EN VIVO",
+  "version": "3.0.0",
+  "purpose": "Aplicación exclusivamente de fútbol en español.",
+  "competitions": [
+    "Premier League",
+    "Brasileirão",
+    "Liga Argentina",
+    "Liga Boliviana",
+    "Champions League",
+    "LaLiga",
+    "Serie A italiana",
+    "Bundesliga",
+    "Ligue 1"
+  ],
+  "matchData": {
+    "provider": "API-Football",
+    "status": "pending_credentials_and_server_proxy",
+    "apiKeyMustRemainOnServer": true
   },
-  "sections": [
+  "playback": {
+    "mode": "official_provider_handoff",
+    "directThirdPartyRestreaming": false,
+    "language": "Spanish only",
+    "drmAndSubscriptionsRespected": true
+  },
+  "officialProviders": [
     {
-      "id": "matches",
-      "name": "FÚTBOL EN VIVO",
-      "description": "Canales deportivos por país y agenda de competiciones sudamericanas."
+      "name": "ENTEL TV / ENTEL GOL",
+      "url": "https://www.entel.bo/"
     },
     {
-      "id": "music",
-      "name": "MÚSICA",
-      "description": "Señales públicas de música y conciertos."
-    }
-  ],
-  "footballCoverage": {
-    "countries": [
-      "Argentina",
-      "Bolivia",
-      "Brasil",
-      "Perú",
-      "Colombia",
-      "México"
-    ],
-    "priorityChannel": "ESPN",
-    "priorityNote": "ESPN debe aparecer solo cuando exista una señal oficial autorizada y verificada para el país; su disponibilidad no está confirmada en las listas públicas consultadas."
-  },
-  "channelSources": [
-    {
-      "name": "Listas públicas por país (catálogo ligero)",
-      "countries": [
-        "ar",
-        "bo",
-        "br",
-        "pe",
-        "co",
-        "mx"
-      ],
-      "baseUrl": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/countries/",
-      "type": "public_playlist",
-      "filter": "Cargar solo el país seleccionado y filtrar grupos deportivos."
+      "name": "Tigo Sports Bolivia",
+      "url": "https://play.google.com/store/apps/details?id=bo.com.tigosports"
     },
     {
-      "name": "Música",
-      "url": "https://raw.githubusercontent.com/nexonic-technologies/nexonic-iptv/main/playlists/radio/all.m3u",
-      "type": "public_playlist",
-      "filter": "Cargar únicamente al abrir Música; mostrar las emisoras de radio disponibles."
+      "name": "Disney+",
+      "url": "https://www.disneyplus.com/"
+    },
+    {
+      "name": "Fanatiz",
+      "url": "https://fanatiz.com/es/"
     }
-  ],
-  "premiumChannels": {
-    "examples": [
-      "ESPN",
-      "DSports",
-      "TNT Sports",
-      "TyC Sports"
-    ],
-    "policy": "No mostrar como disponibles ni reproducir señales premium sin acceso o autorización del titular de derechos."
-  },
-  "note": "Carga una sola lista de país a la vez para mantener la app ligera. La disponibilidad de señales públicas cambia y no confirma derechos de retransmisión."
+  ]
 }
