@@ -1,43 +1,24 @@
-# Chente IPTV
+# CHENTE EN VIVO
+Aplicación enfocada exclusivamente en fútbol en español para usuarios de Bolivia.
 
-Aplicación gratuita en desarrollo para Android TV Box, Smart TV y celulares.
+## Incluye
+- Premier League, Brasileirão, Liga Argentina, Liga Boliviana, Champions League, LaLiga, Serie A italiana, Bundesliga y Ligue 1.
+- Pantallas para partidos de hoy, en directo y próximos.
+- Accesos a plataformas oficiales para consultar transmisiones.
+- Aplicación Android con interfaz local para celular y Android TV.
 
-## Alcance aprobado
-La aplicación tiene dos secciones principales:
+## Estado real
+La interfaz y la base Android se están preparando. **Los marcadores reales todavía no están conectados**: API-Football requiere una clave y las consultas deben pasar por un backend seguro; nunca se debe incluir la clave dentro del APK o del código público. El plan gratuito publicado ofrece 100 solicitudes por día: https://www.api-football.com/pricing
+Cobertura por temporada: https://www.api-football.com/coverage
 
-1. **Fútbol en vivo**
-   - Agenda de partidos y competiciones.
-   - Catálogo deportivo organizado por países y categorías.
-   - Prioridad latinoamericana: Argentina, Brasil, Bolivia, Perú, Colombia, México, Uruguay, Chile y otros países.
-   - Cobertura europea complementaria.
-   - ESPN, DSports, TNT Sports, TyC Sports y otros canales premium solo mediante acceso autorizado; no se promete acceso gratuito ni se simula disponibilidad.
+## Derechos
+CHENTE EN VIVO no redistribuye señales de televisión. Los partidos se abren mediante plataformas oficiales, respetando derechos territoriales, suscripciones y DRM. ENTEL informó que posee los derechos exclusivos de la División Profesional boliviana y advierte contra la retransmisión no autorizada: https://institucional.entel.bo/
 
-2. **Música**
-   - Radios por internet y señales musicales disponibles.
-   - Conciertos y transmisiones en vivo cuando exista una fuente válida.
-   - Lista musical integrada y botón para actualizarla.
-
-## Experiencia
-- Interfaz sencilla para Android TV Box, Smart TV y celulares.
-- Reproductor integrado.
-- Catálogos configurados dentro de la aplicación; el usuario no necesita importar listas M3U manualmente.
-- Sin películas, series, taxis, delivery ni sección para adultos.
-
-## Estado honesto
-La app sigue en desarrollo. Las listas públicas pueden cambiar, quedar fuera de línea o tener restricciones regionales. Que un canal aparezca en un listado no garantiza que la señal funcione ni que esté autorizada para retransmisión en Bolivia. La reproducción debe verificarse con pruebas reales en dispositivos.
-
-## APK Android
-GitHub Actions genera un APK debug de prueba. El workflow también puede generar un APK release firmado cuando se configuren estos secretos privados del repositorio:
-- `CHENTE_KEYSTORE_BASE64`: archivo JKS codificado en Base64.
-- `CHENTE_KEYSTORE_PASSWORD`: contraseña del almacén.
-- `CHENTE_KEY_ALIAS`: alias de la clave.
-- `CHENTE_KEY_PASSWORD`: contraseña de la clave.
-
-Conserva el archivo JKS y sus contraseñas de forma privada. No los subas al repositorio ni los compartas en el chat. Si los secretos no están configurados, solo se genera el APK debug; no se presenta como versión final.
+## APK
+El workflow `.github/workflows/android-apk.yml` genera un APK debug al actualizar el código. El APK de prueba no equivale a una versión release firmada. Para release se necesita una clave privada y sus secretos en GitHub.
 
 ## Pendiente antes del lanzamiento
-1. Completar y revisar las pruebas de interfaz Android.
-2. Probar reproducción real de radios y señales deportivas disponibles.
-3. Probar navegación y reproducción con control remoto en una TV Box y en celulares reales.
-4. Configurar firma privada y generar el APK release firmado.
-5. Obtener fuentes y autorizaciones válidas para cualquier canal premium que se quiera ofrecer.
+1. Conectar backend seguro de marcadores y configurar API-Football.
+2. Confirmar derechos, idioma y acceso desde Bolivia para cada partido/proveedor.
+3. Probar en celulares y Android TV reales.
+4. Firmar la versión release con una clave privada del propietario.
