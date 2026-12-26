@@ -1,45 +1,16 @@
 {
   "app": "CHENTE EN VIVO",
-  "version": "3.0.0",
-  "purpose": "Aplicación exclusivamente de fútbol en español.",
-  "competitions": [
-    "Premier League",
-    "Brasileirão",
-    "Liga Argentina",
-    "Liga Boliviana",
-    "Champions League",
-    "LaLiga",
-    "Serie A italiana",
-    "Bundesliga",
-    "Ligue 1"
-  ],
-  "matchData": {
-    "provider": "API-Football",
-    "status": "pending_credentials_and_server_proxy",
-    "apiKeyMustRemainOnServer": true
+  "version": "3.1.0",
+  "purpose": "Solo partidos de fútbol en directo de las competiciones acordadas.",
+  "competitions": ["Premier League", "Brasileirão", "Liga Argentina", "Liga Boliviana", "Champions League", "LaLiga", "Serie A italiana", "Bundesliga", "Ligue 1"],
+  "liveGate": {
+    "endpoint": "/api/live",
+    "refreshSeconds": 60,
+    "failClosed": true,
+    "required": ["status=LIVE", "sport=football", "language=es", "countryAvailable=true", "authorized=true", "watchUrl=https"],
+    "emptyState": "No hay fútbol en vivo en este momento",
+    "neverShowNonLiveContent": true
   },
-  "playback": {
-    "mode": "official_provider_handoff",
-    "directThirdPartyRestreaming": false,
-    "language": "Spanish only",
-    "drmAndSubscriptionsRespected": true
-  },
-  "officialProviders": [
-    {
-      "name": "ENTEL TV / ENTEL GOL",
-      "url": "https://www.entel.bo/"
-    },
-    {
-      "name": "Tigo Sports Bolivia",
-      "url": "https://play.google.com/store/apps/details?id=bo.com.tigosports"
-    },
-    {
-      "name": "Disney+",
-      "url": "https://www.disneyplus.com/"
-    },
-    {
-      "name": "Fanatiz",
-      "url": "https://fanatiz.com/es/"
-    }
-  ]
+  "matchData": {"provider": "API-Football", "status": "pending_backend_and_credentials", "apiKeyMustRemainOnServer": true},
+  "playback": {"mode": "official_provider_handoff", "directThirdPartyRestreaming": false, "language": "Spanish only", "territorialRightsAndDRMRespected": true}
 }
