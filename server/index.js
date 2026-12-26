@@ -8,7 +8,7 @@ const API_KEY = process.env.API_FOOTBALL_KEY || '';
 const API_BASE = 'https://v3.football.api-sports.io';
 const LIVE_STATUSES = new Set(['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE']);
 const LEAGUE_IDS = new Set([39, 71, 128, 344, 2, 140, 135, 78, 61]);
-const ALLOWED_HOSTS = (process.env.CHENTE_ALLOWED_HOSTS || 'disneyplus.com,entel.bo,dazn.com,espn.com').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+const ALLOWED_HOSTS = (process.env.CHENTE_ALLOWED_HOSTS || 'disneyplus.com,entel.bo,dazn.com,espn.com,foxsports.com,fox.com,telemundo.com,vix.com,tudn.com,beinsports.com,tntsports.com').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 let cachedAt = 0;
 let cachedEvents = [];
 let refreshing = null;
@@ -38,7 +38,7 @@ function normalizeEvent(item, streams) {
   if (!fixture || !league || !teams || !LIVE_STATUSES.has(status)) return null;
   if (!LEAGUE_IDS.has(Number(league.id))) return null;
 
-  const stream = streams.find(entry =>
+  const availableStreams = streams.filter(entry =>
     Number(entry.fixtureId) === Number(fixture.id) &&
     entry.authorized === true &&
     entry.country === 'BO' &&
@@ -46,9 +46,13 @@ function normalizeEvent(item, streams) {
     typeof entry.watchUrl === 'string' &&
     isApprovedUrl(entry.watchUrl) &&
     typeof entry.provider === 'string' && entry.provider.trim()
-  );
-  // A live score alone is never enough to expose a watch button.
-  if (!stream) return null;
+  ).map(entry => ({
+    provider: entry.provider.trim(),
+    watchUrl: entry.watchUrl,
+    authorized: true
+  }));
+  // A live score alone is never enough to expose watch options.
+  if (!availableStreams.length) return null;
 
   return {
     status: 'LIVE',
@@ -61,8 +65,7 @@ function normalizeEvent(item, streams) {
     home: String(teams.home && teams.home.name || ''),
     away: String(teams.away && teams.away.name || ''),
     minute: fixture.status && fixture.status.elapsed ? String(fixture.status.elapsed) + "'" : '',
-    provider: stream.provider.trim(),
-    watchUrl: stream.watchUrl
+    streams: availableStreams
   };
 }
 async function loadLiveEvents() {
