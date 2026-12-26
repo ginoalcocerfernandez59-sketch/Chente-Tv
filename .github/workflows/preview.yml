@@ -1,4 +1,4 @@
-name: Build Chente IPTV preview package
+name: Build CHENTE EN VIVO preview package
 on:
   push:
     branches: [main]
@@ -17,18 +17,20 @@ jobs:
           test -s manifest.webmanifest
           test -s sw.js
           test -s icon.svg
-          grep -q 'Chente IPTV' index.html
-          grep -q 'Chente IPTV' manifest.webmanifest
+          grep -q 'CHENTE' index.html
+          grep -q 'CHENTE' manifest.webmanifest
+          grep -q 'Premier League' index.html
+          grep -q 'Liga Boliviana' index.html
       - name: Create preview package
         run: |
           mkdir -p package
-          cp index.html manifest.webmanifest sw.js icon.svg README.md package/
+          cp index.html manifest.webmanifest sw.js icon.svg README.md channels.json package/
           cd package
-          zip -r ../chente-iptv-web-preview.zip .
+          zip -r ../chente-en-vivo-web-preview.zip .
       - name: Upload preview package
         uses: actions/upload-artifact@v4
         with:
-          name: chente-iptv-web-preview
-          path: chente-iptv-web-preview.zip
+          name: chente-en-vivo-web-preview
+          path: chente-en-vivo-web-preview.zip
           if-no-files-found: error
           retention-days: 30
