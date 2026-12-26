@@ -8,7 +8,7 @@ const API_KEY = process.env.API_FOOTBALL_KEY || '';
 const API_BASE = 'https://v3.football.api-sports.io';
 const LIVE_STATUSES = new Set(['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE']);
 const LEAGUE_IDS = new Set([39, 71, 128, 344, 2, 140, 135, 78, 61]);
-const ALLOWED_HOSTS = (process.env.CHENTE_ALLOWED_HOSTS || 'disneyplus.com,entel.bo').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+const ALLOWED_HOSTS = (process.env.CHENTE_ALLOWED_HOSTS || 'disneyplus.com,entel.bo,dazn.com,espn.com').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 let cachedAt = 0;
 let cachedEvents = [];
 let refreshing = null;
