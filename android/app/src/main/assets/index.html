@@ -10,17 +10,19 @@
 <div class="leagues" aria-label="Competiciones incluidas"><span class="league">Premier League</span><span class="league">Brasileirão</span><span class="league">Liga Argentina</span><span class="league">Liga Boliviana</span><span class="league">Champions League</span><span class="league">LaLiga</span><span class="league">Serie A</span><span class="league">Bundesliga</span><span class="league">Ligue 1</span></div>
 <div class="foot">CHENTE EN VIVO. No retransmitimos señales ajenas ni mostramos canales permanentes, repeticiones o contenido que no sea fútbol en directo. Si la comprobación falla o no hay una señal válida, la aplicación permanece en espera.</div></main>
 <script>
-const panel=document.getElementById('panel'),statusText=document.getElementById('status');\nconst API_BASE=(document.querySelector('meta[name="chente-api-base"]')?.content||'').replace(/\\/$/,'');
+const panel=document.getElementById('panel'),statusText=document.getElementById('status');
+const API_BASE=(document.querySelector('meta[name="chente-api-base"]')?.content||'').replace(/\/$/,'');
 function waiting(title='No hay fútbol en vivo en este momento',detail='Cuando exista un partido en juego con una transmisión oficial activa en español y disponible en Bolivia, aparecerá aquí.'){
  statusText.textContent='SIN TRANSMISIONES VERIFICADAS';
  panel.innerHTML='<div class="empty"><div class="ballbig">⚽</div><strong>'+title+'</strong>'+detail+'</div>';
 }
 function validEvent(x){
- return x && x.status==='LIVE' && x.sport==='football' && x.language==='es' && x.countryAvailable===true && x.authorized===true && typeof x.watchUrl==='string' && /^https:\/\//i.test(x.watchUrl) && x.competition && x.home && x.away;
+ return x && x.status==='LIVE' && x.sport==='football' && x.language==='es' && x.countryAvailable===true && x.authorized===true && Array.isArray(x.streams) && x.streams.some(v=>v && v.authorized===true && typeof v.provider==='string' && typeof v.watchUrl==='string' && /^https:\/\//i.test(v.watchUrl)) && x.competition && x.home && x.away;
 }
 async function refresh(){
  try{
-  if(!API_BASE){waiting('No hay fútbol en vivo en este momento','El servicio de partidos todavía no está conectado. No mostraremos señales ni partidos inventados.');return;}\n  const r=await fetch(API_BASE+'/api/live',{cache:'no-store',headers:{'Accept':'application/json'}});
+  if(!API_BASE){waiting('No hay fútbol en vivo en este momento','El servicio de partidos todavía no está conectado. No mostraremos señales ni partidos inventados.');return;}
+  const r=await fetch(API_BASE+'/api/live',{cache:'no-store',headers:{'Accept':'application/json'}});
   if(!r.ok) throw new Error('unavailable');
   const data=await r.json();
   const events=Array.isArray(data.events)?data.events.filter(validEvent):[];
