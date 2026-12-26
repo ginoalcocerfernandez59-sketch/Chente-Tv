@@ -1,4 +1,4 @@
-name: Validate and deploy Chente IPTV
+name: Validate and deploy CHENTE EN VIVO
 on:
   push:
     branches: [main]
@@ -16,15 +16,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Validate web app
+      - name: Validate football-only app
         run: |
           test -s index.html
           test -s manifest.webmanifest
           test -s sw.js
           test -s icon.svg
-          grep -q 'Chente IPTV' index.html
-          grep -q 'Chente IPTV' manifest.webmanifest
-          grep -q 'function startPlayback' index.html
+          grep -q 'CHENTE' index.html
+          grep -q 'CHENTE' manifest.webmanifest
+          grep -q 'Premier League' index.html
+          grep -q 'Liga Boliviana' index.html
+          ! grep -q 'function startPlayback' index.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
