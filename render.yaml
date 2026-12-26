@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: chente-en-vivo-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: API_FOOTBALL_KEY
+        sync: false
+      - key: CHENTE_STREAMS_JSON
+        sync: false
+      - key: CHENTE_ALLOWED_HOSTS
+        value: disneyplus.com,entel.bo
