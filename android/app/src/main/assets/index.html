@@ -28,7 +28,7 @@ async function refresh(){
   const events=Array.isArray(data.events)?data.events.filter(validEvent):[];
   if(!events.length){waiting();return;}
   statusText.textContent='FÚTBOL EN DIRECTO';
-  panel.innerHTML='<div class="matches">'+events.map((x)=>'<article class="match"><span class="livepill">● EN DIRECTO</span><strong>'+escapeText(x.home)+' vs '+escapeText(x.away)+'</strong><small>'+escapeText(x.competition)+(x.minute?' · '+escapeText(x.minute):'')+'</small><div class="provider">Elige dónde verlo:</div><div class="provider-options">'+x.streams.filter(v=>v && v.authorized===true && /^https:\/\//i.test(v.watchUrl||'')).map((v,i)=>'<a href="'+escapeAttr(v.watchUrl)+'" target="_blank" rel="noopener noreferrer">Opción '+(i+1)+': '+escapeText(v.provider)+'</a>').join('')+'</div></article>').join('')+'</div>';
+  panel.innerHTML='<div class="matches">'+events.map((x)=>'<article class="match"><span class="livepill">● EN DIRECTO</span><strong>'+escapeText(x.home)+' vs '+escapeText(x.away)+'</strong><small>'+escapeText(x.competition)+(x.minute?' · '+escapeText(x.minute):'')+'</small><div class="provider">Elige dónde verlo:</div><div class="provider-options">'+x.streams.filter(v=>v && v.authorized===true && /^https:\/\//i.test(v.watchUrl||'')).map((v,i)=>'<a href="'+escapeAttr(v.watchUrl)+'">Opción '+(i+1)+': '+escapeText(v.provider)+'</a>').join('')+'</div></article>').join('')+'</div>';
  }catch(_){waiting();}
 }
 function escapeText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
