@@ -1,20 +1,13 @@
 {
-  "name": "Chente IPTV",
-  "short_name": "Chente IPTV",
-  "description": "IPTV con listas M3U/M3U8 y canales deportivos",
+  "name": "CHENTE EN VIVO",
+  "short_name": "CHENTE",
+  "description": "Fútbol en vivo, agenda y plataformas oficiales en español.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
-  "background_color": "#080d1b",
-  "theme_color": "#080d1b",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "orientation": "portrait",
+  "background_color": "#0b0e14",
+  "theme_color": "#10131b",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
