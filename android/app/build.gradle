@@ -1,4 +1,4 @@
-// Chente TV Android build with emulator-driven UI smoke tests.
+// CHENTE EN VIVO Android build.
 plugins { id 'com.android.application' }
 
 def releaseStoreFile = System.getenv('CHENTE_KEYSTORE_FILE')
@@ -14,8 +14,8 @@ android {
         applicationId 'tv.chente.app'
         minSdk 23
         targetSdk 28
-        versionCode 9
-        versionName '1.3.2'
+        versionCode 10
+        versionName '3.0.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions {
