@@ -94,6 +94,8 @@ function normalizeEvent(item, streams) {
     home: String(teams.home && teams.home.name || ''),
     away: String(teams.away && teams.away.name || ''),
     minute: fixture.status && fixture.status.elapsed ? String(fixture.status.elapsed) + "'" : '',
+    homeGoals: item.goals && item.goals.home,
+    awayGoals: item.goals && item.goals.away,
     streams: availableStreams
   };
 }
