@@ -138,6 +138,7 @@ public class MainActivity extends Activity {
                         playCurrentStream();
                     } else {
                         Toast.makeText(MainActivity.this, "No hay otra señal autorizada disponible.", Toast.LENGTH_LONG).show();
+                        closePlayer();
                     }
                 }
             });
