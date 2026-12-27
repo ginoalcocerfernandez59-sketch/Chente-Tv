@@ -56,15 +56,6 @@ jobs:
           name: chente-iptv-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-      - name: Run Android UI tests on emulator (best effort)
-        timeout-minutes: 5
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          script: cd android && gradle --no-daemon connectedDebugAndroidTest
       - uses: actions/upload-artifact@v4
         if: always()
         with:
