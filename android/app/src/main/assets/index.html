@@ -44,7 +44,8 @@ function renderUpcoming(items){
  if(!items.length){target.innerHTML='<div class="empty">No hay próximos partidos publicados para estas competiciones en los siguientes 7 días.</div>';return;}
  target.innerHTML=items.map(x=>{const d=new Date(x.kickoff);const time=Number.isNaN(d.getTime())?'Horario por confirmar':new Intl.DateTimeFormat('es-BO',{timeZone:'America/La_Paz',weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);return '<article class="fixture"><span class="soonpill">PRÓXIMAMENTE</span><div class="teams">'+escapeText(x.home)+' vs '+escapeText(x.away)+'</div><div class="time">'+escapeText(time)+' · Bolivia</div><div class="competition">'+escapeText(x.competition)+'</div></article>';}).join('');
 }
-function playInApp(streamsJson,titleJson){try{const streams=JSON.parse(streamsJson),title=JSON.parse(titleJson);if(window.ChentePlayer&&typeof window.ChentePlayer.playStreams==='function'){window.ChentePlayer.playStreams(JSON.stringify(streams),title);}else{alert('La reproducción integrada está disponible en la aplicación Android.');}}catch(e){console.error('Playback bridge error',e);}}\nfunction escapeText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function playInApp(streamsJson,titleJson){try{const streams=JSON.parse(streamsJson),title=JSON.parse(titleJson);if(window.ChentePlayer&&typeof window.ChentePlayer.playStreams==='function'){window.ChentePlayer.playStreams(JSON.stringify(streams),title);}else{alert('La reproducción integrada está disponible en la aplicación Android.');}}catch(e){console.error('Playback bridge error',e);}}
+function escapeText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function escapeAttr(s){return escapeText(s).replace(/'/g,'&#39;');}
 waiting('No hay fútbol en vivo en este momento');refresh();setInterval(refresh,20000);
 </script><script>
