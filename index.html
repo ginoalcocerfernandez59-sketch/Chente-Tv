@@ -36,13 +36,24 @@ async function refresh(){
    return;
   }
   statusText.textContent='ENCUENTROS EN JUEGO';
-  panel.innerHTML='<div class="matches">'+events.map((x)=>'<article class="match"><span class="livepill">● EN VIVO</span><div class="pitch"><div class="pitchteam">'+escapeText(x.home)+'<small>LOCAL</small></div><div class="pitchscore">'+(x.homeGoals??'-')+' : '+(x.awayGoals??'-')+'</div><div class="pitchteam">'+escapeText(x.away)+'<small>VISITANTE</small></div></div><div class="pitchlabel">'+escapeText(x.competition)+(x.minute?' · '+escapeText(x.minute):'')+'</div>'+(Array.isArray(x.streams)&&x.streams.some(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||''))?'<div class="provider">Señal oficial disponible:</div><div class="provider-options">'+x.streams.filter(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||'')).map(v=>'<a href="'+escapeAttr(v.watchUrl)+'">Ver en '+escapeText(v.provider)+'</a>').join('')+'</div>':'<small>Marcador en vivo. La señal oficial se mostrará si está disponible en Bolivia.</small>')+'</article>').join('')+'</div>'
+  panel.innerHTML='<div class="matches">'+events.map((x)=>'<article class="match"><span class="livepill">● EN VIVO</span><div class="pitch"><div class="pitchteam">'+escapeText(x.home)+'<small>LOCAL</small></div><div class="pitchscore">'+(x.homeGoals??'-')+' : '+(x.awayGoals??'-')+'</div><div class="pitchteam">'+escapeText(x.away)+'<small>VISITANTE</small></div></div><div class="pitchlabel">'+escapeText(x.competition)+(x.minute?' · '+escapeText(x.minute):'')+'</div>'+(Array.isArray(x.streams)&&x.streams.some(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||''))?'<div class="provider">Señal oficial disponible:</div><div class="provider-options">'+x.streams.filter(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||'')).map(v=>'<a href="'+escapeAttr(v.watchUrl)+'" onclick="return openNativeStreams(event,this)">Ver en '+escapeText(v.provider)+'</a>').join('')+'</div>':'<small>Marcador en vivo. La señal oficial se mostrará si está disponible en Bolivia.</small>')+'</article>').join('')+'</div>'
  }catch(_){waiting('No hay fútbol en vivo en este momento','El calendario de próximos encuentros se mantiene debajo. Los partidos aparecerán aquí cuando comiencen.');}
 }
 function renderUpcoming(items){
  const target=document.getElementById('fixtures'); if(!target)return;
  if(!items.length){target.innerHTML='<div class="empty">No hay próximos partidos publicados para estas competiciones en los siguientes 7 días.</div>';return;}
  target.innerHTML=items.map(x=>{const d=new Date(x.kickoff);const time=Number.isNaN(d.getTime())?'Horario por confirmar':new Intl.DateTimeFormat('es-BO',{timeZone:'America/La_Paz',weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);return '<article class="fixture"><span class="soonpill">PRÓXIMAMENTE</span><div class="teams">'+escapeText(x.home)+' vs '+escapeText(x.away)+'</div><div class="time">'+escapeText(time)+' · Bolivia</div><div class="competition">'+escapeText(x.competition)+'</div></article>';}).join('');
+}
+function openNativeStreams(event,link){
+ const card=link.closest('.match');
+ const links=Array.from(card.querySelectorAll('.provider-options a'));
+ const streams=links.map(a=>({authorized:true,watchUrl:a.href,provider:a.textContent.replace(/^Ver en /,'')}));
+ if(window.ChentePlayer&&typeof window.ChentePlayer.playStreams==='function'){
+  event.preventDefault();
+  window.ChentePlayer.playStreams(JSON.stringify(streams),card.querySelector('.pitchlabel')?.textContent||'CHENTE EN VIVO');
+  return false;
+ }
+ return true;
 }
 function escapeText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function escapeAttr(s){return escapeText(s).replace(/'/g,'&#39;');}
