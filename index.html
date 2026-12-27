@@ -18,7 +18,7 @@ function waiting(title='No hay fútbol en vivo en este momento',detail='Cuando e
  panel.innerHTML='<div class="empty"><div class="ballbig">⚽</div><strong>'+title+'</strong>'+detail+'</div>';
 }
 function validEvent(x){
- return x && x.status==='LIVE' && x.sport==='football' && x.language==='es' && x.countryAvailable===true && x.authorized===true && Array.isArray(x.streams) && x.streams.some(v=>v && v.authorized===true && typeof v.provider==='string' && typeof v.watchUrl==='string' && /^https:\/\//i.test(v.watchUrl)) && x.competition && x.home && x.away;
+ return x && x.status==='LIVE' && x.sport==='football' && x.competition && x.home && x.away;
 }
 async function refresh(){
  try{
@@ -29,7 +29,7 @@ async function refresh(){
   const events=Array.isArray(data.events)?data.events.filter(validEvent):[];
   if(!events.length){waiting();return;}
   statusText.textContent='FÚTBOL EN DIRECTO';
-  panel.innerHTML='<div class="matches">'+events.map((x)=>'<article class="match"><span class="livepill">● EN DIRECTO</span><strong>'+escapeText(x.home)+' vs '+escapeText(x.away)+'</strong><small>'+escapeText(x.competition)+(x.minute?' · '+escapeText(x.minute):'')+'</small><div class="provider">Elige dónde verlo:</div><div class="provider-options">'+x.streams.filter(v=>v && v.authorized===true && /^https:\/\//i.test(v.watchUrl||'')).map((v,i)=>'<a href="'+escapeAttr(v.watchUrl)+'">Opción '+(i+1)+': '+escapeText(v.provider)+'</a>').join('')+'</div></article>').join('')+'</div>';
+  panel.innerHTML='<div class="matches">'+events.map((x)=>'<article class="match"><span class="livepill">● EN DIRECTO</span><strong>'+escapeText(x.home)+' vs '+escapeText(x.away)+'</strong><small>'+escapeText(x.competition)+(x.minute?' · '+escapeText(x.minute):'')+'</small>'+(Array.isArray(x.streams)&&x.streams.some(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||''))?'<div class="provider">Señal oficial disponible:</div><div class="provider-options">'+x.streams.filter(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||'')).map(v=>'<a href="'+escapeAttr(v.watchUrl)+'">Ver en '+escapeText(v.provider)+'</a>').join('')+'</div>':'<small>Marcador en vivo. La señal oficial se mostrará si está disponible en Bolivia.</small>')+'</article>').join('')+'</div>'
  }catch(_){waiting();}
 }
 function escapeText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
