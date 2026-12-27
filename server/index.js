@@ -50,12 +50,17 @@ function addDays(dateString, days) { const d = new Date(dateString + 'T12:00:00Z
 function allowedCompetition(name) {
   const value = String(name || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
   return [
-    /premier league/, /brasileir|brazilian serie a|serie a brazil/,
-    /liga profesional|primera division argentina|argentina primera/,
-    /division profesional|liga boliviana|bolivia/,
-    /champions league/, /la liga|laliga|spanish la liga/,
-    /italian serie a|serie a italy/, /bundesliga/, /ligue 1|french ligue/,
-    /libertadores/, /sudamericana/
+    /premier league/,
+    /brasileir|brazilian serie a|brazil serie a/,
+    /argentin.*(primera|liga profesional)|primera division argentina/,
+    /bolivia.*(division|primera)|bolivian.*(division|primera)|division profesional|liga boliviana/,
+    /champions league/,
+    /la liga|laliga|spanish la liga/,
+    /italian serie a|serie a italy/,
+    /bundesliga/,
+    /ligue 1|french ligue/,
+    /libertadores/,
+    /sudamericana/
   ].some(pattern => pattern.test(value));
 }
 function extractMatches(payload) {
