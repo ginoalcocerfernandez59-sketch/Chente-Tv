@@ -47,89 +47,119 @@ function dateInBolivia() {
   return get('year') + '-' + get('month') + '-' + get('day');
 }
 function addDays(dateString, days) { const d = new Date(dateString + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); }
+function allowedCompetition(name) {
+  const value = String(name || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+  return [
+    /premier league/, /brasileir|brazilian serie a|serie a brazil/,
+    /liga profesional|primera division argentina|argentina primera/,
+    /division profesional|liga boliviana|bolivia/,
+    /champions league/, /la liga|laliga|spanish la liga/,
+    /italian serie a|serie a italy/, /bundesliga/, /ligue 1|french ligue/,
+    /libertadores/, /sudamericana/
+  ].some(pattern => pattern.test(value));
+}
+function extractMatches(payload) {
+  if (Array.isArray(payload)) return payload;
+  for (const key of ['matches', 'response', 'data', 'fixtures', 'results']) {
+    if (Array.isArray(payload && payload[key])) return payload[key];
+  }
+  if (payload && payload.match) return [payload];
+  return [];
+}
+function matchObject(item) { return item && item.match && typeof item.match === 'object' ? item.match : item; }
+function statusText(value) { return String(value || '').toLowerCase(); }
+function isLiveStatus(value) {
+  const s = statusText(value);
+  return /live|in.play|1st half|first half|2nd half|second half|half.time|extra.time|penalt|in.progress|playing/.test(s);
+}
+function isUpcomingStatus(value, kickoff) {
+  const s = statusText(value);
+  if (/finished|full.time|after.penalt|cancel|abandon|postpon|suspended/.test(s)) return false;
+  return /not.started|scheduled|upcoming|fixture|timed|^ns$|^tbd$/.test(s) || (kickoff && Date.parse(kickoff) > Date.now());
+}
+function normalizeSportScore(item, live) {
+  const m = matchObject(item);
+  if (!m) return null;
+  const competition = String(m.competition || m.league || (item && item.competition) || '');
+  const home = String(m.home || (m.teams && m.teams.home && m.teams.home.name) || '');
+  const away = String(m.away || (m.teams && m.teams.away && m.teams.away.name) || '');
+  const kickoff = m.time || m.date || m.kickoff || '';
+  const status = m.status || (m.fixture && m.fixture.status && m.fixture.status.short) || '';
+  if (!home || !away || !allowedCompetition(competition)) return null;
+  if (live && !isLiveStatus(status)) return null;
+  if (!live && !isUpcomingStatus(status, kickoff)) return null;
+  const id = m.id || m.fixture_id || (m.fixture && m.fixture.id) || item.id || '';
+  return {
+    status: live ? 'LIVE' : 'UPCOMING',
+    sport: 'football',
+    fixtureId: String(id),
+    competition,
+    home,
+    away,
+    minute: String(m.minute || m.elapsed || m.clock || ''),
+    homeGoals: m.home_score === undefined ? (m.goals && m.goals.home) : Number(m.home_score),
+    awayGoals: m.away_score === undefined ? (m.goals && m.goals.away) : Number(m.away_score),
+    kickoff,
+    streams: []
+  };
+}
+async function sportScoreFetch(path) {
+  const response = await fetch('https://sportscore.com' + path, {
+    headers: { 'Accept': 'application/json', 'User-Agent': 'CHENTE-EN-VIVO/1.0 (football scores app)' },
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) throw new Error('SportScore returned HTTP ' + response.status);
+  return response.json();
+}
 async function loadUpcoming() {
-  if (!API_KEY) return [];
-  const from = dateInBolivia(), to = addDays(from, 7);
-  const url = API_BASE + '/fixtures?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to) + '&timezone=America%2FLa_Paz';
-  const response = await fetch(url, { headers: { 'x-apisports-key': API_KEY, 'Accept': 'application/json' }, signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error('Football data provider returned ' + response.status);
-  const payload = await response.json();
-  if (payload.errors && Object.keys(payload.errors).length) throw new Error('Football data provider reported an API error');
-  return (Array.isArray(payload.response) ? payload.response : []).map(normalizeUpcoming).filter(Boolean).sort((a,b) => Date.parse(a.kickoff)-Date.parse(b.kickoff));
+  const today = dateInBolivia();
+  const dates = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  const results = await Promise.allSettled(dates.map(date =>
+    sportScoreFetch('/api/v1/fixtures/?sport=football&date=' + encodeURIComponent(date))
+  ));
+  const all = [];
+  for (const result of results) {
+    if (result.status !== 'fulfilled') continue;
+    all.push(...extractMatches(result.value));
+  }
+  return all.map(item => normalizeSportScore(item, false)).filter(Boolean)
+    .sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff)).slice(0, 100);
 }
 async function getUpcoming() {
   if (Date.now() - upcomingCachedAt < 600000) return upcomingCached;
-  if (!upcomingRefreshing) upcomingRefreshing = loadUpcoming().then(items => { upcomingCached = items; upcomingCachedAt = Date.now(); return items; }).finally(() => { upcomingRefreshing = null; });
+  if (!upcomingRefreshing) upcomingRefreshing = loadUpcoming().then(items => {
+    upcomingCached = items; upcomingCachedAt = Date.now(); return items;
+  }).finally(() => { upcomingRefreshing = null; });
   return upcomingRefreshing;
 }
-function normalizeEvent(item, streams) {
-  const fixture = item && item.fixture;
-  const league = item && item.league;
-  const teams = item && item.teams;
-  const status = fixture && fixture.status && fixture.status.short;
-  if (!fixture || !league || !teams || !LIVE_STATUSES.has(status)) return null;
-  if (!LEAGUE_IDS.has(Number(league.id))) return null;
-
-  const availableStreams = streams.filter(entry =>
-    Number(entry.fixtureId) === Number(fixture.id) &&
-    entry.authorized === true &&
-    entry.country === 'BO' &&
-    entry.language === 'es' &&
-    typeof entry.watchUrl === 'string' &&
-    isApprovedUrl(entry.watchUrl) &&
-    typeof entry.provider === 'string' && entry.provider.trim()
-  ).map(entry => ({
-    provider: entry.provider.trim(),
-    watchUrl: entry.watchUrl,
-    authorized: true
-  }));
-  // Always expose verified live match data; stream links remain optional and are shown only when authorized.
-  return {
-    status: 'LIVE',
-    sport: 'football',
-    // Match data availability does not imply that a broadcast is licensed or available.
-    fixtureId: Number(fixture.id),
-    competition: String(league.name || 'Fútbol'),
-    home: String(teams.home && teams.home.name || ''),
-    away: String(teams.away && teams.away.name || ''),
-    minute: fixture.status && fixture.status.elapsed ? String(fixture.status.elapsed) + "'" : '',
-    homeGoals: item.goals && item.goals.home,
-    awayGoals: item.goals && item.goals.away,
-    streams: availableStreams
-  };
-}
 async function loadLiveEvents() {
-  if (!API_KEY) return [];
-  const response = await fetch(API_BASE + '/fixtures?live=all&timezone=America%2FLa_Paz', {
-    headers: { 'x-apisports-key': API_KEY, 'Accept': 'application/json' },
-    signal: AbortSignal.timeout(12000)
-  });
-  if (!response.ok) throw new Error('Football data provider returned ' + response.status);
-  const payload = await response.json();
-  if (payload.errors && Object.keys(payload.errors).length) {
-    liveFeedDiagnostics = { state: 'provider_error', upstreamCount: 0, matchedCount: 0, error: Object.keys(payload.errors).join(', ') };
-    throw new Error('Football data provider reported a live-feed API error');
-  }
-  if (!Array.isArray(payload.response)) {
-    liveFeedDiagnostics = { state: 'invalid_response', upstreamCount: 0, matchedCount: 0, error: 'response_not_array' };
-    throw new Error('Football data provider returned an invalid live-feed response');
-  }
+  const payload = await sportScoreFetch('/api/v1/football/live/');
+  const raw = extractMatches(payload);
   const streams = parseStreams();
-  const events = payload.response.map(item => normalizeEvent(item, streams)).filter(Boolean);
-  liveFeedDiagnostics = { state: 'ok', upstreamCount: payload.response.length, matchedCount: events.length, error: null };
-  console.log('Live feed checked:', JSON.stringify(liveFeedDiagnostics));
+  const events = raw.map(item => {
+    const normalized = normalizeSportScore(item, true);
+    if (!normalized) return null;
+    const approved = streams.filter(entry =>
+      String(entry.fixtureId) === String(normalized.fixtureId) &&
+      entry.authorized === true && entry.country === 'BO' && entry.language === 'es' &&
+      typeof entry.watchUrl === 'string' && isApprovedUrl(entry.watchUrl) &&
+      typeof entry.provider === 'string' && entry.provider.trim()
+    ).map(entry => ({ provider: entry.provider.trim(), watchUrl: entry.watchUrl, authorized: true }));
+    normalized.streams = approved;
+    return normalized;
+  }).filter(Boolean);
+  liveFeedDiagnostics = {
+    state: 'ok', provider: 'SportScore', upstreamCount: raw.length,
+    matchedCount: events.length, error: null
+  };
+  console.log('SportScore live feed checked:', JSON.stringify(liveFeedDiagnostics));
   return events;
 }
 async function getLiveEvents() {
-  const now = Date.now();
-  if (now - cachedAt < 20000) return cachedEvents;
-  if (!refreshing) {
-    refreshing = loadLiveEvents().then(events => {
-      cachedEvents = events;
-      cachedAt = Date.now();
-      return events;
-    }).finally(() => { refreshing = null; });
-  }
+  if (Date.now() - cachedAt < 60000) return cachedEvents;
+  if (!refreshing) refreshing = loadLiveEvents().then(events => {
+    cachedEvents = events; cachedAt = Date.now(); return events;
+  }).finally(() => { refreshing = null; });
   return refreshing;
 }
 function send(res, status, body) {
@@ -149,15 +179,15 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
   if (req.method !== 'GET') return send(res, 405, { error: 'method_not_allowed' });
-  if (url.pathname === '/health') return send(res, 200, { ok: true, apiKeyConfigured: Boolean(API_KEY), authorizedStreamsConfigured: parseStreams().length > 0, competitionsConfigured: LEAGUE_IDS.size });
+  if (url.pathname === '/health') return send(res, 200, { ok: true, scoreProvider: 'SportScore', scoreProviderConfigured: true, apiKeyConfigured: Boolean(API_KEY), authorizedStreamsConfigured: parseStreams().length > 0, competitionsConfigured: 11 });
   if (url.pathname !== '/api/live') return send(res, 404, { error: 'not_found' });
-  if (!API_KEY) return send(res, 200, { events: [], upcoming: [], message: 'live_data_not_configured' });
+  
   const [liveResult, upcomingResult] = await Promise.allSettled([getLiveEvents(), getUpcoming()]);
   const events = liveResult.status === 'fulfilled' ? liveResult.value : cachedEvents;
   const upcoming = upcomingResult.status === 'fulfilled' ? upcomingResult.value : upcomingCached;
   const warnings = [];
   if (liveResult.status === 'rejected') { liveFeedDiagnostics = { ...liveFeedDiagnostics, state: 'error', error: liveResult.reason && liveResult.reason.message || 'unknown_error' }; console.error('Live match feed unavailable:', liveFeedDiagnostics.error); warnings.push('live_feed_temporarily_unavailable'); }
   if (upcomingResult.status === 'rejected') { console.error('Upcoming fixtures feed unavailable:', upcomingResult.reason && upcomingResult.reason.message); warnings.push('upcoming_feed_temporarily_unavailable'); }
-  return send(res, 200, { events, upcoming, warnings, diagnostics: { live: liveFeedDiagnostics, apiKeyConfigured: Boolean(API_KEY), competitionsConfigured: LEAGUE_IDS.size }, updatedAt: new Date().toISOString() });
+  return send(res, 200, { events, upcoming, warnings, diagnostics: { live: liveFeedDiagnostics, scoreProvider: 'SportScore', apiKeyConfigured: Boolean(API_KEY), competitionsConfigured: 11 }, updatedAt: new Date().toISOString() });
 });
 server.listen(PORT, '0.0.0.0', () => console.log('CHENTE EN VIVO API listening on ' + PORT));
