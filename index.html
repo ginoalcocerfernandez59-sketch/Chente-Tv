@@ -7,13 +7,13 @@
 <main><section class="hero"><div><div class="kicker">FÚTBOL EN VIVO EN BOLIVIA</div><h1>Solo fútbol en directo</h1><p>Partidos de las competiciones acordadas. La reproducción aparece únicamente cuando existe una señal oficial activa, en español y disponible en Bolivia.</p></div><div class="ball" aria-hidden="true">⚽</div></section>
 <div class="status"><span class="dot"></span><span id="status">COMPROBANDO TRANSMISIONES</span></div>
 <section class="panel" style="margin-bottom:14px"><strong>¿Quieres ver fútbol inglés ahora?</strong><p style="color:#c1c7d2;margin:8px 0 12px">Abre la señal oficial disponible en Bolivia. Puede requerir una suscripción activa.</p><div class="provider-options"><a href="https://www.disneyplus.com/" rel="noopener noreferrer">Abrir Disney+ Premium</a><a href="https://www.espn.com/" rel="noopener noreferrer">Abrir ESPN</a></div></section>
-<section class="panel" id="panel"><div class="empty"><div class="ballbig">⚽</div><strong>Buscando fútbol en vivo…</strong>Solo mostraremos partidos con una transmisión verificada y autorizada.</div></section>
-<div class="leagues" aria-label="Competiciones incluidas"><span class="league">Premier League</span><span class="league">Brasileirão</span><span class="league">Liga Argentina</span><span class="league">Liga Boliviana</span><span class="league">Champions League</span><span class="league">LaLiga</span><span class="league">Serie A</span><span class="league">Bundesliga</span><span class="league">Ligue 1</span></div>
+<section class="panel" id="panel"><div class="empty"><div class="ballbig">⚽</div><strong>Buscando fútbol en vivo…</strong>Mostraremos marcadores aunque no haya señal de TV.</div></section><section class="today"><h2>Próximos partidos · hora de Bolivia</h2><div class="fixtures" id="fixtures"><div class="empty">Cargando calendario…</div></div></section>
+<div class="leagues" aria-label="Competiciones incluidas"><span class="league">Premier League</span><span class="league">Brasileirão</span><span class="league">Liga Argentina</span><span class="league">Liga Boliviana</span><span class="league">Champions League</span><span class="league">LaLiga</span><span class="league">Serie A</span><span class="league">Bundesliga</span><span class="league">Ligue 1</span><span class="league">Copa Libertadores</span><span class="league">Copa Sudamericana</span></div>
 <div class="foot">CHENTE EN VIVO. No retransmitimos señales ajenas ni mostramos canales permanentes, repeticiones o contenido que no sea fútbol en directo. Si la comprobación falla o no hay una señal válida, la aplicación permanece en espera.</div></main>
 <script>
 const panel=document.getElementById('panel'),statusText=document.getElementById('status');
 const API_BASE=(document.querySelector('meta[name="chente-api-base"]')?.content||'').replace(/\/$/,'');
-function waiting(title='No hay fútbol en vivo en este momento',detail='Cuando exista un partido en juego con una transmisión oficial activa en español y disponible en Bolivia, aparecerá aquí.'){
+function waiting(title='No hay partidos en juego ahora',detail='El calendario de próximos encuentros aparece debajo. Los marcadores se muestran aunque no exista una señal de TV autorizada.') {
  statusText.textContent='SIN TRANSMISIONES VERIFICADAS';
  panel.innerHTML='<div class="empty"><div class="ballbig">⚽</div><strong>'+title+'</strong>'+detail+'</div>';
 }
@@ -27,10 +27,16 @@ async function refresh(){
   if(!r.ok) throw new Error('unavailable');
   const data=await r.json();
   const events=Array.isArray(data.events)?data.events.filter(validEvent):[];
+  renderUpcoming(Array.isArray(data.upcoming)?data.upcoming:[]);
   if(!events.length){waiting();return;}
   statusText.textContent='FÚTBOL EN DIRECTO';
-  panel.innerHTML='<div class="matches">'+events.map((x)=>'<article class="match"><span class="livepill">● EN DIRECTO</span><strong>'+escapeText(x.home)+' vs '+escapeText(x.away)+'</strong><small>'+escapeText(x.competition)+(x.minute?' · '+escapeText(x.minute):'')+'</small>'+(Array.isArray(x.streams)&&x.streams.some(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||''))?'<div class="provider">Señal oficial disponible:</div><div class="provider-options">'+x.streams.filter(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||'')).map(v=>'<a href="'+escapeAttr(v.watchUrl)+'">Ver en '+escapeText(v.provider)+'</a>').join('')+'</div>':'<small>Marcador en vivo. La señal oficial se mostrará si está disponible en Bolivia.</small>')+'</article>').join('')+'</div>'
+  panel.innerHTML='<div class="matches">'+events.map((x)=>'<article class="match"><span class="livepill">● EN DIRECTO</span><strong>'+escapeText(x.home)+' '+(x.homeGoals??'-')+' - '+(x.awayGoals??'-')+' '+escapeText(x.away)+'</strong><small>'+escapeText(x.competition)+(x.minute?' · '+escapeText(x.minute):'')+'</small>'+(Array.isArray(x.streams)&&x.streams.some(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||''))?'<div class="provider">Señal oficial disponible:</div><div class="provider-options">'+x.streams.filter(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||'')).map(v=>'<a href="'+escapeAttr(v.watchUrl)+'">Ver en '+escapeText(v.provider)+'</a>').join('')+'</div>':'<small>Marcador en vivo. La señal oficial se mostrará si está disponible en Bolivia.</small>')+'</article>').join('')+'</div>'
  }catch(_){waiting();}
+}
+function renderUpcoming(items){
+ const target=document.getElementById('fixtures'); if(!target)return;
+ if(!items.length){target.innerHTML='<div class="empty">No hay próximos partidos publicados para estas competiciones en los siguientes 7 días.</div>';return;}
+ target.innerHTML=items.map(x=>{const d=new Date(x.kickoff);const time=Number.isNaN(d.getTime())?'Horario por confirmar':new Intl.DateTimeFormat('es-BO',{timeZone:'America/La_Paz',weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);return '<article class="fixture"><div class="teams">'+escapeText(x.home)+' vs '+escapeText(x.away)+'</div><div class="time">'+escapeText(time)+' · Bolivia</div><div class="competition">'+escapeText(x.competition)+'</div></article>';}).join('');
 }
 function escapeText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function escapeAttr(s){return escapeText(s).replace(/'/g,'&#39;');}
