@@ -28,7 +28,13 @@ async function refresh(){
   const data=await r.json();
   const events=Array.isArray(data.events)?data.events.filter(validEvent):[];
   renderUpcoming(Array.isArray(data.upcoming)?data.upcoming:[]);
-  if(!events.length){waiting();return;}
+  if(!events.length){
+   const d=data.diagnostics&&data.diagnostics.live;
+   if(Array.isArray(data.warnings)&&data.warnings.includes('live_feed_temporarily_unavailable')) waiting('No se pudo actualizar el marcador','El proveedor de resultados no respondió correctamente. Estamos conservando los datos anteriores y mostrando los próximos encuentros disponibles.');
+   else if(d&&d.state==='ok'&&d.upstreamCount>0&&d.matchedCount===0) waiting('Hay datos de fútbol, pero no coincidieron con las competiciones configuradas','Se recibió información del proveedor, pero ningún encuentro pasó el filtro de las 11 competiciones acordadas.');
+   else waiting('No hay fútbol en vivo en este momento','Los próximos encuentros aparecen debajo. La lista se actualiza automáticamente cada 20 segundos.');
+   return;
+  }
   statusText.textContent='ENCUENTROS EN JUEGO';
   panel.innerHTML='<div class="matches">'+events.map((x)=>'<article class="match"><span class="livepill">● EN VIVO</span><strong>'+escapeText(x.home)+' '+(x.homeGoals??'-')+' - '+(x.awayGoals??'-')+' '+escapeText(x.away)+'</strong><small>'+escapeText(x.competition)+(x.minute?' · '+escapeText(x.minute):'')+'</small>'+(Array.isArray(x.streams)&&x.streams.some(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||''))?'<div class="provider">Señal oficial disponible:</div><div class="provider-options">'+x.streams.filter(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||'')).map(v=>'<a href="'+escapeAttr(v.watchUrl)+'">Ver en '+escapeText(v.provider)+'</a>').join('')+'</div>':'<small>Marcador en vivo. La señal oficial se mostrará si está disponible en Bolivia.</small>')+'</article>').join('')+'</div>'
  }catch(_){waiting('No hay fútbol en vivo en este momento','El calendario de próximos encuentros se mantiene debajo. Los partidos aparecerán aquí cuando comiencen.');}
