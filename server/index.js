@@ -16,6 +16,7 @@ let refreshing = null;
 let upcomingCachedAt = 0;
 let upcomingCached = [];
 let upcomingRefreshing = null;
+let liveFeedDiagnostics = { state: 'not_checked', upstreamCount: 0, matchedCount: 0, error: null };
 
 function parseStreams() {
   try {
@@ -105,10 +106,19 @@ async function loadLiveEvents() {
   });
   if (!response.ok) throw new Error('Football data provider returned ' + response.status);
   const payload = await response.json();
-  if (payload.errors && Object.keys(payload.errors).length) throw new Error('Football data provider reported a live-feed API error');
-  if (!Array.isArray(payload.response)) throw new Error('Football data provider returned an invalid live-feed response');
+  if (payload.errors && Object.keys(payload.errors).length) {
+    liveFeedDiagnostics = { state: 'provider_error', upstreamCount: 0, matchedCount: 0, error: Object.keys(payload.errors).join(', ') };
+    throw new Error('Football data provider reported a live-feed API error');
+  }
+  if (!Array.isArray(payload.response)) {
+    liveFeedDiagnostics = { state: 'invalid_response', upstreamCount: 0, matchedCount: 0, error: 'response_not_array' };
+    throw new Error('Football data provider returned an invalid live-feed response');
+  }
   const streams = parseStreams();
-  return payload.response.map(item => normalizeEvent(item, streams)).filter(Boolean);
+  const events = payload.response.map(item => normalizeEvent(item, streams)).filter(Boolean);
+  liveFeedDiagnostics = { state: 'ok', upstreamCount: payload.response.length, matchedCount: events.length, error: null };
+  console.log('Live feed checked:', JSON.stringify(liveFeedDiagnostics));
+  return events;
 }
 async function getLiveEvents() {
   const now = Date.now();
@@ -146,8 +156,8 @@ const server = http.createServer(async (req, res) => {
   const events = liveResult.status === 'fulfilled' ? liveResult.value : cachedEvents;
   const upcoming = upcomingResult.status === 'fulfilled' ? upcomingResult.value : upcomingCached;
   const warnings = [];
-  if (liveResult.status === 'rejected') { console.error('Live match feed unavailable:', liveResult.reason && liveResult.reason.message); warnings.push('live_feed_temporarily_unavailable'); }
+  if (liveResult.status === 'rejected') { liveFeedDiagnostics = { ...liveFeedDiagnostics, state: 'error', error: liveResult.reason && liveResult.reason.message || 'unknown_error' }; console.error('Live match feed unavailable:', liveFeedDiagnostics.error); warnings.push('live_feed_temporarily_unavailable'); }
   if (upcomingResult.status === 'rejected') { console.error('Upcoming fixtures feed unavailable:', upcomingResult.reason && upcomingResult.reason.message); warnings.push('upcoming_feed_temporarily_unavailable'); }
-  return send(res, 200, { events, upcoming, warnings, updatedAt: new Date().toISOString() });
+  return send(res, 200, { events, upcoming, warnings, diagnostics: { live: liveFeedDiagnostics, apiKeyConfigured: Boolean(API_KEY), competitionsConfigured: LEAGUE_IDS.size }, updatedAt: new Date().toISOString() });
 });
 server.listen(PORT, '0.0.0.0', () => console.log('CHENTE EN VIVO API listening on ' + PORT));
