@@ -23,7 +23,7 @@ function validEvent(x){
 async function refresh(){
  try{
   if(!API_BASE){waiting('No hay fútbol en vivo en este momento','El servicio de partidos todavía no está conectado. No mostraremos señales ni partidos inventados.');return;}
-  const r=await fetch(API_BASE+'/api/live',{cache:'no-store',headers:{'Accept':'application/json'}});
+  const r=await fetch(API_BASE+'/api/live',{cache:'no-store',headers:{'Accept':'application/json'},signal:AbortSignal.timeout(12000)});
   if(!r.ok) throw new Error('unavailable');
   const data=await r.json();
   const events=Array.isArray(data.events)?data.events.filter(validEvent):[];
@@ -37,7 +37,7 @@ async function refresh(){
   }
   statusText.textContent='ENCUENTROS EN JUEGO';
   panel.innerHTML='<div class="matches">'+events.map((x)=>'<article class="match"><span class="livepill">● EN VIVO</span><div class="pitch"><div class="pitchteam">'+escapeText(x.home)+'<small>LOCAL</small></div><div class="pitchscore">'+(x.homeGoals??'-')+' : '+(x.awayGoals??'-')+'</div><div class="pitchteam">'+escapeText(x.away)+'<small>VISITANTE</small></div></div><div class="pitchlabel">'+escapeText(x.competition)+(x.minute?' · '+escapeText(x.minute):'')+'</div>'+(Array.isArray(x.streams)&&x.streams.some(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||''))?'<div class="provider">Señal oficial disponible:</div><div class="provider-options">'+x.streams.filter(v=>v&&v.authorized===true&&/^https:\/\//i.test(v.watchUrl||'')).map(v=>'<a href="'+escapeAttr(v.watchUrl)+'" onclick="return openNativeStreams(event,this)">Ver en '+escapeText(v.provider)+'</a>').join('')+'</div>':'<small>Marcador en vivo. La señal oficial se mostrará si está disponible en Bolivia.</small>')+'</article>').join('')+'</div>'
- }catch(_){waiting('No hay fútbol en vivo en este momento','El calendario de próximos encuentros se mantiene debajo. Los partidos aparecerán aquí cuando comiencen.');}
+ }catch(_){statusText.textContent='SERVICIO DE PARTIDOS SIN CONEXIÓN';waiting('No se pudo conectar con el servicio de partidos','No podemos confirmar si hay encuentros en directo en este momento. Reintentaremos automáticamente en 20 segundos; no mostraremos marcadores inventados.');}
 }
 function renderUpcoming(items){
  const target=document.getElementById('fixtures'); if(!target)return;
