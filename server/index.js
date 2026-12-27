@@ -86,9 +86,7 @@ function normalizeEvent(item, streams) {
   return {
     status: 'LIVE',
     sport: 'football',
-    language: 'es',
-    countryAvailable: true,
-    authorized: true,
+    // Match data availability does not imply that a broadcast is licensed or available.
     fixtureId: Number(fixture.id),
     competition: String(league.name || 'Fútbol'),
     home: String(teams.home && teams.home.name || ''),
