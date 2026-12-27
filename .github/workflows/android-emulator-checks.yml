@@ -1,0 +1,33 @@
+name: Chente TV Android emulator checks
+on:
+  workflow_dispatch:
+jobs:
+  android-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Run Android UI tests on emulator
+        timeout-minutes: 10
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 300
+          script: cd android && gradle --no-daemon connectedDebugAndroidTest
+      - name: Upload UI test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chente-tv-android-test-results
+          path: android/app/build/reports/androidTests/connected/
+          if-no-files-found: ignore
