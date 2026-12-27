@@ -7,11 +7,15 @@ const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.API_FOOTBALL_KEY || '';
 const API_BASE = 'https://v3.football.api-sports.io';
 const LIVE_STATUSES = new Set(['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE']);
-const LEAGUE_IDS = new Set([39, 71, 128, 344, 2, 140, 135, 78, 61]);
+const LEAGUE_IDS = new Set([39, 71, 128, 344, 2, 140, 135, 78, 61, 13, 11]);
+const UPCOMING_STATUSES = new Set(['NS', 'TBD', 'PST']);
 const ALLOWED_HOSTS = (process.env.CHENTE_ALLOWED_HOSTS || 'disneyplus.com,entel.bo,dazn.com,espn.com,foxsports.com,fox.com,telemundo.com,vix.com,tudn.com,beinsports.com,tntsports.com').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 let cachedAt = 0;
 let cachedEvents = [];
 let refreshing = null;
+let upcomingCachedAt = 0;
+let upcomingCached = [];
+let upcomingRefreshing = null;
 
 function parseStreams() {
   try {
@@ -29,6 +33,33 @@ function isApprovedUrl(value) {
   } catch {
     return false;
   }
+}
+function normalizeUpcoming(item) {
+  const fixture = item && item.fixture, league = item && item.league, teams = item && item.teams;
+  const status = fixture && fixture.status && fixture.status.short;
+  if (!fixture || !league || !LEAGUE_IDS.has(Number(league.id)) || !teams || !UPCOMING_STATUSES.has(status)) return null;
+  return { status: 'UPCOMING', fixtureId: Number(fixture.id), competition: String(league.name || 'Fútbol'), home: String(teams.home && teams.home.name || ''), away: String(teams.away && teams.away.name || ''), kickoff: fixture.date || '' };
+}
+function dateInBolivia() {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/La_Paz', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const get = type => parts.find(part => part.type === type).value;
+  return get('year') + '-' + get('month') + '-' + get('day');
+}
+function addDays(dateString, days) { const d = new Date(dateString + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); }
+async function loadUpcoming() {
+  if (!API_KEY) return [];
+  const from = dateInBolivia(), to = addDays(from, 7);
+  const url = API_BASE + '/fixtures?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to) + '&timezone=America%2FLa_Paz';
+  const response = await fetch(url, { headers: { 'x-apisports-key': API_KEY, 'Accept': 'application/json' }, signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error('Football data provider returned ' + response.status);
+  const payload = await response.json();
+  if (payload.errors && Object.keys(payload.errors).length) throw new Error('Football data provider reported an API error');
+  return (Array.isArray(payload.response) ? payload.response : []).map(normalizeUpcoming).filter(Boolean).sort((a,b) => Date.parse(a.kickoff)-Date.parse(b.kickoff));
+}
+async function getUpcoming() {
+  if (Date.now() - upcomingCachedAt < 600000) return upcomingCached;
+  if (!upcomingRefreshing) upcomingRefreshing = loadUpcoming().then(items => { upcomingCached = items; upcomingCachedAt = Date.now(); return items; }).finally(() => { upcomingRefreshing = null; });
+  return upcomingRefreshing;
 }
 function normalizeEvent(item, streams) {
   const fixture = item && item.fixture;
@@ -107,15 +138,15 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
   if (req.method !== 'GET') return send(res, 405, { error: 'method_not_allowed' });
-  if (url.pathname === '/health') return send(res, 200, { ok: true, apiKeyConfigured: Boolean(API_KEY), authorizedStreamsConfigured: parseStreams().length > 0 });
+  if (url.pathname === '/health') return send(res, 200, { ok: true, apiKeyConfigured: Boolean(API_KEY), authorizedStreamsConfigured: parseStreams().length > 0, competitionsConfigured: LEAGUE_IDS.size });
   if (url.pathname !== '/api/live') return send(res, 404, { error: 'not_found' });
-  if (!API_KEY) return send(res, 200, { events: [], message: 'live_data_not_configured' });
+  if (!API_KEY) return send(res, 200, { events: [], upcoming: [], message: 'live_data_not_configured' });
   try {
-    const events = await getLiveEvents();
-    return send(res, 200, { events, updatedAt: new Date().toISOString() });
+    const [events, upcoming] = await Promise.all([getLiveEvents(), getUpcoming()]);
+    return send(res, 200, { events, upcoming, updatedAt: new Date().toISOString() });
   } catch (error) {
-    console.error('Live feed unavailable:', error.message);
-    return send(res, 200, { events: [], message: 'live_feed_temporarily_unavailable' });
+    console.error('Football feed unavailable:', error.message);
+    return send(res, 200, { events: cachedEvents, upcoming: upcomingCached, message: 'football_feed_temporarily_unavailable' });
   }
 });
 server.listen(PORT, '0.0.0.0', () => console.log('CHENTE EN VIVO API listening on ' + PORT));
