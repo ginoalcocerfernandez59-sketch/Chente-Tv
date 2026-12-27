@@ -1,16 +1,44 @@
 {
   "app": "CHENTE EN VIVO",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "purpose": "Solo partidos de fútbol en directo de las competiciones acordadas.",
-  "competitions": ["Premier League", "Brasileirão", "Liga Argentina", "Liga Boliviana", "Champions League", "LaLiga", "Serie A italiana", "Bundesliga", "Ligue 1"],
+  "competitions": [
+    "Premier League",
+    "Brasileirão",
+    "Liga Argentina",
+    "Liga Boliviana",
+    "Champions League",
+    "LaLiga",
+    "Serie A italiana",
+    "Bundesliga",
+    "Ligue 1",
+    "Copa Libertadores",
+    "Copa Sudamericana"
+  ],
   "liveGate": {
     "endpoint": "/api/live",
-    "refreshSeconds": 60,
+    "refreshSeconds": 20,
     "failClosed": true,
-    "required": ["status=LIVE", "sport=football", "language=es", "countryAvailable=true", "authorized=true", "watchUrl=https"],
+    "required": [
+      "status=LIVE",
+      "sport=football",
+      "language=es",
+      "countryAvailable=true",
+      "authorized=true",
+      "watchUrl=https"
+    ],
     "emptyState": "No hay fútbol en vivo en este momento",
     "neverShowNonLiveContent": true
   },
-  "matchData": {"provider": "API-Football", "status": "pending_backend_and_credentials", "apiKeyMustRemainOnServer": true},
-  "playback": {"mode": "official_provider_handoff", "directThirdPartyRestreaming": false, "language": "Spanish only", "territorialRightsAndDRMRespected": true}
+  "matchData": {
+    "provider": "API-Football",
+    "status": "pending_backend_and_credentials",
+    "apiKeyMustRemainOnServer": true
+  },
+  "playback": {
+    "mode": "official_provider_handoff",
+    "directThirdPartyRestreaming": false,
+    "language": "Spanish only",
+    "territorialRightsAndDRMRespected": true
+  }
 }
