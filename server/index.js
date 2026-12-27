@@ -105,7 +105,8 @@ async function loadLiveEvents() {
   });
   if (!response.ok) throw new Error('Football data provider returned ' + response.status);
   const payload = await response.json();
-  if (!Array.isArray(payload.response)) return [];
+  if (payload.errors && Object.keys(payload.errors).length) throw new Error('Football data provider reported a live-feed API error');
+  if (!Array.isArray(payload.response)) throw new Error('Football data provider returned an invalid live-feed response');
   const streams = parseStreams();
   return payload.response.map(item => normalizeEvent(item, streams)).filter(Boolean);
 }
@@ -141,12 +142,12 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/health') return send(res, 200, { ok: true, apiKeyConfigured: Boolean(API_KEY), authorizedStreamsConfigured: parseStreams().length > 0, competitionsConfigured: LEAGUE_IDS.size });
   if (url.pathname !== '/api/live') return send(res, 404, { error: 'not_found' });
   if (!API_KEY) return send(res, 200, { events: [], upcoming: [], message: 'live_data_not_configured' });
-  try {
-    const [events, upcoming] = await Promise.all([getLiveEvents(), getUpcoming()]);
-    return send(res, 200, { events, upcoming, updatedAt: new Date().toISOString() });
-  } catch (error) {
-    console.error('Football feed unavailable:', error.message);
-    return send(res, 200, { events: cachedEvents, upcoming: upcomingCached, message: 'football_feed_temporarily_unavailable' });
-  }
+  const [liveResult, upcomingResult] = await Promise.allSettled([getLiveEvents(), getUpcoming()]);
+  const events = liveResult.status === 'fulfilled' ? liveResult.value : cachedEvents;
+  const upcoming = upcomingResult.status === 'fulfilled' ? upcomingResult.value : upcomingCached;
+  const warnings = [];
+  if (liveResult.status === 'rejected') { console.error('Live match feed unavailable:', liveResult.reason && liveResult.reason.message); warnings.push('live_feed_temporarily_unavailable'); }
+  if (upcomingResult.status === 'rejected') { console.error('Upcoming fixtures feed unavailable:', upcomingResult.reason && upcomingResult.reason.message); warnings.push('upcoming_feed_temporarily_unavailable'); }
+  return send(res, 200, { events, upcoming, warnings, updatedAt: new Date().toISOString() });
 });
 server.listen(PORT, '0.0.0.0', () => console.log('CHENTE EN VIVO API listening on ' + PORT));
