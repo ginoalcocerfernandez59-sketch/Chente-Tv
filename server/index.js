@@ -51,9 +51,7 @@ function normalizeEvent(item, streams) {
     watchUrl: entry.watchUrl,
     authorized: true
   }));
-  // A live score alone is never enough to expose watch options.
-  if (!availableStreams.length) return null;
-
+  // Always expose verified live match data; stream links remain optional and are shown only when authorized.
   return {
     status: 'LIVE',
     sport: 'football',
